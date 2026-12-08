@@ -28,5 +28,5 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Type check and build
-        run: npm run build
+      - name: Check and build
+        run: npm run check

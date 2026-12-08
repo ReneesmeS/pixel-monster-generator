@@ -29,8 +29,8 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Build
-        run: npm run build
+      - name: Check and build
+        run: npm run check
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
 

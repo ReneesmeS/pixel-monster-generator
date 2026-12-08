@@ -10,9 +10,9 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
-    "build": "tsc && vite build",
+    "build": "vite build",
     "preview": "vite preview",
-    "check": "npm run typecheck && npm run build",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "test": "vitest run",
     "lint": "biome check .",
     "format": "biome check --write .",
