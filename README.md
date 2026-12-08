@@ -34,41 +34,33 @@ npm run dev
 
 Open the local URL shown by Vite (default `http://localhost:5173`).
 
-## Local testing (recommended workflow)
+### Commands
 
-1. Fast feedback
+| Command           | What it does                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `npm run dev`     | Start the development server.                                                          |
+| `npm run check`   | Run all checks: type check, lint, tests and build. CI and the deploy run this command. |
+| `npm test`        | Run the unit tests.                                                                    |
+| `npm run lint`    | Check the formatting and the lint rules with Biome.                                    |
+| `npm run format`  | Format the code and apply the safe lint fixes.                                         |
+| `npm run sheet`   | Make a contact sheet with 100 monsters in `out/sheet.png`, and print quality metrics.  |
+| `npm run build`   | Build the static site into `dist/`.                                                    |
+| `npm run preview` | Serve the build from `dist/`.                                                          |
 
-```bash
-npm run dev
-```
+Use `npm run sheet` before and after a change to compare the output. The options are `--count`, `--size`, `--first`, `--palette` (`default`, `procedural` or a mode), `--pose` (`export` or `rest`), `--scale` and `--out`. For example: `npm run sheet -- --palette warm --pose rest`.
 
-2. Strict checks before push
+### Tests
 
-```bash
-npm run check
-```
+- `tests/known-issues.test.ts` describes the open problems from the [project review](docs/review/findings.md). These tests are expected to fail. When a fix makes one of them pass, Vitest reports it, and the test must become a normal test. To see why they fail, run `KNOWN_ISSUES=1 npm test`.
+- `tests/fingerprints.test.ts` keeps pixel hashes of the output. After an intended visual change, update them with `npm test -- -u` and examine the snapshot diff.
 
-3. Production smoke test
+### Manual smoke checklist
 
-```bash
-npm run build
-npm run preview
-```
-
-Manual smoke checklist:
-
-- Generate with multiple seeds and confirm output changes.
+- Generate with multiple seeds and confirm that the output changes.
 - Verify `Previous`/`Next` navigation.
 - Validate custom palette save/apply/delete.
 - Validate PNG export and sprite-sheet export naming.
 - Validate dark/light mode persistence.
-
-## Build
-
-```bash
-npm run build
-npm run preview
-```
 
 ## GitHub Pages
 

@@ -6,6 +6,14 @@ This file records the notable changes to the project. The format follows [Keep a
 
 ### Added
 
+- Unit tests with Vitest (`npm test`). The tests check the generator, the rasterizer and the pixel output.
+- Tests for the open problems of the project review. These tests are expected to fail until the problems are fixed. Run `KNOWN_ISSUES=1 npm test` to see the details.
+- Pixel fingerprints (snapshots) of the output for a fixed set of settings. A change in the output makes these tests fail.
+- A rasterizer that runs without a browser (`src/rasterize.ts`). It makes the same pixels as the canvas renderer of the app. A test compares it with 16 frames that the browser app exported.
+- A contact-sheet tool (`npm run sheet`). It makes one image with 100 monsters and prints quality metrics.
+- Biome for formatting and linting (`npm run lint`, `npm run format`).
+- A second TypeScript configuration (`tsconfig.node.json`) for the tests, the tools and the Vite configuration.
+
 - The `THIRD_PARTY_NOTICES.md` file. It contains the MIT license notice of SpriteGenerator by Deep-Fold. The generation core started as a TypeScript port of that project.
 - A Credits section in the README. It names the original project and lists the features that this project adds.
 - A link to the live demo in the README.
@@ -17,6 +25,11 @@ This file records the notable changes to the project. The format follows [Keep a
 - A project review (`docs/review/`). It records the known problems and possible solutions.
 
 ### Changed
+
+- `npm run check` runs the type check, the lint, the tests and the build. CI and the deploy workflow run this command, so a failed check stops a deployment.
+- `npm run build` does only the build. The type check is part of `npm run check`.
+- The code has the Biome format. Relative imports have the `.ts` extension, so Node.js can run the tools directly.
+- The preview canvas uses only `image-rendering: pixelated`. The duplicate `crisp-edges` declaration is removed.
 
 - The deploy workflow uses Node.js 24 and the current major versions of the GitHub actions.
 - The deploy workflow does not cancel a deployment that is in progress.

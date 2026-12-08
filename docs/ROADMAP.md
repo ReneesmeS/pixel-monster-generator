@@ -18,13 +18,13 @@ This file tracks the planned work and its progress. After each step, the app sta
 
 ## Decisions
 
-| Topic                     | Decision                                                                                 |
-| ------------------------- | ---------------------------------------------------------------------------------------- |
-| Sprite size               | 8 to 128 pixels.                                                                         |
-| Body style                | Auto. The generator can make connected bodies and bodies with floating parts.            |
-| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                     |
-| Workflow                  | One branch for each step. A merge to `main` deploys the site.                            |
-| Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker". |
+| Topic                     | Decision                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Sprite size               | 8 to 128 pixels.                                                                                                              |
+| Body style                | Auto. The generator can make connected bodies and bodies with floating parts.                                                 |
+| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                                                          |
+| Workflow                  | Local work on one branch for each step. When a step is ready, `main` is fast-forwarded and pushed. The push deploys the site. |
+| Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker".                                      |
 
 ## Step 1: Maintenance
 
@@ -38,11 +38,16 @@ This file tracks the planned work and its progress. After each step, the app sta
 
 ## Step 2: Tests and tools
 
-- [ ] Unit tests with Vitest. `npm run check` runs the type check, the tests and the build.
-- [ ] A contact-sheet script that makes one image with 100 monsters for the current settings
-- [ ] Reference images of the current output, for comparison with later changes
+- [x] Unit tests with Vitest. `npm run check` runs the type check, the lint, the tests and the build.
+- [x] A rasterizer that runs without a browser. It makes the same pixels as the app.
+- [x] Tests for the open review items that are expected to fail until they are fixed
+- [x] A contact-sheet tool (`npm run sheet`) that makes one image with 100 monsters and prints quality metrics
+- [x] Pixel fingerprints of the current output, for comparison with later changes
+- [x] Biome for formatting and linting
 
 ## Step 3: Correct behavior
+
+When a fix makes a test in `tests/known-issues.test.ts` pass, move that test to a normal test file.
 
 - [ ] Core data model: typed arrays. Each cell has a palette index and a role (body, outline, eye, pupil). (G11, G12, P1)
 - [ ] Palettes: dark-to-light order and an independent eye palette (G1–G4)
@@ -50,6 +55,7 @@ This file tracks the planned work and its progress. After each step, the app sta
 - [ ] App state: one state object from the settings schema, share links, correct history and labels (U1–U11)
 - [ ] Size range from 8 to 128 pixels (G10)
 - [ ] A credits link in the app
+- [ ] Remove the temporary lint exceptions for `src/main.ts` and `src/style.css` in `biome.json`
 
 ## Step 4: Variety
 
