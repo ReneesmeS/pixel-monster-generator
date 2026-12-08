@@ -79,8 +79,20 @@ npm run preview
 - [docs/ALGORITHM.md](docs/ALGORITHM.md): algorithm and determinism notes
 - [docs/media](docs/media): README media assets
 
+## Credits
+
+The generation core started as a TypeScript port of [SpriteGenerator](https://github.com/Deep-Fold/SpriteGenerator) by Deep-Fold (MIT). Its license notice is reproduced in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+This project builds on it with:
+
+- a browser-native implementation (TypeScript + Canvas 2D) that runs as a static site
+- a symmetry control
+- palette modes (warm, cool, pastel, monochrome), plus hue, saturation, brightness, contrast and jitter adjustments, each with its own lock
+- custom, built-in and saved palettes, and recoloring through a separate palette seed
+- animation settings (frames, movement, FPS, direction, start frame) and sprite-sheet export
+- a light/dark theme
+
 ## License
 
-- MIT License: [LICENSE](LICENSE)
-- Includes attribution notice for algorithm inspiration from Deep-Fold's MIT-licensed work.
+MIT. See [LICENSE](LICENSE).
 
