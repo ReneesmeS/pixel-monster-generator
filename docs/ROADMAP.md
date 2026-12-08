@@ -18,13 +18,13 @@ This file tracks the planned work and its progress. After each step, the app sta
 
 ## Decisions
 
-| Topic | Decision |
-| --- | --- |
-| Sprite size | 8 to 128 pixels. |
-| Body style | Auto. The generator can make connected bodies and bodies with floating parts. |
-| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3. |
-| Workflow | One branch for each step. A merge to `main` deploys the site. |
-| Project name | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker". |
+| Topic                     | Decision                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| Sprite size               | 8 to 128 pixels.                                                                         |
+| Body style                | Auto. The generator can make connected bodies and bodies with floating parts.            |
+| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                     |
+| Workflow                  | One branch for each step. A merge to `main` deploys the site.                            |
+| Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker". |
 
 ## Step 1: Maintenance
 

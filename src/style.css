@@ -1,5 +1,11 @@
 :root {
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
   line-height: 1.4;
   font-weight: 400;
   color: #111827;
@@ -266,7 +272,6 @@ button:hover {
 
 #spriteCanvas {
   image-rendering: pixelated;
-  image-rendering: crisp-edges;
   border: 1px solid var(--border);
   background: var(--panel-bg);
   max-width: 100%;

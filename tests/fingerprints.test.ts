@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PaletteSettings, SpriteSettings } from '../src/core/types.ts'
 import { rasterizeFrame } from '../src/rasterize.ts'
 import { rasterHash, toHex } from '../tools/metrics.ts'
-import { APOLLO_BLUE, MODES, appSprite, seedAt } from './fixtures.ts'
+import { APOLLO_BLUE, appSprite, MODES, seedAt } from './fixtures.ts'
 
 // Pixel fingerprints of the output for a fixed set of settings. If the output changes, a
 // snapshot changes. After an intended visual change, update the snapshots with
@@ -31,7 +31,15 @@ const CASES: Case[] = [
   {
     name: 'procedural palette with adjustments',
     seed: seedAt(14),
-    palette: { seed: 99, custom_palette: undefined, hue_shift: 0.3, saturation: 1.4, brightness: 0.1, contrast: 0.25, jitter: 0.2 },
+    palette: {
+      seed: 99,
+      custom_palette: undefined,
+      hue_shift: 0.3,
+      saturation: 1.4,
+      brightness: 0.1,
+      contrast: 0.25,
+      jitter: 0.2,
+    },
   },
 ]
 
@@ -41,7 +49,9 @@ describe('fingerprints', () => {
     const width = spriteSettings?.size?.x ?? 32
     const height = spriteSettings?.size?.y ?? 32
     const frames = [0, 4, 8, 12].map((frame) =>
-      rasterHash(rasterizeFrame(sprite.layers, width, height, { phase: (frame / 16) * Math.PI * 2, amplitudeMultiplier: 0.2 })),
+      rasterHash(
+        rasterizeFrame(sprite.layers, width, height, { phase: (frame / 16) * Math.PI * 2, amplitudeMultiplier: 0.2 }),
+      ),
     )
     expect({
       palette: sprite.palette.map(toHex),

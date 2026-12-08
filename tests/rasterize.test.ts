@@ -46,7 +46,9 @@ describe('rasterizeFrame', () => {
   it('makes the same pixels as the browser app for all 16 frames', () => {
     const sprite = appSprite(3569081241)
     const hashes = BROWSER_FRAMES.map((_, frame) =>
-      rasterHash(rasterizeFrame(sprite.layers, 32, 32, { phase: (frame / 16) * Math.PI * 2, amplitudeMultiplier: 0.2 })),
+      rasterHash(
+        rasterizeFrame(sprite.layers, 32, 32, { phase: (frame / 16) * Math.PI * 2, amplitudeMultiplier: 0.2 }),
+      ),
     )
     expect(hashes).toEqual(BROWSER_FRAMES)
   })
@@ -57,7 +59,21 @@ describe('rasterizeFrame', () => {
   })
 
   it('keeps the background transparent and skips cells outside the frame', () => {
-    const raster = rasterizeFrame([layer([[-1, 0], [4, 2], [2, 2]], RED)], 4, 4, { animate: false, clampLayers: false })
+    const raster = rasterizeFrame(
+      [
+        layer(
+          [
+            [-1, 0],
+            [4, 2],
+            [2, 2],
+          ],
+          RED,
+        ),
+      ],
+      4,
+      4,
+      { animate: false, clampLayers: false },
+    )
     expect(pixel(raster.data, 4, 0, 0)).toEqual([0, 0, 0, 0])
     expect(pixel(raster.data, 4, 2, 2)).toEqual([255, 0, 0, 255])
     expect(raster.data.filter((_, i) => i % 4 === 3 && raster.data[i] > 0).length).toBe(1)
@@ -90,7 +106,13 @@ describe('frameOffsets', () => {
   })
 
   it('by default, clamps each layer so that it stays inside the frame', () => {
-    const outlineAbove = layer([[0, -1], [0, 5]], RED)
+    const outlineAbove = layer(
+      [
+        [0, -1],
+        [0, 5],
+      ],
+      RED,
+    )
     expect(frameOffsets([outlineAbove], 8, { animate: false })).toEqual([1])
     expect(frameOffsets([outlineAbove], 8, { animate: false, clampLayers: false })).toEqual([0])
   })

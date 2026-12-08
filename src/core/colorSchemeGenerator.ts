@@ -249,9 +249,7 @@ export function generateColorScheme(nColors: number, settings: PaletteSettings =
 
   const customPalette = buildCustomPalette(settings.custom_palette, safeNColors, rng)
   const applyModeAdjustments = customPalette.length === 0
-  const basePalette = applyModeAdjustments
-    ? generateProceduralPalette(safeNColors, mode, rng)
-    : customPalette
+  const basePalette = applyModeAdjustments ? generateProceduralPalette(safeNColors, mode, rng) : customPalette
 
   return applyPaletteAdjustments(
     basePalette,

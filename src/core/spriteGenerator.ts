@@ -1,6 +1,6 @@
 import { doAutomataSteps } from './cellularAutomata.ts'
-import { generateColorScheme } from './colorSchemeGenerator.ts'
 import { fillColors } from './colorFiller.ts'
+import { generateColorScheme } from './colorSchemeGenerator.ts'
 import { generateMap } from './mapGenerator.ts'
 import { SeededRng } from './rng.ts'
 import type { Cell, Group, RenderLayer, SpriteResult, SpriteSettings } from './types.ts'

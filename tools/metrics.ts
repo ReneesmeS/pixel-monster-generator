@@ -21,7 +21,10 @@ export function isNonDecreasing(values: number[]): boolean {
 }
 
 export function toHex(color: Color): string {
-  const byte = (value: number) => Math.round(value * 255).toString(16).padStart(2, '0')
+  const byte = (value: number) =>
+    Math.round(value * 255)
+      .toString(16)
+      .padStart(2, '0')
   return `#${byte(color.r)}${byte(color.g)}${byte(color.b)}`
 }
 
@@ -83,7 +86,12 @@ export function holeLayers(sprite: SpriteResult): RenderLayer[] {
  * True when, in one or more frames, a hole or eye layer has a different offset than all of the
  * body layers that it belongs to (same start time). Then the eye moves out of its socket.
  */
-export function holesDrift(sprite: SpriteResult, height: number, frameCount: number, amplitudeMultiplier: number): boolean {
+export function holesDrift(
+  sprite: SpriteResult,
+  height: number,
+  frameCount: number,
+  amplitudeMultiplier: number,
+): boolean {
   const holes = new Set(holeLayers(sprite))
   const pairs: Array<{ hole: number; parents: number[] }> = []
   sprite.layers.forEach((layer, index) => {

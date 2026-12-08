@@ -2,11 +2,11 @@
 
 A review of where Pixel Monster Maker stands as of commit `aea624b` (December 2026): what works, what doesn't, and what to change. The findings were reproduced, not just read from the code. See [How this was verified](#how-this-was-verified).
 
-| Document | Contents |
-| --- | --- |
-| [findings.md](findings.md) | Every issue found, with its severity, location, evidence and a suggested fix |
+| Document                           | Contents                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| [findings.md](findings.md)         | Every issue found, with its severity, location, evidence and a suggested fix      |
 | [architecture.md](architecture.md) | An assessment of the current structure and setup, and a proposed target structure |
-| [../ROADMAP.md](../ROADMAP.md) | The plan that follows from this review, with its progress |
+| [../ROADMAP.md](../ROADMAP.md)     | The plan that follows from this review, with its progress                         |
 
 ## Where things stand
 
@@ -28,18 +28,18 @@ Most of these trace back to a few slips in the port from the Godot original, plu
 
 ## Top issues
 
-| ID | Severity | Issue | Measured impact |
-| --- | --- | --- | --- |
-| [G1](findings.md#g1--high--the-default-palette-is-ordered-lightdark-so-every-default-monster-is-lit-from-below) | High | The default palette is ordered light→dark, but the shading expects dark→light | 0% of 400 default sprites are lit from above |
-| [G2](findings.md#g2--high--procedural-palettes-lost-the-luminance-ramp-so-most-modes-shade-wrong-and-look-muddy) | High | Procedural palettes lost the upstream luminance ramp | Warm and Monochrome are inverted, Cool and Pastel are random; about 1 in 4 entries are near-black |
-| [G3](findings.md#g3--high--the-eye-palette-is-always-identical-to-the-body-palette) | High | The eye palette is always identical to the body palette | 400 / 400 sprites |
-| [E1](findings.md#e1--high--export-png-saves-a-displaced-animation-frame-at-wh) | High | Export PNG saves animation frame 0 instead of the rest pose, with no margin | 94.5% have displaced parts; 82% have clipped outlines |
-| [U1](findings.md#u1--high--random-color-mode-jitter-and-palette-seed-do-nothing-in-the-default-state) | High | Random Color, Mode, Jitter and Palette Seed do nothing by default | Confirmed in the production build |
-| [E2](findings.md#e2--medium--sprite-sheets-are-laid-out-right-to-left) | Medium | Sprite-sheet frames are written right-to-left | Engines play the sheet backwards |
-| [G7](findings.md#g7--medium--clamping-each-layer-separately-at-the-edges-breaks-the-animation) | Medium | Each layer is clamped separately at the canvas edges | Eyes drift out of their sockets in 89% of sprites that have eyes |
-| [U2](findings.md#u2--medium--seed-history-loses-monsters) | Medium | Seed history adds duplicates, and Next discards the forward history | A monster you step back from can't be recovered |
-| [U3](findings.md#u3--medium--the-colors-field-isnt-clamped-so-large-values-freeze-or-crash-the-tab) | Medium | The Colors field isn't clamped | Typing `1e9` or `1e999` freezes the tab, then crashes it (out of memory) |
-| [U5](findings.md#u5--medium--field-labels-are-attached-to-the-wrong-controls) | Medium | Field labels are attached to the wrong controls | Clicking "Hue Shift" toggles its Lock; 8 inputs have no label |
+| ID                                                                                                               | Severity | Issue                                                                         | Measured impact                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [G1](findings.md#g1--high--the-default-palette-is-ordered-lightdark-so-every-default-monster-is-lit-from-below)  | High     | The default palette is ordered light→dark, but the shading expects dark→light | 0% of 400 default sprites are lit from above                                                      |
+| [G2](findings.md#g2--high--procedural-palettes-lost-the-luminance-ramp-so-most-modes-shade-wrong-and-look-muddy) | High     | Procedural palettes lost the upstream luminance ramp                          | Warm and Monochrome are inverted, Cool and Pastel are random; about 1 in 4 entries are near-black |
+| [G3](findings.md#g3--high--the-eye-palette-is-always-identical-to-the-body-palette)                              | High     | The eye palette is always identical to the body palette                       | 400 / 400 sprites                                                                                 |
+| [E1](findings.md#e1--high--export-png-saves-a-displaced-animation-frame-at-wh)                                   | High     | Export PNG saves animation frame 0 instead of the rest pose, with no margin   | 94.5% have displaced parts; 82% have clipped outlines                                             |
+| [U1](findings.md#u1--high--random-color-mode-jitter-and-palette-seed-do-nothing-in-the-default-state)            | High     | Random Color, Mode, Jitter and Palette Seed do nothing by default             | Confirmed in the production build                                                                 |
+| [E2](findings.md#e2--medium--sprite-sheets-are-laid-out-right-to-left)                                           | Medium   | Sprite-sheet frames are written right-to-left                                 | Engines play the sheet backwards                                                                  |
+| [G7](findings.md#g7--medium--clamping-each-layer-separately-at-the-edges-breaks-the-animation)                   | Medium   | Each layer is clamped separately at the canvas edges                          | Eyes drift out of their sockets in 89% of sprites that have eyes                                  |
+| [U2](findings.md#u2--medium--seed-history-loses-monsters)                                                        | Medium   | Seed history adds duplicates, and Next discards the forward history           | A monster you step back from can't be recovered                                                   |
+| [U3](findings.md#u3--medium--the-colors-field-isnt-clamped-so-large-values-freeze-or-crash-the-tab)              | Medium   | The Colors field isn't clamped                                                | Typing `1e9` or `1e999` freezes the tab, then crashes it (out of memory)                          |
+| [U5](findings.md#u5--medium--field-labels-are-attached-to-the-wrong-controls)                                    | Medium   | Field labels are attached to the wrong controls                               | Clicking "Hue Shift" toggles its Lock; 8 inputs have no label                                     |
 
 There are 23 more items (medium, low and nits) in [findings.md](findings.md), including:
 

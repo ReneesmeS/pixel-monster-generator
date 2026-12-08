@@ -353,7 +353,10 @@ function loadSavedPalettes(): SavedPalette[] {
       .filter((item) => item && typeof item.name === 'string' && Array.isArray(item.colors))
       .map((item) => ({
         name: item.name.trim(),
-        colors: item.colors.filter((value) => typeof value === 'string').map((value) => value.trim()).filter(Boolean),
+        colors: item.colors
+          .filter((value) => typeof value === 'string')
+          .map((value) => value.trim())
+          .filter(Boolean),
       }))
       .filter((item) => item.name.length > 0 && item.colors.length > 0)
   } catch {
@@ -501,7 +504,10 @@ function readState(): FormState {
   const movementAmount = clampToRange(Number(movementAmountInput.value), 0, 2, 0.5)
   const playbackFps = clampToRange(Number(playbackFpsInput.value), 1, 60, 16)
   const playbackDirection = playbackDirectionInput.value === 'reverse' ? 'reverse' : 'forward'
-  const startFrame = Math.max(0, Math.min(frameCount - 1, Math.floor(clampToRange(Number(startFrameInput.value), 0, 63, 0))))
+  const startFrame = Math.max(
+    0,
+    Math.min(frameCount - 1, Math.floor(clampToRange(Number(startFrameInput.value), 0, 63, 0))),
+  )
 
   frameCountInput.value = String(frameCount)
   widthInput.value = String(width)
@@ -664,7 +670,10 @@ function readAnimationRuntimeSettings(): {
 } {
   const frameCount = clampToRange(Number(frameCountInput.value), 2, 64, 8)
   const playbackDirection = playbackDirectionInput.value === 'reverse' ? 'reverse' : 'forward'
-  const startFrame = Math.max(0, Math.min(frameCount - 1, Math.floor(clampToRange(Number(startFrameInput.value), 0, 63, 0))))
+  const startFrame = Math.max(
+    0,
+    Math.min(frameCount - 1, Math.floor(clampToRange(Number(startFrameInput.value), 0, 63, 0))),
+  )
   startFrameInput.max = String(Math.max(0, frameCount - 1))
   startFrameInput.value = String(startFrame)
   return {

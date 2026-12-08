@@ -6,13 +6,13 @@ Every issue found in the review, grouped by area. Each entry lists where it is, 
 
 Line numbers refer to commit `aea624b`. "Upstream" means Deep-Fold's [SpriteGenerator](https://github.com/Deep-Fold/SpriteGenerator) (Godot), which the generator is ported from. Comparing against it separates deliberate changes from porting slips.
 
-| Area | IDs |
-| --- | --- |
-| [Generation & rendering](#generation--rendering) | G1–G12 |
-| [Export](#export) | E1–E3 |
-| [UI & state](#ui--state) | U1–U11 |
-| [Performance](#performance) | P1 |
-| [Setup, tooling & repository](#setup-tooling--repository) | S1–S6 |
+| Area                                                      | IDs    |
+| --------------------------------------------------------- | ------ |
+| [Generation & rendering](#generation--rendering)          | G1–G12 |
+| [Export](#export)                                         | E1–E3  |
+| [UI & state](#ui--state)                                  | U1–U11 |
+| [Performance](#performance)                               | P1     |
+| [Setup, tooling & repository](#setup-tooling--repository) | S1–S6  |
 
 ---
 
@@ -26,7 +26,7 @@ Line numbers refer to commit `aea624b`. "Upstream" means Deep-Fold's [SpriteGene
 
   ![Default palette (top) vs the same palette reversed (bottom), same seeds](media/lighting-default-vs-reversed.png)
 
-  *Top: today's default. Bottom: the same seeds with Berry Nebula reversed (dark→light).*
+  _Top: today's default. Bottom: the same seeds with Berry Nebula reversed (dark→light)._
 - **Fix:** Don't depend on the order the palette is written in. Sort custom palettes by luminance before use, so hand-made palettes work however they're entered. Document the "index 0 = darkest" invariant in `docs/ALGORITHM.md`.
 
 ### G2 · High · Procedural palettes lost the luminance ramp, so most modes shade wrong and look muddy
@@ -35,20 +35,20 @@ Line numbers refer to commit `aea624b`. "Upstream" means Deep-Fold's [SpriteGene
 - **What happens:** Upstream builds each entry as `a + b·cos(2π(c·t + d)) + 0.8·t`. The `+ 0.8·t` term forces the palette to run dark→light, which the shading depends on (G1). The port drops that term and uses hand-tuned per-mode presets instead, and several of those run the cosine downhill. For example, "Warm" goes from phase 0.1 to 0.4, where cos falls from +0.81 to −0.81. "Contrast" adds a similar ramp (`v += contrast·t`), but its neutral UI value is 0, so by default no ramp is applied.
 - **Evidence:** 300–400 seeds per row, custom palette cleared:
 
-  | Mode | Rank corr. index ↔ brightness | Sprites lit from above | Mean luminance | Near-black entries |
-  | --- | --- | --- | --- | --- |
-  | Random | +0.88 | 97.7% | 0.22 | 21% |
-  | Warm | −0.86 | 1.3% | 0.12 | 29% |
-  | Cool | 0.00 | 46% | 0.09 | 26% |
-  | Pastel | −0.13 | 39% | 0.50 | 0% |
-  | Monochrome | −0.87 | 5% | 0.54 | 0% |
-  | *Upstream formula* | *+0.88* | *97%* | *0.60* | *1.5%* |
+  | Mode               | Rank corr. index ↔ brightness | Sprites lit from above | Mean luminance | Near-black entries |
+  | ------------------ | ----------------------------- | ---------------------- | -------------- | ------------------ |
+  | Random             | +0.88                         | 97.7%                  | 0.22           | 21%                |
+  | Warm               | −0.86                         | 1.3%                   | 0.12           | 29%                |
+  | Cool               | 0.00                          | 46%                    | 0.09           | 26%                |
+  | Pastel             | −0.13                         | 39%                    | 0.50           | 0%                 |
+  | Monochrome         | −0.87                         | 5%                     | 0.54           | 0%                 |
+  | _Upstream formula_ | _+0.88_                       | _97%_                  | _0.60_         | _1.5%_             |
 
   Random, Warm and Cool palettes are also very dark. About a quarter of their entries are near-black, so they blend into the black outline.
 
   ![Current Random-mode palettes (left) vs the upstream formula (right)](media/palettes-current-vs-upstream.png)
 
-  *Left: current Random mode. Right: the upstream formula, re-implemented with the same seeds. Bottom row: Berry Nebula as the app uses it.*
+  _Left: current Random mode. Right: the upstream formula, re-implemented with the same seeds. Bottom row: Berry Nebula as the app uses it._
 - **Fix:** Restore the ramp (`+ k·t`, k ≈ 0.8) in the base formula, and express modes as adjustments on top of it (hue target, saturation scale). Alternatively, sort the final palette by luminance. Add a test that asserts non-decreasing luminance for every mode.
 
 ### G3 · High · The eye palette is always identical to the body palette
@@ -75,7 +75,7 @@ Line numbers refer to commit `aea624b`. "Upstream" means Deep-Fold's [SpriteGene
 
   ![Whole-eye darkening (top) vs pupil only (bottom)](media/eyes-whole-vs-pupil.png)
 
-  *Top: current. Bottom: pupil only (the upstream behavior). Same sprites, with the palette order fixed so the eyes are easier to see.*
+  _Top: current. Bottom: pupil only (the upstream behavior). Same sprites, with the palette order fixed so the eyes are easier to see._
 - **Fix:** Apply the centroid cutoff.
 
 ### G6 · Medium · Sprites have no margin, so outlines and motion are clipped at the canvas edges
@@ -117,7 +117,7 @@ Line numbers refer to commit `aea624b`. "Upstream" means Deep-Fold's [SpriteGene
 
   ![The same seed at 16, 32, 64, 128 and 512 px](media/sizes.png)
 
-  *The same seed at 16, 32, 64, 128 and 512 px. Upstream limits sizes to 10–128.*
+  _The same seed at 16, 32, 64, 128 and 512 px. Upstream limits sizes to 10–128._
 - **Fix:** Limit the UI to the generator's real range, or scale the walk length and noise period with size.
 
 ### G11 · Low · Outline cells inflate group sizes
@@ -149,11 +149,11 @@ Line numbers refer to commit `aea624b`. "Upstream" means Deep-Fold's [SpriteGene
 
 - **Where:** [src/main.ts:892-913](../../src/main.ts#L892-L913) and [src/main.ts:580-591](../../src/main.ts#L580-L591)
 - **What happens:** Export uses `cachedAnimationFrames[0]`. Every frame is rendered with `animate: true`, and frame 0 is at phase 0, where each layer is still offset by its own `startTime`. It is not the rest pose. The saved PNG therefore has parts shifted by up to 6 px, eyes out of their sockets, and clipped outlines (G6). Unticking "Animate" shows this same frame rather than a still sprite. Upstream turns movement off for export and uses a (W+2)×(H+2) canvas.
-- **Evidence:** The PNG the app actually downloaded matched frame 0 from the verification harness pixel-for-pixel, and did *not* match the rest pose. 94.5% of default sprites have at least one displaced layer in frame 0.
+- **Evidence:** The PNG the app actually downloaded matched frame 0 from the verification harness pixel-for-pixel, and did _not_ match the rest pose. 94.5% of default sprites have at least one displaced layer in frame 0.
 
   ![Export today (red, 32×32) vs rest pose with a 1-px margin (green, 34×34)](media/export-vs-rest-pose.png)
 
-  *Top, red box: what Export PNG saves today (32×32). Bottom, green box: the same sprite at rest with a 1-px margin. In the top row, look for clipped outlines at the edges and parts shifted up or down (4th, 8th).*
+  _Top, red box: what Export PNG saves today (32×32). Bottom, green box: the same sprite at rest with a 1-px margin. In the top row, look for clipped outlines at the edges and parts shifted up or down (4th, 8th)._
 - **Fix:** Render a dedicated rest pose (all offsets 0) with a margin. Use it for the PNG export and for "Animate off". Offer integer upscaling on export (×1, ×4, ×8).
 
 ### E2 · Medium · Sprite sheets are laid out right-to-left
@@ -197,8 +197,8 @@ Line numbers refer to commit `aea624b`. "Upstream" means Deep-Fold's [SpriteGene
 - **Where:** [src/main.ts:538-545](../../src/main.ts#L538-L545), [701](../../src/main.ts#L701), [721-724](../../src/main.ts#L721-L724), [750-761](../../src/main.ts#L750-L761)
 - **What happens:**
   1. **Next always generates a new monster.** After you go back with Previous, there's no way forward again, and the newer entries are discarded.
-  2. **The symmetry slider writes to history.** `regenerate()` defaults to `pushHistory: true`, and `pushSeed` compares against the *last* entry instead of the current one. Going back and then touching the slider duplicates the current seed and drops the newer entries.
-  3. **Only the shape seed is stored.** Going back after Random All restores the shape but keeps the *current* colors.
+  2. **The symmetry slider writes to history.** `regenerate()` defaults to `pushHistory: true`, and `pushSeed` compares against the _last_ entry instead of the current one. Going back and then touching the slider duplicates the current seed and drops the newer entries.
+  3. **Only the shape seed is stored.** Going back after Random All restores the shape but keeps the _current_ colors.
   4. **Typed seeds are never recorded.**
 - **Evidence:** In the production build, the sequence Next, Next, Previous, nudge slider, Previous showed the same monster again. The third monster could not be recovered.
 - **Fix:**
@@ -226,7 +226,7 @@ Line numbers refer to commit `aea624b`. "Upstream" means Deep-Fold's [SpriteGene
 ### U5 · Medium · Field labels are attached to the wrong controls
 
 - **Where:** [src/main.ts:114](../../src/main.ts#L114), [120](../../src/main.ts#L120), [129-137](../../src/main.ts#L129-L137)
-- **What happens:** A `<label>` without a `for` attribute labels its *first* labelable descendant. For Mode, Palette Seed, Jitter, Hue Shift, Saturation, Brightness and Contrast, that's the Lock checkbox. For Symmetry, it's the `<output>`. As a result:
+- **What happens:** A `<label>` without a `for` attribute labels its _first_ labelable descendant. For Mode, Palette Seed, Jitter, Hue Shift, Saturation, Brightness and Contrast, that's the Lock checkbox. For Symmetry, it's the `<output>`. As a result:
   - Clicking the words "Hue Shift" toggles its Lock checkbox.
   - The checkbox's accessible name is "Hue Shift Lock".
   - The 8 actual inputs have no label at all (`input.labels.length === 0`).

@@ -36,19 +36,19 @@ Open the local URL shown by Vite (default `http://localhost:5173`).
 
 ## Local testing (recommended workflow)
 
-1) Fast feedback
+1. Fast feedback
 
 ```bash
 npm run dev
 ```
 
-2) Strict checks before push
+2. Strict checks before push
 
 ```bash
 npm run check
 ```
 
-3) Production smoke test
+3. Production smoke test
 
 ```bash
 npm run build
@@ -56,6 +56,7 @@ npm run preview
 ```
 
 Manual smoke checklist:
+
 - Generate with multiple seeds and confirm output changes.
 - Verify `Previous`/`Next` navigation.
 - Validate custom palette save/apply/delete.
@@ -102,4 +103,3 @@ This project builds on it with:
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

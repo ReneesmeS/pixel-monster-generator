@@ -1,6 +1,6 @@
 import { clamp, floorDivIndexWrap } from './math.ts'
 import { FractalNoise } from './noise.ts'
-import { SeededRng } from './rng.ts'
+import type { SeededRng } from './rng.ts'
 import type { BoolMap, Color, Group, Vec2 } from './types.ts'
 
 function getAtPos(map: BoolMap, x: number, y: number): boolean | null {
@@ -28,7 +28,7 @@ function floodFillNegative(
   for (let x = 0; x < map.length; x++) {
     const arr: boolean[] = []
     for (let y = 0; y < map[x].length; y++) {
-      arr.push(!Boolean(getAtPos(map, x, y)))
+      arr.push(!getAtPos(map, x, y))
     }
     negativeMap.push(arr)
   }
@@ -53,8 +53,8 @@ function getColor(
   noiseB: FractalNoise,
 ): Color {
   const colX = Math.ceil(Math.abs(pos.x - (map.length - 1) * 0.5))
-  let n = Math.pow(Math.abs(noiseA.getNoise2D(colX, pos.y)), 1.5) * 3.0
-  let n2 = Math.pow(Math.abs(noiseB.getNoise2D(colX, pos.y)), 1.5) * 3.0
+  let n = Math.abs(noiseA.getNoise2D(colX, pos.y)) ** 1.5 * 3.0
+  let n2 = Math.abs(noiseB.getNoise2D(colX, pos.y)) ** 1.5 * 3.0
 
   if (!down) {
     if (isNegative) n2 -= 0.1
@@ -105,10 +105,18 @@ function getColor(
   const c4 = colorAt(colorscheme, idx4)
 
   const diff =
-    Math.abs(c0.r - c1.r) + Math.abs(c0.g - c1.g) + Math.abs(c0.b - c1.b) +
-    Math.abs(c0.r - c2.r) + Math.abs(c0.g - c2.g) + Math.abs(c0.b - c2.b) +
-    Math.abs(c0.r - c3.r) + Math.abs(c0.g - c3.g) + Math.abs(c0.b - c3.b) +
-    Math.abs(c0.r - c4.r) + Math.abs(c0.g - c4.g) + Math.abs(c0.b - c4.b)
+    Math.abs(c0.r - c1.r) +
+    Math.abs(c0.g - c1.g) +
+    Math.abs(c0.b - c1.b) +
+    Math.abs(c0.r - c2.r) +
+    Math.abs(c0.g - c2.g) +
+    Math.abs(c0.b - c2.b) +
+    Math.abs(c0.r - c3.r) +
+    Math.abs(c0.g - c3.g) +
+    Math.abs(c0.b - c3.b) +
+    Math.abs(c0.r - c4.r) +
+    Math.abs(c0.g - c4.g) +
+    Math.abs(c0.b - c4.b)
 
   if (diff > 2.0) {
     n += 0.3
@@ -162,8 +170,7 @@ function floodFill(
       bucket.push({ x, y })
       const group: Group = { arr: [], valid: true }
 
-      while (bucket.length > 0) {
-        const pos = bucket.pop()!
+      for (let pos = bucket.pop(); pos !== undefined; pos = bucket.pop()) {
         const right = getAtPos(map, pos.x + 1, pos.y)
         const left = getAtPos(map, pos.x - 1, pos.y)
         const down = getAtPos(map, pos.x, pos.y + 1)
@@ -243,17 +250,7 @@ export function fillColors(
   const groups: Group[] = []
   const negativeGroups: Group[] = []
 
-  const filledGroups = floodFill(
-    map,
-    groups,
-    colorscheme,
-    eyeColorscheme,
-    nColors,
-    false,
-    outline,
-    noiseA,
-    noiseB,
-  )
+  const filledGroups = floodFill(map, groups, colorscheme, eyeColorscheme, nColors, false, outline, noiseA, noiseB)
 
   const filledNegative = floodFillNegative(
     map,

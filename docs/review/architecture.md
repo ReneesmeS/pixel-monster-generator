@@ -23,7 +23,7 @@ src/core/      ~1030   generation: rng, noise, map, cellular automata, palettes,
 
 ### What holds it back
 
-1. **The DOM is the source of truth.** `readState()` reconstructs state from the inputs on every action, and some readers also *write* normalized values back. That's why the render loop overwrites the Start Frame field (U4), why history can only store a seed (U2), and why nothing can be shared or restored.
+1. **The DOM is the source of truth.** `readState()` reconstructs state from the inputs on every action, and some readers also _write_ normalized values back. That's why the render loop overwrites the Start Frame field (U4), why history can only store a seed (U2), and why nothing can be shared or restored.
 2. **There's one monolithic regenerate.** Any change reruns the whole pipeline: map, automata, palette, fill and all 16 frames. A playback-only tweak costs as much as a new monster (U10).
 3. **Contracts between stages are implicit.** Shading assumes palettes run dark→light, the eye logic assumes a separate eye palette, and the renderer assumes a margin around the sprite. None of these is written down or tested, and the recent resolution/display refactor broke all three (G1–G3, G6).
 4. **Rendering mixes concerns.** Layer motion, edge clamping, eye shading and rasterization all live in one function. The export path reuses an animation frame as the still image (E1).
@@ -92,7 +92,7 @@ Each arrow is a memoized pure function keyed only on its own inputs:
 
 - **Rasterizing:** Draw at native resolution into an `ImageData` with a margin equal to the outline (1 px) plus the maximum bob.
 - **Motion:** `offset(layer, f) = round(amp_px × amount × sin(2π·f/N + phase(layer)))`, with no per-layer clamping. Eyes and holes use their parent layer's phase. The rest pose is offset 0 for every layer.
-- **Preview:** Draw the cached frame with `drawImage` at an integer *device-pixel* scale. Redraw only when the frame index or the container size changes.
+- **Preview:** Draw the cached frame with `drawImage` at an integer _device-pixel_ scale. Redraw only when the frame index or the container size changes.
 - **Export:**
   - Still PNG: the rest pose, optionally upscaled.
   - Sprite sheet: frames left→right, wrapping onto new rows when the sheet gets very wide, plus a small JSON metadata file.
@@ -102,18 +102,18 @@ Each arrow is a memoized pure function keyed only on its own inputs:
 
 The core is deterministic, so cheap Node-side tests cover most of the risk:
 
-| Test | Guards against |
-| --- | --- |
-| Palette luminance is non-decreasing for every mode and every custom input | G1, G2, G4 |
-| Eye palette ≠ body palette for the same seed | G3 |
-| Map is mirror-symmetric at symmetry = 100 | shape regressions |
-| Every layer cell (outline included) lies inside the rasterized bounds | G6 |
-| Eye offset equals its parent's offset in every frame | G7 |
-| Rest pose has all offsets = 0, and PNG export uses it | E1 |
-| Sheet tile *k* equals frame `start + k·dir` | E2 |
-| Params schema clamps every field; huge values return quickly | U3 |
-| History round-trips full state back and forward | U2 |
-| Snapshot: hash of rasterized frames for seeds 1…5 | unintended visual changes |
+| Test                                                                      | Guards against            |
+| ------------------------------------------------------------------------- | ------------------------- |
+| Palette luminance is non-decreasing for every mode and every custom input | G1, G2, G4                |
+| Eye palette ≠ body palette for the same seed                              | G3                        |
+| Map is mirror-symmetric at symmetry = 100                                 | shape regressions         |
+| Every layer cell (outline included) lies inside the rasterized bounds     | G6                        |
+| Eye offset equals its parent's offset in every frame                      | G7                        |
+| Rest pose has all offsets = 0, and PNG export uses it                     | E1                        |
+| Sheet tile _k_ equals frame `start + k·dir`                               | E2                        |
+| Params schema clamps every field; huge values return quickly              | U3                        |
+| History round-trips full state back and forward                           | U2                        |
+| Snapshot: hash of rasterized frames for seeds 1…5                         | unintended visual changes |
 
 Add one Playwright smoke test on top: load the page, press Next and Previous, then Export, and check that the download has the expected dimensions.
 
