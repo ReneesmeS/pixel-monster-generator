@@ -1,7 +1,7 @@
-import { clamp, floorDivIndexWrap } from './math'
-import { FractalNoise } from './noise'
-import { SeededRng } from './rng'
-import type { BoolMap, Color, Group, Vec2 } from './types'
+import { clamp, floorDivIndexWrap } from './math.ts'
+import { FractalNoise } from './noise.ts'
+import { SeededRng } from './rng.ts'
+import type { BoolMap, Color, Group, Vec2 } from './types.ts'
 
 function getAtPos(map: BoolMap, x: number, y: number): boolean | null {
   if (x < 0 || x >= map.length || y < 0 || y >= map[x].length) {

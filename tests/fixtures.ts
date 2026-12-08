@@ -1,5 +1,5 @@
-import { generateSprite } from '../src/core/spriteGenerator'
-import type { PaletteSettings, SpriteResult, SpriteSettings } from '../src/core/types'
+import { generateSprite } from '../src/core/spriteGenerator.ts'
+import type { PaletteSettings, SpriteResult, SpriteSettings } from '../src/core/types.ts'
 
 /** The default palette of the app, in the order that the app uses (lightest first). */
 export const BERRY_NEBULA = ['#6ceded', '#6cb9c9', '#6d85a5', '#6e5181', '#6f1d5c', '#4f1446', '#2e0a30', '#0d001a']

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { generateColorScheme } from '../src/core/colorSchemeGenerator'
-import { generateSprite } from '../src/core/spriteGenerator'
-import { rasterizeFrame } from '../src/rasterize'
-import { cellsOutside, holeLayers, holesDrift, isNonDecreasing, luminance, topMinusBottomLuminance } from '../tools/metrics'
-import { APOLLO_BLUE, BERRY_NEBULA, MODES, appPalette, appSprite, seedList } from './fixtures'
+import { generateColorScheme } from '../src/core/colorSchemeGenerator.ts'
+import { generateSprite } from '../src/core/spriteGenerator.ts'
+import { rasterizeFrame } from '../src/rasterize.ts'
+import { cellsOutside, holeLayers, holesDrift, isNonDecreasing, luminance, topMinusBottomLuminance } from '../tools/metrics.ts'
+import { APOLLO_BLUE, BERRY_NEBULA, MODES, appPalette, appSprite, seedList } from './fixtures.ts'
 
 // Each test states the intended behavior for an open item in docs/review/findings.md.
 // The tests fail today, and `issue` (`it.fails`) expects that. When a fix makes a test pass,

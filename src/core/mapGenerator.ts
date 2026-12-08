@@ -1,5 +1,5 @@
-import type { BoolMap } from './types'
-import { SeededRng } from './rng'
+import type { BoolMap } from './types.ts'
+import { SeededRng } from './rng.ts'
 
 function setAtPos(map: BoolMap, x: number, y: number, value: boolean): boolean {
   if (x < 0 || x >= map.length || y < 0 || y >= map[x].length) {

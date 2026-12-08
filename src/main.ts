@@ -1,7 +1,7 @@
 import './style.css'
-import { generateSprite } from './core/spriteGenerator'
-import type { PaletteMode } from './core/types'
-import { downloadPng, drawSpriteFixedGrid } from './render'
+import { generateSprite } from './core/spriteGenerator.ts'
+import type { PaletteMode } from './core/types.ts'
+import { downloadPng, drawSpriteFixedGrid } from './render.ts'
 
 type FormState = {
   seed: number

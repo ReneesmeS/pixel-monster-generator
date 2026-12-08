@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { Color, RenderLayer } from '../src/core/types'
-import { frameOffsets, rasterizeFrame } from '../src/rasterize'
-import { rasterHash } from '../tools/metrics'
-import { appSprite } from './fixtures'
+import type { Color, RenderLayer } from '../src/core/types.ts'
+import { frameOffsets, rasterizeFrame } from '../src/rasterize.ts'
+import { rasterHash } from '../tools/metrics.ts'
+import { appSprite } from './fixtures.ts'
 
 // Pixel hashes of the 16 frames in a sprite sheet that the browser app exported
 // (seed 3569081241, default settings, Move Amount 0.2). Frame order: 0 to 15.

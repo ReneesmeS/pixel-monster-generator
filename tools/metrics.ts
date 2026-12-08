@@ -1,5 +1,5 @@
-import type { Color, RenderLayer, SpriteResult } from '../src/core/types'
-import { frameOffsets, type Raster } from '../src/rasterize'
+import type { Color, RenderLayer, SpriteResult } from '../src/core/types.ts'
+import { frameOffsets, type Raster } from '../src/rasterize.ts'
 
 /** FNV-1a hash of the raster pixels, as 8 hex digits. Use it to detect changes in the output. */
 export function rasterHash(raster: Raster): string {

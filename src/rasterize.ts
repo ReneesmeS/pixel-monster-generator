@@ -1,4 +1,4 @@
-import type { RenderLayer } from './core/types'
+import type { RenderLayer } from './core/types.ts'
 
 /** RGBA pixels in the same layout as `ImageData`: row-major, 4 bytes per pixel. */
 export interface Raster {

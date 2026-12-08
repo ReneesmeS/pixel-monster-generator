@@ -1,9 +1,9 @@
-import { doAutomataSteps } from './cellularAutomata'
-import { generateColorScheme } from './colorSchemeGenerator'
-import { fillColors } from './colorFiller'
-import { generateMap } from './mapGenerator'
-import { SeededRng } from './rng'
-import type { Cell, Group, RenderLayer, SpriteResult, SpriteSettings } from './types'
+import { doAutomataSteps } from './cellularAutomata.ts'
+import { generateColorScheme } from './colorSchemeGenerator.ts'
+import { fillColors } from './colorFiller.ts'
+import { generateMap } from './mapGenerator.ts'
+import { SeededRng } from './rng.ts'
+import type { Cell, Group, RenderLayer, SpriteResult, SpriteSettings } from './types.ts'
 
 function groupIsTouchingGroup(g1: Cell[], g2: Cell[]): boolean {
   for (const c of g1) {

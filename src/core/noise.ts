@@ -1,4 +1,4 @@
-import { clamp } from './math'
+import { clamp } from './math.ts'
 
 function hash2D(x: number, y: number, seed: number): number {
   let h = seed ^ (x * 374761393) ^ (y * 668265263)

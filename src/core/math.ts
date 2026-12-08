@@ -1,4 +1,4 @@
-import type { Color } from './types'
+import type { Color } from './types.ts'
 
 export const TWO_PI = 6.28318
 

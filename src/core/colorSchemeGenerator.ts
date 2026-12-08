@@ -1,6 +1,6 @@
-import { clamp, clampColor, hsvToColor, lerpHue, rgbToHsv, TWO_PI, wrap01 } from './math'
-import { SeededRng } from './rng'
-import type { Color, PaletteMode, PaletteSettings } from './types'
+import { clamp, clampColor, hsvToColor, lerpHue, rgbToHsv, TWO_PI, wrap01 } from './math.ts'
+import { SeededRng } from './rng.ts'
+import type { Color, PaletteMode, PaletteSettings } from './types.ts'
 
 const MODES: PaletteMode[] = ['random', 'warm', 'cool', 'pastel', 'monochrome']
 

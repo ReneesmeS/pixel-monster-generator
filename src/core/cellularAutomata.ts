@@ -1,4 +1,4 @@
-import type { BoolMap } from './types'
+import type { BoolMap } from './types.ts'
 
 function getAtPos(map: BoolMap, x: number, y: number): boolean | null {
   if (x < 0 || x >= map.length || y < 0 || y >= map[x].length) {
