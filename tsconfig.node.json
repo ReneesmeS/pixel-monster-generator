@@ -1,0 +1,10 @@
+{
+  // Type check for code that runs in Node.js: tests, tools and the Vite config.
+  // The app code in src/ uses tsconfig.json, which has browser types only.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"]
+  },
+  "include": ["tests", "tools", "vite.config.ts"]
+}
