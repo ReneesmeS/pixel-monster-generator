@@ -1,0 +1,68 @@
+# Roadmap
+
+This file tracks the planned work and its progress. After each step, the app stays in a usable state. For the details of a review item (for example, G1 or U3), refer to the [project review](review/findings.md).
+
+## Goals
+
+1. **Variety.** With few or no settings, the generator makes a wide range of different monsters.
+2. **Quality.** The app is fast, polished and light. It is easy to understand and use.
+3. **Control.** Settings can limit the generator to a specific type of monster. Later, settings will also control features such as eyes and mouths.
+
+## Design principles
+
+- **Each setting is a range, not a fixed value.** If a setting is on Auto, each monster gets a random value from the full range. If you pin a setting, the generator uses only the value or the range that you set.
+- **Each setting has its own random stream.** When you pin one setting, the results of the other settings do not change.
+- **One schema defines all settings.** The controls, the validation, the random values and the share links all come from this schema.
+- **The generator is a set of small, pure modules.** A new feature is a new module plus some new schema entries.
+- **The app stays light.** It has no UI framework, no WebGL, no backend and no runtime dependencies.
+
+## Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Sprite size | 8 to 128 pixels. |
+| Body style | Auto. The generator can make connected bodies and bodies with floating parts. |
+| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3. |
+| Workflow | One branch for each step. A merge to `main` deploys the site. |
+| Project name | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker". |
+
+## Step 1: Maintenance
+
+- [x] Add the license notice of SpriteGenerator and a credits section (S3)
+- [x] Update Vite to remove the known vulnerabilities (S1)
+- [x] CI: Node.js 24, current action versions, checks for pull requests (S2)
+- [x] `package.json`: private, `engines` and `license` fields; add `.nvmrc` (S4)
+- [x] README: link to the live demo (S6)
+- [x] Add a favicon and remove the unused files (U11)
+- [x] Add the changelog and this roadmap
+
+## Step 2: Tests and tools
+
+- [ ] Unit tests with Vitest. `npm run check` runs the type check, the tests and the build.
+- [ ] A contact-sheet script that makes one image with 100 monsters for the current settings
+- [ ] Reference images of the current output, for comparison with later changes
+
+## Step 3: Correct behavior
+
+- [ ] Core data model: typed arrays. Each cell has a palette index and a role (body, outline, eye, pupil). (G11, G12, P1)
+- [ ] Palettes: dark-to-light order and an independent eye palette (G1–G4)
+- [ ] Renderer and export: margin, rest pose, eyes that move with their body, correct sheet order, upscaled PNG (G5–G8, E1–E3)
+- [ ] App state: one state object from the settings schema, share links, correct history and labels (U1–U11)
+- [ ] Size range from 8 to 128 pixels (G10)
+- [ ] A credits link in the app
+
+## Step 4: Variety
+
+- [ ] Auto settings for the current algorithm: body shape, density, smoothing, limbs, symmetry, floating parts
+- [ ] Palettes v2: OKLCH ramps with hue shift, color harmonies, and separate ramps for the body, the accents and the eyes
+- [ ] Quality filter: reject bad results and generate again from a derived seed
+- [ ] Gallery view with "More like this"
+- [ ] A "Classic" preset with the current look
+
+## Step 5: Features and control
+
+- [ ] Eyes: count, size, style, arrangement, blink animation
+- [ ] Mouths: none, line, smile, fangs
+- [ ] Horns, tails, wings, markings
+- [ ] Presets (for example: slime, bug, bat)
+- [ ] Animated GIF export
