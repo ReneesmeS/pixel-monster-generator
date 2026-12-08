@@ -2,6 +2,8 @@
 
 Standalone browser-native monster sprite generator for static hosting.
 
+**Live demo:** <https://reneesmes.github.io/pixel-monster-generator/>
+
 ## Preview
 
 <p align="center">
@@ -22,6 +24,8 @@ Standalone browser-native monster sprite generator for static hosting.
 - Canvas 2D
 
 ## Development
+
+Use Node.js 22.12 or later. CI uses the version in [`.nvmrc`](.nvmrc).
 
 ```bash
 npm install
@@ -77,7 +81,10 @@ npm run preview
 - [src/render.ts](src/render.ts): canvas renderer and export helpers
 - [src/main.ts](src/main.ts): UI wiring and app state
 - [docs/ALGORITHM.md](docs/ALGORITHM.md): algorithm and determinism notes
+- [docs/ROADMAP.md](docs/ROADMAP.md): planned work and progress
+- [docs/review](docs/review/README.md): project review with known problems and possible solutions
 - [docs/media](docs/media): README media assets
+- [CHANGELOG.md](CHANGELOG.md): notable changes
 
 ## Credits
 
