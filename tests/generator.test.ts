@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { generateColorScheme } from '../src/core/colorSchemeGenerator.ts'
 import { generateSprite } from '../src/core/spriteGenerator.ts'
 import { toHex } from '../tools/metrics.ts'
-import { APOLLO_BLUE, appPalette, appSprite, MODES, seedList } from './fixtures.ts'
+import { APOLLO_BLUE, appPalette, appSprite, MODES, seedList } from '../tools/presets.ts'
 
 describe('generateSprite', () => {
   it('makes the same sprite from the same settings', () => {

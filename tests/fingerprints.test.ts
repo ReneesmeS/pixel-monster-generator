@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PaletteSettings, SpriteSettings } from '../src/core/types.ts'
 import { rasterizeFrame } from '../src/rasterize.ts'
 import { rasterHash, toHex } from '../tools/metrics.ts'
-import { APOLLO_BLUE, appSprite, MODES, seedAt } from './fixtures.ts'
+import { APOLLO_BLUE, appSprite, MODES, seedAt } from '../tools/presets.ts'
 
 // Pixel fingerprints of the output for a fixed set of settings. If the output changes, a
 // snapshot changes. After an intended visual change, update the snapshots with

@@ -10,7 +10,7 @@ import {
   luminance,
   topMinusBottomLuminance,
 } from '../tools/metrics.ts'
-import { APOLLO_BLUE, appPalette, appSprite, BERRY_NEBULA, MODES, seedList } from './fixtures.ts'
+import { APOLLO_BLUE, appPalette, appSprite, BERRY_NEBULA, MODES, seedList } from '../tools/presets.ts'
 
 // Each test states the intended behavior for an open item in docs/review/findings.md.
 // The tests fail today, and `issue` (`it.fails`) expects that. When a fix makes a test pass,
