@@ -4,6 +4,11 @@ import type { SpriteCell, SpriteLayer } from './types.ts'
 /** Body groups smaller than this part of the largest group are dropped. */
 const MIN_GROUP_RATIO = 0.25
 
+/** The number of body (or hole) cells of a group. Outline cells do not count, so the Outline setting does not change the layers. */
+function fillCount(group: CellGroup): number {
+  return group.cells.reduce((count, cell) => count + (cell.role === 'fill' ? 1 : 0), 0)
+}
+
 function positionKey(x: number, y: number): number {
   return (x + 2) * 65536 + (y + 2)
 }
@@ -27,16 +32,16 @@ function touches(a: SpriteCell[], b: SpriteCell[]): boolean {
  * - Some holes become eyes.
  */
 export function buildLayers(bodies: CellGroup[], holes: CellGroup[]): SpriteLayer[] {
-  const largest = bodies.reduce((max, group) => Math.max(max, group.cells.length), 0)
+  const bodySizes = bodies.map(fillCount)
+  const largest = Math.max(0, ...bodySizes)
   const layers: SpriteLayer[] = []
   // Start times of the kept body layers. A hole can change them for the holes after it.
   const bodyStartTimes: number[] = []
 
   for (let i = bodies.length - 1; i >= 0; i--) {
-    const group = bodies[i]
-    const startTime = group.cells.length + bodies.length
-    if (group.cells.length >= largest * MIN_GROUP_RATIO) {
-      layers.push({ kind: 'body', isEye: false, parent: -1, startTime, cells: group.cells })
+    const startTime = bodySizes[i] + bodies.length
+    if (bodySizes[i] >= largest * MIN_GROUP_RATIO) {
+      layers.push({ kind: 'body', isEye: false, parent: -1, startTime, cells: bodies[i].cells })
       bodyStartTimes.push(startTime)
     }
   }
@@ -60,7 +65,7 @@ export function buildLayers(bodies: CellGroup[], holes: CellGroup[]): SpriteLaye
       }
     }
     if (parent >= 0) {
-      const isEye = (hole.cells.length + holes.length) % 5 >= 3
+      const isEye = (fillCount(hole) + holes.length) % 5 >= 3
       layers.push({ kind: 'hole', isEye, parent, startTime, cells: hole.cells })
     }
   }

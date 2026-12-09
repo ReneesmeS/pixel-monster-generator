@@ -18,9 +18,9 @@ exports[`fingerprints > 12 colors 1`] = `
   ],
   "frames": [
     "baeca6bd",
-    "11d3a445",
-    "60be4805",
-    "d069da7d",
+    "eddca41d",
+    "4e955c35",
+    "1e3d3c35",
   ],
   "layers": 2,
   "palette": [
@@ -53,10 +53,10 @@ exports[`fingerprints > 16 x 16 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "254b7c3d",
-    "413ef7d9",
-    "0c736569",
-    "23b516bd",
+    "30c8cb71",
+    "30c8cb71",
+    "4b3e0e39",
+    "4b3e0e39",
   ],
   "layers": 3,
   "palette": [
@@ -85,10 +85,10 @@ exports[`fingerprints > 64 x 48 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "8b0fc2f5",
-    "a03bb5d9",
-    "b01145d9",
-    "3ff5b649",
+    "94c54a3d",
+    "94c54a3d",
+    "5ab97261",
+    "5ab97261",
   ],
   "layers": 5,
   "palette": [
@@ -117,10 +117,10 @@ exports[`fingerprints > Apollo blue palette with 8 colors 1`] = `
     "#a4dddb",
   ],
   "frames": [
-    "e86386bd",
-    "3eee4131",
-    "413cdab9",
-    "3eee4131",
+    "ba8dfc49",
+    "e33a4449",
+    "81a3e29d",
+    "dc3715b9",
   ],
   "layers": 5,
   "palette": [
@@ -149,10 +149,10 @@ exports[`fingerprints > default settings 1 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "d2531dc5",
-    "28531dc5",
-    "7d531dc5",
-    "1e97aae1",
+    "298eefcd",
+    "8538a5f5",
+    "77a9e5f5",
+    "b95625f5",
   ],
   "layers": 5,
   "palette": [
@@ -181,10 +181,10 @@ exports[`fingerprints > default settings 2 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "e51709ed",
-    "45c89f0d",
-    "e410e69d",
-    "590ed8d5",
+    "d18b8101",
+    "6010119d",
+    "2178c8c9",
+    "6010119d",
   ],
   "layers": 3,
   "palette": [
@@ -213,10 +213,10 @@ exports[`fingerprints > default settings 3 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "48f9c501",
     "5f61bcf9",
-    "11bbf779",
-    "79367031",
+    "10243429",
+    "d58c8681",
+    "48f9c501",
   ],
   "layers": 3,
   "palette": [
@@ -245,10 +245,10 @@ exports[`fingerprints > default settings 4 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "66fd63d1",
-    "fcf60c71",
-    "69b06bd5",
-    "fcf60c71",
+    "07dd7319",
+    "3694869d",
+    "981c72f5",
+    "0026e69d",
   ],
   "layers": 5,
   "palette": [
@@ -277,10 +277,10 @@ exports[`fingerprints > default settings 5 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "4b262a85",
-    "6e25e7c5",
-    "cd4fc875",
-    "044e8a35",
+    "b243247d",
+    "b0ae70d5",
+    "e8bcdfd9",
+    "c47a375d",
   ],
   "layers": 8,
   "palette": [
@@ -309,10 +309,10 @@ exports[`fingerprints > default settings 6 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "a9b40705",
-    "2dd53b69",
-    "e3d94219",
     "58d69581",
+    "56726609",
+    "2dd53b69",
+    "9f725d81",
   ],
   "layers": 3,
   "palette": [
@@ -373,10 +373,10 @@ exports[`fingerprints > procedural palette with adjustments 1`] = `
     "#ffffff",
   ],
   "frames": [
-    "27052c95",
-    "0cd7ec95",
-    "ed8f2ca5",
-    "7568a769",
+    "28d31865",
+    "51261f91",
+    "f56b6f91",
+    "51261f91",
   ],
   "layers": 2,
   "palette": [
@@ -405,10 +405,10 @@ exports[`fingerprints > procedural palette, cool 1`] = `
     "#58005a",
   ],
   "frames": [
-    "af6b6b25",
-    "56df5981",
-    "b4c1d57d",
-    "a88761b1",
+    "ee39b2c5",
+    "347fb2c5",
+    "e886437d",
+    "c9e6724d",
   ],
   "layers": 4,
   "palette": [
@@ -437,10 +437,10 @@ exports[`fingerprints > procedural palette, monochrome 1`] = `
     "#9b94a1",
   ],
   "frames": [
-    "ef3b90ed",
-    "dccf9ced",
-    "f3be2bcd",
-    "2d696425",
+    "5e5dacc9",
+    "1f7864c9",
+    "d0b08c91",
+    "c163bb59",
   ],
   "layers": 4,
   "palette": [
@@ -469,10 +469,10 @@ exports[`fingerprints > procedural palette, pastel 1`] = `
     "#7696b6",
   ],
   "frames": [
-    "3ec33975",
-    "21900b19",
-    "2f323a01",
-    "37bec801",
+    "378999cd",
+    "2f2309cd",
+    "ec6a4a81",
+    "e5347e41",
   ],
   "layers": 4,
   "palette": [
@@ -501,10 +501,10 @@ exports[`fingerprints > procedural palette, random 1`] = `
     "#cdd5ff",
   ],
   "frames": [
-    "54847089",
-    "a4a54801",
-    "493fd5b1",
-    "1d6509ed",
+    "186e4161",
+    "98ac4961",
+    "af2d754d",
+    "c9e78cc1",
   ],
   "layers": 4,
   "palette": [
@@ -533,10 +533,10 @@ exports[`fingerprints > procedural palette, warm 1`] = `
     "#944f00",
   ],
   "frames": [
-    "8b4c1ad9",
-    "27df20a5",
-    "553b4fd9",
-    "bdce503d",
+    "cab9eb4d",
+    "87f85b4d",
+    "4b5dc745",
+    "6af24d7d",
   ],
   "layers": 4,
   "palette": [
@@ -565,10 +565,10 @@ exports[`fingerprints > symmetry 40 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "31025f69",
-    "09e327b6",
-    "09e327b6",
-    "31025f69",
+    "15a2e6f7",
+    "e7ca085f",
+    "e7ca085f",
+    "15a2e6f7",
   ],
   "layers": 3,
   "palette": [

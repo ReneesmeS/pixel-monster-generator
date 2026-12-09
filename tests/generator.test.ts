@@ -98,3 +98,19 @@ describe('generateColorScheme', () => {
     expect(generateColorScheme(8, settings)).toEqual(generateColorScheme(8, settings))
   })
 })
+
+describe('outline setting', () => {
+  it('changes only the outline cells, not the layers (G11)', () => {
+    const structure = (outline: boolean, seed: number) =>
+      appSprite(seed, { outline }).layers.map((layer) => ({
+        kind: layer.kind,
+        isEye: layer.isEye,
+        parent: layer.parent,
+        startTime: layer.startTime,
+        fill: layer.cells.filter((cell) => cell.role === 'fill'),
+      }))
+    for (const seed of seedList(30)) {
+      expect(structure(false, seed)).toEqual(structure(true, seed))
+    }
+  })
+})
