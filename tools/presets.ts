@@ -1,3 +1,4 @@
+import { PALETTE_MODES } from '../src/core/palette.ts'
 import { generateSprite } from '../src/core/sprite.ts'
 import type { PaletteSettings, Sprite, SpriteSettings } from '../src/core/types.ts'
 
@@ -7,12 +8,12 @@ export const BERRY_NEBULA = ['#6ceded', '#6cb9c9', '#6d85a5', '#6e5181', '#6f1d5
 /** A built-in palette of the app with 6 colors, darkest first. */
 export const APOLLO_BLUE = ['#172038', '#253a5e', '#3c5e8b', '#4f8fba', '#73bed3', '#a4dddb']
 
-export const MODES = ['random', 'warm', 'cool', 'pastel', 'monochrome'] as const
+export const MODES = PALETTE_MODES
 
 /** The palette settings that the app sends when the controls have their default values. */
 export function appPalette(overrides: PaletteSettings = {}): PaletteSettings {
   return {
-    mode: 'random',
+    mode: 'classic',
     hueShift: 0,
     saturation: 1,
     brightness: 0,

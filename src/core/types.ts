@@ -1,6 +1,7 @@
 import type { ShapeSettings } from './shape.ts'
 
-export type PaletteMode = 'random' | 'warm' | 'cool' | 'pastel' | 'monochrome'
+/** `classic` is the palette of the original algorithm. The other modes make OKLCH color ramps. */
+export type PaletteMode = 'random' | 'classic' | 'warm' | 'cool' | 'pastel' | 'monochrome'
 
 /** A color with channels from 0 to 1. */
 export interface Color {
@@ -11,6 +12,7 @@ export interface Color {
 }
 
 export interface PaletteSettings {
+  /** A missing or unknown mode gives `classic`. */
   mode?: PaletteMode | string
   /** Seed of a procedural palette. A custom palette does not use it. */
   seed?: number
@@ -45,7 +47,7 @@ export interface SpriteCell {
 }
 
 export interface SpriteLayer {
-  /** A body layer uses the body palette. A hole layer (an eye or another hole in the body) uses the eye palette. */
+  /** A body layer uses the body palette. A hole layer uses the eye palette (an eye) or the accent palette (another hole). */
   kind: 'body' | 'hole'
   /** True when the hole is drawn as an eye. */
   isEye: boolean
@@ -68,6 +70,8 @@ export interface Sprite {
   layers: SpriteLayer[]
   /** Body palette, from dark to light. */
   palette: Color[]
+  /** Accent palette for the holes that are not eyes, from dark to light. */
+  accentPalette: Color[]
   /** Eye palette, from dark to light. */
   eyePalette: Color[]
 }

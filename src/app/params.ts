@@ -139,9 +139,10 @@ export const PARAMS: Param[] = [
     group: 'colors',
     gene: true,
     proceduralOnly: true,
-    default: 'random',
+    default: 'classic',
     options: [
       { value: 'random', label: 'Random' },
+      { value: 'classic', label: 'Classic' },
       { value: 'warm', label: 'Warm' },
       { value: 'cool', label: 'Cool' },
       { value: 'pastel', label: 'Pastel' },

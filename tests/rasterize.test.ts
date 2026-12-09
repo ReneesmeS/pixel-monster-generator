@@ -5,6 +5,7 @@ import { frameOffsets, rasterizeSprite } from '../src/render/rasterize.ts'
 
 const RED: Color = { r: 1, g: 0, b: 0, a: 1 }
 const BLUE: Color = { r: 0, g: 0, b: 1, a: 1 }
+const GREEN: Color = { r: 0, g: 1, b: 0, a: 1 }
 
 function layer(cells: Array<[number, number]>, shade = 0, extra: Partial<SpriteLayer> = {}): SpriteLayer {
   return {
@@ -23,8 +24,9 @@ function sprite(
   layers: SpriteLayer[],
   palette = [RED, BLUE],
   eyePalette = palette,
+  accentPalette = eyePalette,
 ): Sprite {
-  return { width, height, maxBob: 2, shape: createGrid(width, height), layers, palette, eyePalette }
+  return { width, height, maxBob: 2, shape: createGrid(width, height), layers, palette, accentPalette, eyePalette }
 }
 
 function pixel(data: Uint8ClampedArray, width: number, x: number, y: number): number[] {
@@ -53,12 +55,14 @@ describe('rasterizeSprite', () => {
     expect(raster.data.filter((_, i) => i % 4 === 3 && raster.data[i] > 0).length).toBe(1)
   })
 
-  it('draws outline cells in black and hole cells with the eye palette', () => {
+  it('draws outline cells in black, eyes with the eye palette and other holes with the accent palette', () => {
     const outline: SpriteLayer = { ...layer([]), cells: [{ x: 0, y: 0, role: 'outline', shade: 1 }] }
     const hole = layer([[1, 0]], 0, { kind: 'hole', parent: 0 })
-    const raster = rasterizeSprite(sprite(2, 1, [outline, hole], [RED], [BLUE]))
-    expect(pixel(raster.data, 2, 0, 0)).toEqual([0, 0, 0, 255])
-    expect(pixel(raster.data, 2, 1, 0)).toEqual([0, 0, 255, 255])
+    const eye = layer([[2, 0]], 0, { kind: 'hole', parent: 0, isEye: true })
+    const raster = rasterizeSprite(sprite(3, 1, [outline, hole, eye], [RED], [BLUE], [GREEN]))
+    expect(pixel(raster.data, 3, 0, 0)).toEqual([0, 0, 0, 255])
+    expect(pixel(raster.data, 3, 1, 0)).toEqual([0, 255, 0, 255])
+    expect(pixel(raster.data, 3, 2, 0)).toEqual([0, 0, 255, 255])
   })
 
   it('draws pupil cells dark and the rest of an eye in the eye palette', () => {

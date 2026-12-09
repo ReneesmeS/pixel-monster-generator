@@ -10,15 +10,24 @@ function srgbToLinear(channel: number): number {
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
 }
 
-/** Perceptual lightness (OKLab L) from 0 (black) to 1 (white). */
-export function lightness(color: Color): number {
+/** OKLab coordinates of a color: the lightness `l` (0 to 1) and the color axes `a` (green to red) and `b` (blue to yellow). */
+export function oklab(color: Color): { l: number; a: number; b: number } {
   const r = srgbToLinear(color.r)
   const g = srgbToLinear(color.g)
   const b = srgbToLinear(color.b)
-  const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
-  const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
-  const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
-  return 0.2104542553 * Math.cbrt(l) + 0.793617785 * Math.cbrt(m) - 0.0040720468 * Math.cbrt(s)
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  return {
+    l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  }
+}
+
+/** Perceptual lightness (OKLab L) from 0 (black) to 1 (white). */
+export function lightness(color: Color): number {
+  return oklab(color).l
 }
 
 /** A copy of the colors, sorted from dark to light. The shading needs this order. */
@@ -32,14 +41,6 @@ export function sortByLightness(colors: Color[]): Color[] {
 export function wrap01(value: number): number {
   const wrapped = value % 1
   return wrapped < 0 ? wrapped + 1 : wrapped
-}
-
-export function lerpHue(fromHue: number, toHue: number, weight: number): number {
-  let diff = wrap01(toHue - fromHue)
-  if (diff > 0.5) {
-    diff -= 1
-  }
-  return wrap01(fromHue + diff * clamp(weight, 0, 1))
 }
 
 export function clampColor(color: Color): Color {

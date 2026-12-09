@@ -2,7 +2,7 @@ import { fillShape } from './fill.ts'
 import { createGrid, setCell } from './grid.ts'
 import { buildLayers, DEFAULT_MIN_PART_SIZE } from './layers.ts'
 import { clamp } from './math.ts'
-import { clampColorCount, generateColorScheme } from './palette.ts'
+import { clampColorCount, generatePalettes } from './palette.ts'
 import { deriveSeed, SeededRng } from './rng.ts'
 import { CLASSIC_SHAPE, ENVELOPES, generateShape, type ShapeSettings } from './shape.ts'
 import { STREAM } from './streams.ts'
@@ -77,15 +77,17 @@ export function generateSprite(settings: SpriteSettings): Sprite {
     }
   }
 
-  // The eyes get their own palette from a separate random stream, as in the original algorithm.
-  // A custom palette does not use the seed, so with a custom palette the eyes use the same colors.
-  const palette = generateColorScheme(colorCount, settings.palette)
-  const eyePalette = generateColorScheme(colorCount, {
-    ...settings.palette,
-    seed: deriveSeed(settings.palette.seed ?? 0, STREAM.eyePalette),
-  })
-
-  const { bodies, holes } = fillShape(shape, palette, colorCount, settings.outline, new SeededRng(settings.seed))
+  const palettes = generatePalettes(colorCount, settings.palette)
+  const { bodies, holes } = fillShape(shape, palettes.body, colorCount, settings.outline, new SeededRng(settings.seed))
   const minPartSize = clamp(settings.minPartSize ?? DEFAULT_MIN_PART_SIZE, 0, 1)
-  return { width, height, maxBob, shape, layers: buildLayers(bodies, holes, minPartSize), palette, eyePalette }
+  return {
+    width,
+    height,
+    maxBob,
+    shape,
+    layers: buildLayers(bodies, holes, minPartSize),
+    palette: palettes.body,
+    accentPalette: palettes.accent,
+    eyePalette: palettes.eyes,
+  }
 }

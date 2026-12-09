@@ -27,7 +27,8 @@ export function cellColor(sprite: Sprite, layer: SpriteLayer, cell: SpriteCell):
   if (cell.role === 'outline') {
     return OUTLINE_COLOR
   }
-  const color = (layer.kind === 'body' ? sprite.palette : sprite.eyePalette)[cell.shade]
+  const palette = layer.kind === 'body' ? sprite.palette : layer.isEye ? sprite.eyePalette : sprite.accentPalette
+  const color = palette[cell.shade]
   if (cell.role === 'pupil') {
     return { r: color.r * PUPIL_SHADE, g: color.g * PUPIL_SHADE, b: color.b * PUPIL_SHADE, a: 1 }
   }

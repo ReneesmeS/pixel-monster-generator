@@ -1,4 +1,5 @@
 import { clamp } from './math.ts'
+import { PALETTE_MODES } from './palette.ts'
 import { deriveSeed, SeededRng } from './rng.ts'
 import { ENVELOPES, type Envelope } from './shape.ts'
 import { bodySize } from './sprite.ts'
@@ -33,8 +34,6 @@ export interface Genes {
 }
 
 export type GeneKey = keyof Genes
-
-const MODES: PaletteMode[] = ['random', 'warm', 'cool', 'pastel', 'monochrome']
 
 interface NumberGene {
   kind: 'number'
@@ -139,14 +138,15 @@ export const GENES: Record<GeneKey, (NumberGene | ChoiceGene) & { stream: number
   colors: { kind: 'number', min: 2, max: 16, whole: true, stream: 9, auto: (rng) => 5 + rng.randi(6) },
   mode: {
     kind: 'choice',
-    options: MODES,
+    options: PALETTE_MODES,
     stream: 10,
     auto: (rng) =>
       weighted(rng, [
-        ['random', 65],
-        ['warm', 10],
-        ['cool', 10],
-        ['pastel', 10],
+        ['random', 45],
+        ['classic', 25],
+        ['warm', 9],
+        ['cool', 9],
+        ['pastel', 7],
         ['monochrome', 5],
       ]),
   },
@@ -172,7 +172,7 @@ export const CLASSIC_GENES: Genes = {
   smoothing: 4,
   parts: 0.75 / 0.95,
   colors: 8,
-  mode: 'random',
+  mode: 'classic',
   jitter: 0,
 }
 

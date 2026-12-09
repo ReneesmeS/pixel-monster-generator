@@ -12,13 +12,14 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 import { CLASSIC_GENES, type Genes, genesToSettings, resolveGenes } from '../src/core/genome.ts'
+import { oklab } from '../src/core/math.ts'
 import { generateMonster, measureQuality } from '../src/core/quality.ts'
 import { deriveSeed } from '../src/core/rng.ts'
 import { bodySize } from '../src/core/sprite.ts'
 import { STREAM } from '../src/core/streams.ts'
 import type { PaletteMode, Sprite } from '../src/core/types.ts'
 import { DEFAULT_MOTION, rasterizeSprite } from '../src/render/rasterize.ts'
-import { cellsOutsideFrame, holeLayers, holesDrift, lightness, topMinusBottomLightness } from './metrics.ts'
+import { cellsOutsideFrame, holeLayers, holesDrift, topMinusBottomLightness } from './metrics.ts'
 import { createRaster, drawScaled, encodePng } from './png.ts'
 import { BERRY_NEBULA, MODES, seedAt } from './presets.ts'
 
@@ -63,6 +64,22 @@ function monsterFor(seed: number): { sprite: Sprite; attempt: number; genes: Gen
   return { ...generateMonster(settings), genes }
 }
 
+/** The mean OKLab lightness and chroma of the pixels that are drawn, without the black outline. */
+function shownColor(image: { data: Uint8ClampedArray }): { lightness: number; chroma: number } {
+  let sumL = 0
+  let sumC = 0
+  let n = 0
+  for (let i = 0; i < image.data.length; i += 4) {
+    const [r, g, b, a] = image.data.subarray(i, i + 4)
+    if (a === 0 || (r === 0 && g === 0 && b === 0)) continue
+    const lab = oklab({ r: r / 255, g: g / 255, b: b / 255, a: 1 })
+    sumL += lab.l
+    sumC += Math.hypot(lab.a, lab.b)
+    n++
+  }
+  return { lightness: sumL / Math.max(1, n), chroma: sumC / Math.max(1, n) }
+}
+
 const columns = Math.min(10, count)
 const rows = Math.ceil(count / columns)
 const gap = 4
@@ -72,7 +89,8 @@ const sheet = createRaster(columns * (tile + gap) + gap, rows * (tile + gap) + g
 const totals = { lit: 0, outside: 0, withHoles: 0, drift: 0, sameEyes: 0, retried: 0, failed: 0, layers: 0, holes: 0 }
 const fills: number[] = []
 const aspects: number[] = []
-const lightnesses: number[] = []
+const shownLightness: number[] = []
+const shownChroma: number[] = []
 const masks: Uint8Array[] = []
 const envelopes = new Map<string, number>()
 
@@ -99,7 +117,9 @@ for (let i = 0; i < count; i++) {
   totals.holes += holeLayers(sprite).length
   fills.push(quality.fill)
   aspects.push(quality.spanX / Math.max(quality.spanY, 0.01))
-  lightnesses.push(...sprite.palette.map(lightness))
+  const shown = shownColor(image)
+  shownLightness.push(shown.lightness)
+  shownChroma.push(shown.chroma)
   masks.push(sprite.shape.data)
   envelopes.set(genes.envelope, (envelopes.get(genes.envelope) ?? 0) + 1)
 }
@@ -139,7 +159,16 @@ const report: Array<[string, string]> = [
   ['Body parts per monster (mean)', (totals.layers / count).toFixed(1)],
   ['Holes and eyes per monster (mean)', (totals.holes / count).toFixed(1)],
   ['Silhouette overlap between monsters (lower is more varied)', (overlap / Math.max(1, pairs)).toFixed(3)],
-  ['Palette lightness: mean / spread', `${mean(lightnesses).toFixed(2)} / ${spread(lightnesses).toFixed(2)}`],
+  [
+    'Shown lightness (OKLab L of the drawn pixels): mean / spread',
+    `${mean(shownLightness).toFixed(2)} / ${spread(shownLightness).toFixed(2)}`,
+  ],
+  [
+    'Shown chroma (OKLab C of the drawn pixels): mean / spread',
+    `${mean(shownChroma).toFixed(3)} / ${spread(shownChroma).toFixed(3)}`,
+  ],
+  ['Dark monsters (mean L below 0.45)', percent(shownLightness.filter((value) => value < 0.45).length, count)],
+  ['Dull monsters (mean C below 0.04)', percent(shownChroma.filter((value) => value < 0.04).length, count)],
   [
     'Outlines (envelopes)',
     [...envelopes.entries()]

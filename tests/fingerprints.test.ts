@@ -51,6 +51,7 @@ describe('fingerprints', () => {
     )
     expect({
       palette: sprite.palette.map(toHex),
+      accentPalette: sprite.accentPalette.map(toHex),
       eyePalette: sprite.eyePalette.map(toHex),
       layers: sprite.layers.length,
       rest: rasterHash(rasterizeSprite(sprite)),

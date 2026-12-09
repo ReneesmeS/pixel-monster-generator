@@ -42,7 +42,7 @@ describe('Auto settings', () => {
     const distinct = (key: keyof typeof GENES) => new Set(genes.map((gene) => gene[key])).size
     expect(distinct('envelope')).toBe(GENES.envelope.kind === 'choice' ? GENES.envelope.options.length : 0)
     expect(distinct('limbs')).toBeGreaterThanOrEqual(5)
-    expect(distinct('mode')).toBe(5)
+    expect(distinct('mode')).toBe(GENES.mode.kind === 'choice' ? GENES.mode.options.length : 0)
     const symmetric = genes.filter((gene) => gene.symmetry === 100).length
     expect(symmetric).toBeGreaterThan(150)
     expect(symmetric).toBeLessThan(280)

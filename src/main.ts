@@ -119,7 +119,11 @@ function generate(): void {
   genes = monster.genes
   sprite = generateMonster(monster.settings).sprite
   canvas.setAttribute('aria-label', `Generated monster, seed ${state.seed}`)
-  renderSwatches(sprite.palette, sprite.eyePalette)
+  renderSwatches([
+    { name: 'Body', colors: sprite.palette },
+    { name: 'Accents', colors: sprite.accentPalette },
+    { name: 'Eyes', colors: sprite.eyePalette },
+  ])
 }
 
 function buildFrames(): void {
@@ -205,21 +209,35 @@ function restartPlayback(): void {
 
 // Controls ---------------------------------------------------------------------------------
 
-function renderSwatches(palette: Color[], eyePalette: Color[]): void {
-  const swatch = (color: Color) => {
-    const element = document.createElement('span')
-    element.className = 'swatch'
-    element.style.background = toHexColor(color)
-    element.title = toHexColor(color)
-    return element
+/** Show the palettes of the monster. Palettes with the same colors share one row (for example, "Accents and eyes"). */
+function renderSwatches(palettes: Array<{ name: string; colors: Color[] }>): void {
+  const rows = new Map<string, { names: string[]; hex: string[] }>()
+  for (const { name, colors } of palettes) {
+    const hex = colors.map(toHexColor)
+    const row = rows.get(hex.join())
+    if (row) {
+      row.names.push(name.toLowerCase())
+    } else {
+      rows.set(hex.join(), { names: [name], hex })
+    }
   }
-  const same = palette.every((color, index) => toHexColor(color) === toHexColor(eyePalette[index]))
-  swatches.replaceChildren(...palette.map(swatch))
-  if (!same) {
-    const gap = document.createElement('span')
-    gap.className = 'swatch-gap'
-    swatches.append(gap, ...eyePalette.map(swatch))
+  const children: HTMLElement[] = []
+  for (const { names, hex } of rows.values()) {
+    if (children.length > 0) {
+      const gap = document.createElement('span')
+      gap.className = 'swatch-gap'
+      children.push(gap)
+    }
+    const label = names.join(' and ')
+    for (const color of hex) {
+      const element = document.createElement('span')
+      element.className = 'swatch'
+      element.style.background = color
+      element.title = `${label} ${color}`
+      children.push(element)
+    }
   }
+  swatches.replaceChildren(...children)
 }
 
 function renderPaletteOptions(): void {
