@@ -1,8 +1,9 @@
 import { clamp } from './math.ts'
 
 function hash2D(x: number, y: number, seed: number): number {
-  let h = seed ^ (x * 374761393) ^ (y * 668265263)
-  h = (h ^ (h >>> 13)) * 1274126177
+  // 32-bit integer hash. Math.imul keeps all 32 bits (a plain * loses the low bits).
+  let h = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
   h ^= h >>> 16
   return (h >>> 0) / 0xffffffff
 }

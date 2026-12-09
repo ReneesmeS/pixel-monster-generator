@@ -1,5 +1,5 @@
 import { cellAt, invertGrid } from './grid.ts'
-import { clamp, floorDivIndexWrap } from './math.ts'
+import { clamp, wrapIndex } from './math.ts'
 import { FractalNoise } from './noise.ts'
 import type { SeededRng } from './rng.ts'
 import type { Color, Grid, SpriteCell } from './types.ts'
@@ -22,7 +22,7 @@ interface FillContext {
 }
 
 function colorAt(colors: Color[], index: number): Color {
-  return colors[floorDivIndexWrap(index, colors.length)]
+  return colors[wrapIndex(index, colors.length)]
 }
 
 function outlineCell(x: number, y: number): SpriteCell {

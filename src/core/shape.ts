@@ -2,6 +2,8 @@ import { cellAt, createGrid, setCell } from './grid.ts'
 import type { SeededRng } from './rng.ts'
 import type { Grid } from './types.ts'
 
+/** Chance that a cell of the random fill is filled. */
+const FILL_CHANCE = 0.52
 const WALK_COUNT = 2
 const WALK_STEPS = 100
 const SMOOTHING_STEPS = 4
@@ -18,7 +20,7 @@ function randomFill(grid: Grid, rng: SeededRng): void {
   const center = Math.floor(width * 0.5)
   for (let x = 0; x < half; x++) {
     for (let y = 0; y < height; y++) {
-      let filled = rng.randBool(0.48)
+      let filled = rng.chance(FILL_CHANCE)
       const toCenter = (Math.abs(y - height * 0.5) * 2.0) / height
       if (x === center - 1 || x === center - 2) {
         if (rng.randfRange(0.0, 0.4) > toCenter) {
@@ -48,7 +50,7 @@ function breakSymmetry(grid: Grid, symmetry: number, rng: SeededRng): void {
   for (let x = Math.ceil(grid.width * 0.5); x < grid.width; x++) {
     for (let y = 0; y < grid.height; y++) {
       if (rng.randfRange(0, 100) > symmetry) {
-        setCell(grid, x, y, rng.randBool(0.48) ? 1 : 0)
+        setCell(grid, x, y, rng.chance(FILL_CHANCE) ? 1 : 0)
       }
     }
   }

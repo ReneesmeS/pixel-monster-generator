@@ -1,6 +1,6 @@
 import type { Color } from './types.ts'
 
-export const TWO_PI = 6.28318
+export const TWO_PI = Math.PI * 2
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
@@ -100,7 +100,8 @@ export function hsvToColor(h: number, s: number, v: number): Color {
   }
 }
 
-export function floorDivIndexWrap(index: number, length: number): number {
+/** The index wrapped into 0 to length - 1. Negative indices count from the end. */
+export function wrapIndex(index: number, length: number): number {
   if (length <= 0) return 0
   const wrapped = index % length
   return wrapped < 0 ? wrapped + length : wrapped

@@ -13,10 +13,9 @@ export class SeededRng {
   private state: number
 
   constructor(seed: number) {
-    this.state = seed >>> 0
-    if (this.state === 0) {
-      this.state = 0x6d2b79f5
-    }
+    // Scramble the seed, so that small or similar seeds (1, 2, 3, ...) give unrelated streams.
+    // xorshift32 needs a state that is not 0.
+    this.state = deriveSeed(seed >>> 0, 0) || 0x6d2b79f5
   }
 
   nextUInt32(): number {
@@ -28,8 +27,9 @@ export class SeededRng {
     return this.state
   }
 
+  /** A number from 0 (included) to 1 (not included). */
   nextFloat(): number {
-    return this.nextUInt32() / 0xffffffff
+    return this.nextUInt32() / 0x100000000
   }
 
   randfRange(min: number, max: number): number {
@@ -47,7 +47,8 @@ export class SeededRng {
     return value % maxExclusive
   }
 
-  randBool(chance: number): boolean {
-    return this.randfRange(0, 1) > chance
+  /** True with the given probability (0 to 1). */
+  chance(probability: number): boolean {
+    return this.nextFloat() < probability
   }
 }
