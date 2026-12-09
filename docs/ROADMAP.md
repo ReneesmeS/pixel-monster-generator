@@ -25,6 +25,8 @@ This file tracks the planned work and its progress. After each step, the app sta
 | Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                                                          |
 | Workflow                  | Local work on one branch for each step. When a step is ready, `main` is fast-forwarded and pushed. The push deploys the site. |
 | Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker".                                      |
+| Gallery                   | A toggle next to the single-monster view. The single view stays the default.                                                  |
+| Project review            | `docs/review/` stays until step 4 fixes G9 (the last open item). Then it moves to an archive or goes away.                    |
 
 ## Step 1: Maintenance
 
@@ -61,6 +63,7 @@ Each fix has a test with the ID of the review item in its name.
 ## Step 4: Variety
 
 - [ ] Auto settings for the current algorithm: body shape, density, smoothing, limbs, symmetry, floating parts
+- [ ] Symmetry that keeps the structure of the body (G9)
 - [ ] Palettes v2: OKLCH ramps with hue shift, color harmonies, and separate ramps for the body, the accents and the eyes
 - [ ] Quality filter: reject bad results and generate again from a derived seed
 - [ ] Gallery view with "More like this"
