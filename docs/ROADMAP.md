@@ -83,7 +83,7 @@ Each fix has a test with the ID of the review item in its name.
 
 - [x] Eyes: count, size, style, arrangement, blink animation (see the [design note](design/eyes.md))
 - [ ] Eyes that look in a random direction (a separate setting)
-- [ ] Mouths: none, line, smile, fangs
+- [ ] Mouths: style and size (see the [design note](design/mouths.md))
 - [ ] Horns, tails, wings, markings
 - [ ] Presets (for example: slime, bug, bat)
 - [ ] Shapes that keep their proportions at large sizes. At 96 pixels and more, the bodies are thin and very detailed, and the quality filter needs more attempts.
