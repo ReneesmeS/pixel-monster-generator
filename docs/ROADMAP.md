@@ -81,7 +81,7 @@ Each fix has a test with the ID of the review item in its name.
 
 ## Step 6: Features and control
 
-- [ ] Eyes: count, size, style, arrangement, blink animation
+- [ ] Eyes: count, size, style, arrangement, blink animation (see the [design note](design/eyes.md))
 - [ ] Mouths: none, line, smile, fangs
 - [ ] Horns, tails, wings, markings
 - [ ] Presets (for example: slime, bug, bat)

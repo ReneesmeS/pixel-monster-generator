@@ -82,6 +82,7 @@ Use `npm run sheet` before and after a change to compare the output. The sheet s
 - [tools](tools): contact sheet, metrics and shared presets for the tests
 - [docs/ALGORITHM.md](docs/ALGORITHM.md): pipeline, data model and rules that the code depends on
 - [docs/ROADMAP.md](docs/ROADMAP.md): planned work and progress
+- [docs/design](docs/design): design notes for new features
 - [docs/review](docs/review/README.md): project review (closed: all its items are fixed)
 - [docs/media](docs/media): README media assets
 - [CHANGELOG.md](CHANGELOG.md): notable changes
