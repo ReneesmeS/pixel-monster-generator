@@ -188,6 +188,34 @@ button {
   color: var(--text);
 }
 
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-head > label:first-child {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.auto-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* An Auto setting shows the value of the current monster, a little muted. */
+.field.is-auto input[type='range'],
+.field.is-auto input[type='number'],
+.field.is-auto select {
+  opacity: 0.65;
+}
+
 .field-row {
   display: flex;
   align-items: end;

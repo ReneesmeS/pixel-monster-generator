@@ -1,15 +1,26 @@
+import { GENE_KEYS, type Genes, genesToSettings, resolveGenes, sanitizeGene } from '../core/genome.ts'
+import { clamp } from '../core/math.ts'
 import { deriveSeed } from '../core/rng.ts'
 import { STREAM } from '../core/streams.ts'
-import type { PaletteMode, SpriteSettings } from '../core/types.ts'
-import { type NumberKey, PARAMS, sanitizeChoice, sanitizeNumber, sanitizeToggle, type ToggleKey } from './params.ts'
+import type { SpriteSettings } from '../core/types.ts'
+import {
+  isGeneParam,
+  type NumberKey,
+  PARAMS,
+  sanitizeChoice,
+  sanitizeNumber,
+  sanitizeToggle,
+  type ToggleKey,
+} from './params.ts'
 
 export const EXPORT_SCALES = [1, 2, 4, 8]
 
 /** Everything that defines the current monster and the app settings. The URL hash keeps it. */
 export type AppState = Record<NumberKey, number> &
   Record<ToggleKey, boolean> & {
-    mode: PaletteMode
     direction: 'forward' | 'reverse'
+    /** The pinned Auto settings. A setting that is not here is on Auto: it comes from the seed. */
+    pinned: Partial<Genes>
     /** The monster seed: it sets the shape, and also the colors when `paletteSeed` is null. */
     seed: number
     /** A fixed palette seed, or null to use one from the monster seed. */
@@ -40,18 +51,27 @@ export function defaultState(seed = randomSeed()): AppState {
     customColors: [],
     name: '',
     exportScale: 1,
+    pinned: {},
   }
   for (const param of PARAMS) {
-    state[param.key] = param.default
+    if (!isGeneParam(param)) {
+      state[param.key] = param.default
+    }
   }
   return state as AppState
 }
 
 /** A valid state from untrusted values (for example, from the URL). Missing values come from `base`. */
 export function sanitizeState(raw: Record<string, unknown>, base: AppState): AppState {
-  const state = { ...base } as Record<string, unknown>
+  const state = { ...base, pinned: { ...base.pinned } } as Record<string, unknown> & { pinned: Partial<Genes> }
+  for (const key of GENE_KEYS) {
+    const value = raw[key] === undefined ? undefined : sanitizeGene(key, raw[key])
+    if (value !== undefined) {
+      Object.assign(state.pinned, { [key]: value })
+    }
+  }
   for (const param of PARAMS) {
-    if (raw[param.key] === undefined) {
+    if (raw[param.key] === undefined || isGeneParam(param)) {
       continue
     }
     if (param.kind === 'number') state[param.key] = sanitizeNumber(param, raw[param.key])
@@ -80,26 +100,36 @@ export function startFrameIndex(state: AppState): number {
   return Math.min(state.startFrame, state.frames - 1)
 }
 
-/** Generator settings for a state. `paletteColors` are the colors of a fixed palette, or undefined for a procedural one. */
-export function spriteSettings(state: AppState, paletteColors: string[] | undefined): SpriteSettings {
-  return {
+/**
+ * The genes and the generator settings of the current monster. The pinned settings keep their
+ * values, the others come from the seed. With a fixed palette, Colors on Auto is the number of palette colors.
+ * `paletteColors` are the colors of a fixed palette, or undefined for a procedural one.
+ */
+export function monsterSettings(
+  state: AppState,
+  paletteColors: string[] | undefined,
+): { genes: Genes; settings: SpriteSettings } {
+  const fixed = paletteColors && paletteColors.length > 0 ? paletteColors : undefined
+  const pinned = { ...state.pinned }
+  if (fixed && pinned.colors === undefined) {
+    pinned.colors = clamp(fixed.length, 2, 16)
+  }
+  const genes = resolveGenes(state.seed, pinned)
+  const settings = genesToSettings(genes, {
     seed: state.seed,
     width: state.width,
     height: state.height,
-    colorCount: state.colors,
     outline: state.outline,
-    shape: { symmetry: state.symmetry },
     palette: {
-      mode: state.mode,
       seed: effectivePaletteSeed(state),
       hueShift: state.hueShift,
       saturation: state.saturation,
       brightness: state.brightness,
       contrast: state.contrast,
-      jitter: state.jitter,
-      customColors: paletteColors && paletteColors.length > 0 ? paletteColors : undefined,
+      customColors: fixed,
     },
-  }
+  })
+  return { genes, settings }
 }
 
 /** The base name of exported files: the monster name, or `monster-<seed>`. */

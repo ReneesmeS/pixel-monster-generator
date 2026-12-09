@@ -52,6 +52,22 @@
         </section>
 
         <section class="panel" aria-label="Settings">
+          <fieldset id="group-style" class="group">
+            <legend>Style</legend>
+            <div class="field">
+              <label for="preset">Preset</label>
+              <select id="preset">
+                <option value="auto">Auto</option>
+                <option value="classic">Classic</option>
+                <option value="custom" disabled>Custom</option>
+              </select>
+            </div>
+            <div class="button-row">
+              <button id="pinAll" type="button" title="Keep the style of this monster for new monsters">Pin all</button>
+            </div>
+            <p class="hint wide">Auto: every monster is different. Change a setting to pin it, or pin all to keep a style.</p>
+          </fieldset>
+
           <fieldset id="group-shape" class="group">
             <legend>Shape</legend>
             <div class="field">
@@ -59,6 +75,11 @@
               <input id="seed" type="number" min="0" step="1" inputmode="numeric" />
             </div>
             <div id="params-shape" class="params"></div>
+          </fieldset>
+
+          <fieldset id="group-body" class="group">
+            <legend>Body</legend>
+            <div id="params-body" class="params"></div>
           </fieldset>
 
           <fieldset id="group-colors" class="group">

@@ -6,8 +6,8 @@ import {
   defaultState,
   effectivePaletteSeed,
   exportBaseName,
+  monsterSettings,
   sanitizeState,
-  spriteSettings,
   startFrameIndex,
 } from '../src/app/state.ts'
 import { readStorage, writeStorage } from '../src/app/storage.ts'
@@ -49,8 +49,21 @@ describe('state', () => {
   })
 
   it('uses the fixed palette colors, or a procedural palette', () => {
-    expect(spriteSettings(defaultState(1), undefined).palette.customColors).toBeUndefined()
-    expect(spriteSettings(defaultState(1), ['#000', '#fff']).palette.customColors).toEqual(['#000', '#fff'])
+    expect(monsterSettings(defaultState(1), undefined).settings.palette.customColors).toBeUndefined()
+    expect(monsterSettings(defaultState(1), ['#000', '#fff']).settings.palette.customColors).toEqual(['#000', '#fff'])
+  })
+
+  it('gives Colors the size of a fixed palette while Colors is on Auto', () => {
+    const six = ['#000', '#111', '#222', '#333', '#444', '#555']
+    expect(monsterSettings(defaultState(1), six).genes.colors).toBe(6)
+    expect(monsterSettings({ ...defaultState(1), pinned: { colors: 4 } }, six).genes.colors).toBe(4)
+  })
+
+  it('keeps the pinned settings and takes the others from the seed', () => {
+    const { genes } = monsterSettings({ ...defaultState(7), pinned: { limbs: 6, envelope: 'tall' } }, undefined)
+    expect(genes.limbs).toBe(6)
+    expect(genes.envelope).toBe('tall')
+    expect(monsterSettings(defaultState(7), undefined).genes.symmetry).toBe(genes.symmetry)
   })
 })
 
@@ -59,8 +72,8 @@ describe('URL', () => {
     const state = {
       ...defaultState(42),
       width: 48,
-      mode: 'warm' as const,
       outline: false,
+      pinned: { mode: 'warm' as const, limbs: 3, envelope: 'round' as const, density: 0.5 },
       paletteSeed: 9,
       palette: 'custom',
       customColors: ['#112233', '#abc'],
@@ -71,6 +84,10 @@ describe('URL', () => {
     expect(decodeState(encodeState(state))).toEqual(state)
   })
 
+  it('pins only the Auto settings that are in the URL', () => {
+    expect(decodeState('seed=1&limbs=3').pinned).toEqual({ limbs: 3 })
+  })
+
   it('writes only the values that are different from the defaults', () => {
     expect(encodeState(defaultState(42))).toBe('seed=42')
   })
@@ -78,8 +95,8 @@ describe('URL', () => {
   it('replaces invalid values with defaults', () => {
     const state = decodeState('seed=abc&width=9999&colors=-1&mode=neon&outline=maybe&scale=3')
     expect(state.width).toBe(128)
-    expect(state.colors).toBe(2)
-    expect(state.mode).toBe('random')
+    expect(state.pinned.colors).toBe(2)
+    expect(state.pinned.mode).toBeUndefined()
     expect(state.outline).toBe(true)
     expect(state.exportScale).toBe(1)
   })

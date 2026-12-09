@@ -1,26 +1,25 @@
+import { CLASSIC_GENES, GENES, type GeneKey } from '../core/genome.ts'
 import { DEFAULT_FRAME_SIZE, MAX_FRAME_SIZE, MIN_FRAME_SIZE } from '../core/sprite.ts'
 import { DEFAULT_MOTION } from '../render/rasterize.ts'
 
 /** The settings that the controls panel shows, in this order. Each setting is defined once, here. */
 
-export type ParamGroup = 'shape' | 'colors' | 'animation'
+export type ParamGroup = 'shape' | 'body' | 'colors' | 'animation'
 
+/** Number settings that are not Auto settings. */
 export type NumberKey =
   | 'width'
   | 'height'
-  | 'symmetry'
-  | 'colors'
   | 'hueShift'
   | 'saturation'
   | 'brightness'
   | 'contrast'
-  | 'jitter'
   | 'frames'
   | 'motion'
   | 'fps'
   | 'startFrame'
 export type ToggleKey = 'outline' | 'animate'
-export type ChoiceKey = 'mode' | 'direction'
+export type ChoiceKey = 'direction'
 
 interface ParamBase {
   label: string
@@ -32,13 +31,15 @@ interface ParamBase {
 
 export interface NumberParam extends ParamBase {
   kind: 'number'
-  key: NumberKey
+  key: NumberKey | GeneKey
   min: number
   max: number
   step: number
   default: number
   /** A slider instead of a number field. */
   slider?: boolean
+  /** An Auto setting: each monster gets its own value until the user pins one. */
+  gene?: boolean
 }
 
 export interface ToggleParam extends ParamBase {
@@ -49,12 +50,38 @@ export interface ToggleParam extends ParamBase {
 
 export interface ChoiceParam extends ParamBase {
   kind: 'choice'
-  key: ChoiceKey
+  key: ChoiceKey | GeneKey
   options: Array<{ value: string; label: string }>
   default: string
+  gene?: boolean
 }
 
 export type Param = NumberParam | ToggleParam | ChoiceParam
+
+/** A number setting for an Auto setting: the range comes from the generator. */
+function geneNumber(
+  key: GeneKey,
+  label: string,
+  group: ParamGroup,
+  step: number,
+  extra: Partial<NumberParam> = {},
+): NumberParam {
+  const gene = GENES[key]
+  if (gene.kind !== 'number') throw new Error(`${key} is not a number setting`)
+  return {
+    kind: 'number',
+    key,
+    label,
+    group,
+    min: gene.min,
+    max: gene.max,
+    step,
+    default: Number(CLASSIC_GENES[key]),
+    slider: true,
+    gene: true,
+    ...extra,
+  }
+}
 
 export const PARAMS: Param[] = [
   {
@@ -77,25 +104,40 @@ export const PARAMS: Param[] = [
     step: 1,
     default: DEFAULT_FRAME_SIZE,
   },
-  {
-    kind: 'number',
-    key: 'symmetry',
-    label: 'Symmetry',
-    group: 'shape',
-    min: 0,
-    max: 100,
-    step: 1,
-    default: 100,
-    slider: true,
-  },
   { kind: 'toggle', key: 'outline', label: 'Outline', group: 'shape', default: true },
 
-  { kind: 'number', key: 'colors', label: 'Colors', group: 'colors', min: 2, max: 16, step: 1, default: 8 },
+  {
+    kind: 'choice',
+    key: 'envelope',
+    label: 'Body shape',
+    group: 'body',
+    gene: true,
+    default: 'none',
+    options: [
+      { value: 'none', label: 'Free (classic)' },
+      { value: 'round', label: 'Round' },
+      { value: 'tall', label: 'Tall' },
+      { value: 'wide', label: 'Wide' },
+      { value: 'top', label: 'Top-heavy' },
+      { value: 'bottom', label: 'Bottom-heavy' },
+      { value: 'diamond', label: 'Diamond' },
+    ],
+  },
+  geneNumber('symmetry', 'Symmetry', 'body', 1),
+  geneNumber('density', 'Density', 'body', 0.01, { hint: 'Higher values make heavier bodies.' }),
+  geneNumber('limbs', 'Limbs', 'body', 1),
+  geneNumber('limbLength', 'Limb length', 'body', 0.1),
+  geneNumber('straightness', 'Straight limbs', 'body', 0.05),
+  geneNumber('smoothing', 'Smoothing', 'body', 1, { hint: 'Fewer steps make rougher, spikier bodies.' }),
+  geneNumber('parts', 'Floating parts', 'body', 0.05, { hint: '0 keeps one connected body.' }),
+
+  geneNumber('colors', 'Colors', 'colors', 1, { slider: false }),
   {
     kind: 'choice',
     key: 'mode',
     label: 'Mode',
     group: 'colors',
+    gene: true,
     proceduralOnly: true,
     default: 'random',
     options: [
@@ -106,6 +148,7 @@ export const PARAMS: Param[] = [
       { value: 'monochrome', label: 'Monochrome' },
     ],
   },
+  geneNumber('jitter', 'Jitter', 'colors', 0.05, { proceduralOnly: true, hint: 'Random hue changes for each color.' }),
   {
     kind: 'number',
     key: 'hueShift',
@@ -150,19 +193,6 @@ export const PARAMS: Param[] = [
     default: 0,
     slider: true,
   },
-  {
-    kind: 'number',
-    key: 'jitter',
-    label: 'Jitter',
-    group: 'colors',
-    min: 0,
-    max: 1,
-    step: 0.05,
-    default: 0,
-    slider: true,
-    proceduralOnly: true,
-    hint: 'Random hue changes for each color.',
-  },
 
   { kind: 'toggle', key: 'animate', label: 'Animate', group: 'animation', default: true },
   { kind: 'number', key: 'frames', label: 'Frames', group: 'animation', min: 2, max: 64, step: 1, default: 16 },
@@ -192,6 +222,11 @@ export const PARAMS: Param[] = [
   },
   { kind: 'number', key: 'startFrame', label: 'Start frame', group: 'animation', min: 0, max: 63, step: 1, default: 0 },
 ]
+
+/** True for an Auto setting (a gene). */
+export function isGeneParam(param: Param): param is (NumberParam | ChoiceParam) & { key: GeneKey } {
+  return param.kind !== 'toggle' && param.gene === true
+}
 
 /**
  * A valid value for a number setting: clamped to the range (also for Infinity), and whole when

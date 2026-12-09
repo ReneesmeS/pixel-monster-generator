@@ -1,7 +1,15 @@
 import './style.css'
 import licenseText from '../LICENSE?raw'
 import noticesText from '../THIRD_PARTY_NOTICES.md?raw'
-import { byId, controlFor, readControl, renderParamControls, showValue } from './app/controls.ts'
+import {
+  autoToggleFor,
+  byId,
+  controlFor,
+  readControl,
+  renderParamControls,
+  showAuto,
+  showValue,
+} from './app/controls.ts'
 import { MonsterHistory } from './app/history.ts'
 import {
   BUILTIN_PALETTES,
@@ -12,21 +20,22 @@ import {
   parsePaletteText,
   storeSavedPalettes,
 } from './app/palettes.ts'
-import { PARAMS, type Param, sanitizeChoice, sanitizeNumber, sanitizeToggle } from './app/params.ts'
+import { isGeneParam, PARAMS, type Param, sanitizeChoice, sanitizeNumber, sanitizeToggle } from './app/params.ts'
 import {
   type AppState,
   defaultState,
   EXPORT_SCALES,
   effectivePaletteSeed,
   exportBaseName,
+  monsterSettings,
   randomSeed,
   sanitizeSeed,
-  spriteSettings,
   startFrameIndex,
 } from './app/state.ts'
 import { writeStorage } from './app/storage.ts'
 import { decodeState, encodeState } from './app/url.ts'
-import { generateSprite } from './core/sprite.ts'
+import { CLASSIC_GENES, GENE_KEYS, type Genes, sanitizeGene } from './core/genome.ts'
+import { generateMonster } from './core/quality.ts'
 import type { Color, Sprite } from './core/types.ts'
 import { downloadRaster, rasterToCanvas } from './render/canvas.ts'
 import { toHexColor } from './render/color.ts'
@@ -34,7 +43,6 @@ import { type Raster, rasterizeSprite } from './render/rasterize.ts'
 import { composeSheet, playbackOrder, scaleRaster } from './render/sheet.ts'
 
 const THEME_KEY = 'pixel-monster-maker.theme.v1'
-const MAX_PALETTE_COLORS = 16
 
 // Elements ---------------------------------------------------------------------------------
 
@@ -58,6 +66,7 @@ const editPaletteButton = byId<HTMLButtonElement>('editPalette')
 const deletePaletteButton = byId<HTMLButtonElement>('deletePalette')
 const themeToggle = byId<HTMLButtonElement>('themeToggle')
 const licensesDialog = byId<HTMLDialogElement>('licenses')
+const presetSelect = byId<HTMLSelectElement>('preset')
 
 // State ------------------------------------------------------------------------------------
 
@@ -66,6 +75,8 @@ let state: AppState = location.hash.length > 1 ? decodeState(location.hash) : de
 const monsters = new MonsterHistory()
 
 let sprite: Sprite
+/** The values of the Auto settings for the current monster (pinned or from the seed). */
+let genes: Genes
 let frames: Raster[] = []
 let frameCanvases: HTMLCanvasElement[] = []
 let rest: Raster
@@ -98,7 +109,9 @@ function generate(): void {
   if (isFixedPalette(state.palette) && !currentPaletteColors()) {
     state.palette = 'procedural'
   }
-  sprite = generateSprite(spriteSettings(state, currentPaletteColors()))
+  const monster = monsterSettings(state, currentPaletteColors())
+  genes = monster.genes
+  sprite = generateMonster(monster.settings).sprite
   canvas.setAttribute('aria-label', `Generated monster, seed ${state.seed}`)
   renderSwatches(sprite.palette, sprite.eyePalette)
 }
@@ -221,10 +234,14 @@ function renderPaletteOptions(): void {
 function syncControls(): void {
   const focused = document.activeElement
   for (const param of PARAMS) {
-    if (controlFor(param) !== focused) {
-      showValue(param, state[param.key])
+    if (isGeneParam(param)) {
+      if (controlFor(param) !== focused) showValue(param, genes[param.key])
+      showAuto(param, state.pinned[param.key] === undefined)
+    } else if (controlFor(param) !== focused) {
+      showValue(param, (state as unknown as Record<string, number | boolean | string>)[param.key])
     }
   }
+  presetSelect.value = currentPreset()
   controlFor(PARAMS.find((param) => param.key === 'startFrame') as Param).setAttribute('max', String(state.frames - 1))
   if (seedInput !== focused) seedInput.value = String(state.seed)
   if (paletteSeedInput !== focused) paletteSeedInput.value = state.paletteSeed === null ? '' : String(state.paletteSeed)
@@ -236,7 +253,10 @@ function syncControls(): void {
 
   const procedural = state.palette === 'procedural'
   for (const param of PARAMS) {
-    if (param.proceduralOnly) controlFor(param).disabled = !procedural
+    if (param.proceduralOnly) {
+      controlFor(param).disabled = !procedural
+      autoToggleFor(param).disabled = !procedural
+    }
   }
   paletteSeedInput.disabled = !procedural
   newColorsButton.disabled = !procedural
@@ -266,11 +286,27 @@ function bindParamControls(): void {
   for (const param of PARAMS) {
     const control = controlFor(param)
     const commit = (showSanitized: boolean) => {
+      if (isGeneParam(param)) {
+        // A change of an Auto setting pins it.
+        const value = sanitizeGene(param.key, readControl(param))
+        if (value === undefined) return
+        state.pinned = { ...state.pinned, [param.key]: value }
+        if (showSanitized) showValue(param, value)
+        update('generate')
+        return
+      }
       const value = sanitize(param, readControl(param))
       Object.assign(state, { [param.key]: value })
       if (param.key === 'frames') state.startFrame = Math.min(state.startFrame, state.frames - 1)
       if (showSanitized) showValue(param, value)
       update(levelFor(param))
+    }
+    if (isGeneParam(param)) {
+      autoToggleFor(param).addEventListener('change', () => {
+        const { [param.key]: _removed, ...rest } = state.pinned
+        state.pinned = autoToggleFor(param).checked ? rest : { ...state.pinned, [param.key]: genes[param.key] }
+        update('generate')
+      })
     }
     if (param.kind === 'number' && param.slider) {
       control.addEventListener('input', () => commit(true))
@@ -278,6 +314,32 @@ function bindParamControls(): void {
     // A typed value is checked when the field loses focus or on Enter, not while typing.
     control.addEventListener('change', () => commit(true))
   }
+}
+
+// Presets ----------------------------------------------------------------------------------
+
+function samePins(a: Partial<Genes>, b: Partial<Genes>): boolean {
+  return GENE_KEYS.every((key) => a[key] === b[key])
+}
+
+/** The preset that matches the pinned settings: Auto (none pinned), Classic, or Custom. */
+function currentPreset(): string {
+  if (GENE_KEYS.every((key) => state.pinned[key] === undefined)) return 'auto'
+  if (samePins(state.pinned, CLASSIC_GENES)) return 'classic'
+  return 'custom'
+}
+
+function choosePreset(preset: string): void {
+  if (preset === 'auto') state.pinned = {}
+  if (preset === 'classic') state.pinned = { ...CLASSIC_GENES }
+  update('generate')
+}
+
+/** Pin every Auto setting to the value of the current monster: new seeds then keep this style. */
+function pinAll(): void {
+  state.pinned = { ...genes }
+  update('generate')
+  setStatus('Pinned all settings. New monsters keep this style.')
 }
 
 // Actions ----------------------------------------------------------------------------------
@@ -330,10 +392,6 @@ function choosePalette(palette: string): void {
     state.customColors = sprite.palette.map(toHexColor)
   }
   state.palette = palette
-  const fixed = currentPaletteColors()
-  if (isFixedPalette(palette) && fixed) {
-    state.colors = Math.min(MAX_PALETTE_COLORS, Math.max(2, fixed.length))
-  }
   update('generate')
 }
 
@@ -411,6 +469,8 @@ paletteSeedInput.addEventListener('change', () => {
 })
 
 paletteSelect.addEventListener('change', () => choosePalette(paletteSelect.value))
+presetSelect.addEventListener('change', () => choosePreset(presetSelect.value))
+byId('pinAll').addEventListener('click', pinAll)
 
 customColorsInput.addEventListener('input', () => {
   const { colors, invalid } = parsePaletteText(customColorsInput.value)
@@ -464,6 +524,7 @@ new ResizeObserver(fitPreview).observe(stageCanvas)
 
 renderParamControls({
   shape: byId('params-shape'),
+  body: byId('params-body'),
   colors: byId('params-colors'),
   animation: byId('params-animation'),
 })
