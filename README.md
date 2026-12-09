@@ -11,9 +11,9 @@ Standalone browser-native monster sprite generator for static hosting.
 </p>
 
 <p align="center">
-	<img src="docs/media/coreg-16f-sheet.gif" alt="Coreg animation" width="32%" />
-	<img src="docs/media/dolp-16f-sheet.gif" alt="Dolp animation" width="32%" />
-	<img src="docs/media/kittep-16f-sheet.gif" alt="Kittep animation" width="32%" />
+	<img src="docs/media/monster-363741015.gif" alt="Animated monster, seed 363741015" width="32%" />
+	<img src="docs/media/monster-2926752909.gif" alt="Animated monster, seed 2926752909" width="32%" />
+	<img src="docs/media/monster-898944457.gif" alt="Animated monster, seed 898944457" width="32%" />
 </p>
 
 ## Stack
@@ -63,7 +63,7 @@ Use `npm run sheet` before and after a change to compare the output. The sheet s
 - New colors (also the C key) changes the colors of a procedural palette. With a fixed palette, it is disabled.
 - A reload of the page, or the URL in a new tab, shows the same monster.
 - A custom palette shows the invalid colors. Save and delete work.
-- Export PNG saves the rest pose at the export scale. Export sprite sheet saves the frames from left to right.
+- Export PNG saves the rest pose at the export scale. Export GIF saves the animation, and it plays in a loop. Export sprite sheet saves the frames from left to right.
 - The theme follows the system until you select a theme.
 
 ## GitHub Pages
@@ -98,7 +98,7 @@ This project builds on it with:
 - presets (Default and Classic), a quality filter, and a gallery with "More like this"
 - OKLCH palette modes (random, warm, cool, pastel, monochrome) with separate color ramps for the body, the accents and the eyes, and hue, saturation, brightness, contrast and jitter adjustments
 - custom, built-in and saved palettes, and recoloring through a separate palette seed
-- animation settings (frames, movement, FPS, direction, start frame), sprite-sheet export and export scale
+- animation settings (frames, movement, FPS, direction, start frame), GIF and sprite-sheet export, and export scale
 - share links: the URL keeps all settings, so a link shows the same monster
 - a history of monsters, keyboard shortcuts and a light/dark theme
 

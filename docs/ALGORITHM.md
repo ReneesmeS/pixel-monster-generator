@@ -18,6 +18,7 @@ The width and the height in the settings are the size of the frame (16 to 128 pi
 5. **Fill** (`src/core/fill.ts`). A flood fill splits the shape into body groups and the empty space into groups. Each cell gets a shade (a palette index) from fractal noise (`src/core/noise.ts`). A cell with open space above it gets a lighter shade. A cell with open space below it gets a darker shade. Outline cells are added next to the open edges.
 6. **Layers** (`src/core/layers.ts`). Body groups that are smaller than a part of the largest group are dropped (25 % in the original algorithm; the Floating parts setting changes it). An empty-space group that the body encloses becomes a hole layer. Its parent is the first body layer that it touches. Some holes become eyes.
 7. **Rendering** (`src/render/rasterize.ts`). `rasterizeSprite` draws one frame into RGBA pixels. Without a phase, it draws the rest pose (no motion). In an animation frame, each body layer moves up or down by `round(motion × maxBob × sin(phase + startTime))` pixels. A hole moves with its parent body layer.
+8. **GIF export** (`src/render/gif.ts`). `encodeGif` writes the frames as a GIF89a that plays in a loop. All frames share one color table. Index 0 is for the transparent pixels (alpha below 128), because a GIF has no partial transparency. Each frame clears before the next one (disposal 2), so transparent pixels stay transparent. `gifDelays` gives the frame delays in hundredths of a second, without a rounding drift.
 
 ## Data model
 

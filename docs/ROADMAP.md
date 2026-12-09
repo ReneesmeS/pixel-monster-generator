@@ -71,12 +71,19 @@ Each fix has a test with the ID of the review item in its name.
 - [x] A "Classic" preset with the current look
 - [x] Faster generation: noise tables, a shape-only quality test, and a gallery that draws over many frames
 
-## Step 5: Features and control
+## Step 5: Polish and GIF export
+
+- [x] Check the new settings, the tips and the gallery in the light theme and on a small screen
+- [x] Status messages that go away after a few seconds
+- [x] A still preview when the system asks for less motion
+- [x] Animated GIF export, with a built-in encoder
+- [x] New README animations: monsters of the current generator
+
+## Step 6: Features and control
 
 - [ ] Eyes: count, size, style, arrangement, blink animation
 - [ ] Mouths: none, line, smile, fangs
 - [ ] Horns, tails, wings, markings
 - [ ] Presets (for example: slime, bug, bat)
-- [ ] Animated GIF export. Then replace the animations in the README: they show monsters of the earlier generator.
 - [ ] Shapes that keep their proportions at large sizes. At 96 pixels and more, the bodies are thin and very detailed, and the quality filter needs more attempts.
 - [ ] Generation in a Web Worker, if large sizes need it. At 128 pixels, a change with the gallery open can take about 0.3 s.

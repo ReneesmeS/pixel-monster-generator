@@ -16,7 +16,8 @@ This file records the notable changes to the project. The format follows [Keep a
 - The Classic palette mode. It is the palette of the original algorithm (the Random mode before). The Classic preset uses it.
 - Share links. The URL keeps all settings, so a reload or a shared link shows the same monster.
 - A history of monsters. Previous and Next go back and forward, and Next makes a new monster at the end. The arrow keys do the same. The C key gives new colors.
-- An export scale (1×, 2×, 4×, 8×) for the PNG and the sprite sheet.
+- Export GIF. It saves the animation as a GIF that plays in a loop, with the export scale, the playback order and the playback speed. The app makes the GIF itself, without a library.
+- An export scale (1×, 2×, 4×, 8×) for the PNG, the GIF and the sprite sheet.
 - A preview of the palettes (swatches): body, accents and eyes. Palettes with the same colors share one row.
 - Messages for invalid colors in a custom palette.
 - A credits line and a Licenses dialog with the license texts.
@@ -51,6 +52,9 @@ This file records the notable changes to the project. The format follows [Keep a
 - The theme follows the system setting until you select a theme. The page applies the saved theme before the first paint.
 - Colors goes from 2 to 16. With a built-in or saved palette, an unlocked Colors is the number of palette colors.
 - The tips of the settings show only when you point to a setting or select its control. A dotted line under a label shows that the setting has a tip.
+- A status message goes away after 6 seconds.
+- When the system asks for less motion, the preview starts still (Animate is off), and the tips do not fade in.
+- The animations in the README show monsters of the current generator.
 
 - The generator code is split into small modules: `grid`, `shape`, `palette`, `fill`, `layers` and `sprite` in `src/core`, and `rasterize`, `sheet` and `canvas` in `src/render`. The cells keep a palette index and a role, not a color.
 - The app draws each frame with the rasterizer and `putImageData`.
