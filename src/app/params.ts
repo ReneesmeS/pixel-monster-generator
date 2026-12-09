@@ -4,7 +4,7 @@ import { DEFAULT_MOTION } from '../render/rasterize.ts'
 
 /** The settings that the controls panel shows, in this order. Each setting is defined once, here. */
 
-export type ParamGroup = 'shape' | 'body' | 'colors' | 'animation'
+export type ParamGroup = 'shape' | 'body' | 'eyes' | 'colors' | 'animation'
 
 /** Number settings that are not Auto settings. */
 export type NumberKey =
@@ -27,6 +27,8 @@ interface ParamBase {
   hint?: string
   /** Only for procedural palettes. The panel disables it for a fixed palette. */
   proceduralOnly?: boolean
+  /** Only for placed eyes. The panel disables it for the classic eye style (eyes from holes). */
+  placedEyesOnly?: boolean
 }
 
 export interface NumberParam extends ParamBase {
@@ -136,6 +138,57 @@ export const PARAMS: Param[] = [
   geneNumber('straightness', 'Straight limbs', 'body', 0.05),
   geneNumber('smoothing', 'Smoothing', 'body', 1, { hint: 'Fewer steps make rougher, spikier bodies.' }),
   geneNumber('parts', 'Floating parts', 'body', 0.05, { hint: '0 keeps one connected body.' }),
+
+  geneNumber('eyes', 'Eyes', 'eyes', 1, {
+    placedEyesOnly: true,
+    hint: 'When the eyes do not fit, the monster gets smaller or fewer eyes.',
+  }),
+  geneNumber('eyeSize', 'Eye size', 'eyes', 1, { placedEyesOnly: true, hint: 'Pixels in a 32-pixel sprite.' }),
+  {
+    kind: 'choice',
+    key: 'eyeStyle',
+    label: 'Eye style',
+    group: 'eyes',
+    gene: true,
+    default: 'classic',
+    hint: 'Classic uses holes in the body as eyes, as the original algorithm does.',
+    options: [
+      { value: 'round', label: 'Round' },
+      { value: 'dot', label: 'Dot' },
+      { value: 'slit', label: 'Slit' },
+      { value: 'glow', label: 'Glow' },
+      { value: 'sleepy', label: 'Sleepy' },
+      { value: 'angry', label: 'Angry' },
+      { value: 'classic', label: 'Classic (holes)' },
+    ],
+  },
+  {
+    kind: 'choice',
+    key: 'eyeLayout',
+    label: 'Arrangement',
+    group: 'eyes',
+    gene: true,
+    placedEyesOnly: true,
+    default: 'symmetric',
+    options: [
+      { value: 'symmetric', label: 'Symmetric' },
+      { value: 'row', label: 'Row' },
+      { value: 'scattered', label: 'Scattered' },
+    ],
+  },
+  {
+    kind: 'choice',
+    key: 'blink',
+    label: 'Blink',
+    group: 'eyes',
+    gene: true,
+    placedEyesOnly: true,
+    default: 'off',
+    options: [
+      { value: 'on', label: 'On' },
+      { value: 'off', label: 'Off' },
+    ],
+  },
 
   geneNumber('colors', 'Colors', 'colors', 1, { slider: false }),
   {

@@ -56,6 +56,32 @@ describe('Auto settings', () => {
   })
 })
 
+describe('eye settings', () => {
+  it('gives most monsters placed eyes, with varied counts, styles and arrangements', () => {
+    const genes = seedList(400).map((seed) => resolveGenes(seed))
+    const share = (test: (gene: (typeof genes)[number]) => boolean) => genes.filter(test).length / genes.length
+    expect(share((gene) => gene.eyeStyle !== 'classic' && gene.eyes > 0)).toBeGreaterThan(0.8)
+    expect(new Set(genes.map((gene) => gene.eyeStyle)).size).toBe(7)
+    expect(new Set(genes.map((gene) => gene.eyeLayout)).size).toBe(3)
+    expect(new Set(genes.map((gene) => gene.eyes)).size).toBeGreaterThanOrEqual(8)
+    expect(share((gene) => gene.blink === 'on')).toBeGreaterThan(0.5)
+  })
+
+  it('uses the eyes from holes in the Classic preset', () => {
+    expect(genesToSettings(CLASSIC_GENES, base(1)).eyes?.style).toBe('classic')
+  })
+
+  it('changes nothing else when an eye setting is locked', () => {
+    for (const seed of seedList(50)) {
+      const auto = resolveGenes(seed)
+      const locked = resolveGenes(seed, { eyes: 7, eyeStyle: 'glow' })
+      for (const key of GENE_KEYS.filter((name) => name !== 'eyes' && name !== 'eyeStyle')) {
+        expect(locked[key]).toEqual(auto[key])
+      }
+    }
+  })
+})
+
 describe('Classic preset', () => {
   it('makes the same sprites as the original algorithm', () => {
     expect(minPartSizeFor(CLASSIC_GENES.parts)).toBe(0.25)

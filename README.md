@@ -11,9 +11,9 @@ Standalone browser-native monster sprite generator for static hosting.
 </p>
 
 <p align="center">
-	<img src="docs/media/monster-363741015.gif" alt="Animated monster, seed 363741015" width="32%" />
-	<img src="docs/media/monster-2926752909.gif" alt="Animated monster, seed 2926752909" width="32%" />
-	<img src="docs/media/monster-898944457.gif" alt="Animated monster, seed 898944457" width="32%" />
+	<img src="docs/media/monster-2004272550.gif" alt="Animated monster, seed 2004272550" width="32%" />
+	<img src="docs/media/monster-4032081002.gif" alt="Animated monster, seed 4032081002" width="32%" />
+	<img src="docs/media/monster-1525571766.gif" alt="Animated monster, seed 1525571766" width="32%" />
 </p>
 
 ## Stack
@@ -59,6 +59,7 @@ Use `npm run sheet` before and after a change to compare the output. The sheet s
 - Next makes a new monster. Previous and Next (also the arrow keys) go back and forward without a loss.
 - Unlocked body and color settings change with each monster. By default, only Symmetry is locked (at 100). A change of a setting locks it, and Next keeps the value. Lock all keeps all values, and Unlock all lets all settings change. The Classic preset gives the look of the original algorithm.
 - The tip of a setting (a label with a dotted line) shows when you point to the setting or select its control.
+- Most monsters have eyes. The Eyes settings change the number, size, style, arrangement and blinking of the eyes. The Classic eye style disables the settings that do not apply to it.
 - Gallery (also the G key) shows 16 monsters for the current settings. A click opens a monster. More like this locks the settings of the current monster and shows variations.
 - New colors (also the C key) changes the colors of a procedural palette. With a fixed palette, it is disabled.
 - A reload of the page, or the URL in a new tab, shows the same monster.
@@ -96,6 +97,7 @@ This project builds on it with:
 - a browser-native implementation (TypeScript + Canvas 2D) that runs as a static site
 - settings that change with each monster: each monster gets its own body and color settings from its seed, until you lock a setting
 - body settings: body shape, symmetry, density, limbs, limb length, straight limbs, smoothing and floating parts
+- placed eyes with styles, arrangements and blinking
 - presets (Default and Classic), a quality filter, and a gallery with "More like this"
 - OKLCH palette modes (random, warm, cool, pastel, monochrome) with separate color ramps for the body, the accents and the eyes, and hue, saturation, brightness, contrast and jitter adjustments
 - custom, built-in and saved palettes, and recoloring through a separate palette seed

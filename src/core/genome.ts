@@ -1,3 +1,4 @@
+import { EYE_LAYOUTS, EYE_STYLES, type EyeLayout, type EyeStyle, MAX_EYE_SIZE, MAX_EYES } from './eyes.ts'
 import { clamp } from './math.ts'
 import { PALETTE_MODES } from './palette.ts'
 import { deriveSeed, SeededRng } from './rng.ts'
@@ -31,6 +32,13 @@ export interface Genes {
   mode: PaletteMode
   /** Random hue changes for each color of a procedural palette. */
   jitter: number
+  /** The number of eyes (0 to 8). The classic eye style does not use it. */
+  eyes: number
+  /** The eye diameter in a 32-pixel frame (1 to 6). */
+  eyeSize: number
+  eyeStyle: EyeStyle
+  eyeLayout: EyeLayout
+  blink: 'on' | 'off'
 }
 
 export type GeneKey = keyof Genes
@@ -157,6 +165,71 @@ export const GENES: Record<GeneKey, (NumberGene | ChoiceGene) & { stream: number
     stream: 11,
     auto: (rng) => (rng.chance(0.6) ? 0 : rng.randfRange(0.05, 0.3)),
   },
+  eyes: {
+    kind: 'number',
+    min: 0,
+    max: MAX_EYES,
+    whole: true,
+    stream: 12,
+    auto: (rng) =>
+      weighted(rng, [
+        [2, 50],
+        [1, 15],
+        [3, 10],
+        [4, 10],
+        [5, 4],
+        [6, 3],
+        [7, 2],
+        [8, 1],
+        [0, 5],
+      ]),
+  },
+  eyeSize: {
+    kind: 'number',
+    min: 1,
+    max: MAX_EYE_SIZE,
+    whole: true,
+    stream: 13,
+    auto: (rng) =>
+      weighted(rng, [
+        [2, 25],
+        [3, 40],
+        [4, 25],
+        [5, 10],
+      ]),
+  },
+  eyeStyle: {
+    kind: 'choice',
+    options: EYE_STYLES,
+    stream: 14,
+    auto: (rng) =>
+      weighted(rng, [
+        ['round', 35],
+        ['dot', 15],
+        ['slit', 10],
+        ['glow', 10],
+        ['sleepy', 10],
+        ['angry', 10],
+        ['classic', 10],
+      ]),
+  },
+  eyeLayout: {
+    kind: 'choice',
+    options: EYE_LAYOUTS,
+    stream: 15,
+    auto: (rng) =>
+      weighted(rng, [
+        ['symmetric', 70],
+        ['row', 15],
+        ['scattered', 15],
+      ]),
+  },
+  blink: {
+    kind: 'choice',
+    options: ['on', 'off'],
+    stream: 16,
+    auto: (rng) => (rng.chance(0.6) ? 'on' : 'off'),
+  },
 }
 
 export const GENE_KEYS = Object.keys(GENES) as GeneKey[]
@@ -174,6 +247,12 @@ export const CLASSIC_GENES: Genes = {
   colors: 8,
   mode: 'classic',
   jitter: 0,
+  // The classic eye style uses holes as eyes; the other eye settings do not apply to it.
+  eyes: 2,
+  eyeSize: 3,
+  eyeStyle: 'classic',
+  eyeLayout: 'symmetric',
+  blink: 'off',
 }
 
 /** The locked settings of the Default preset: symmetric monsters. All other settings change with each monster. */
@@ -231,6 +310,13 @@ export function genesToSettings(
       smoothing: genes.smoothing,
     },
     minPartSize: minPartSizeFor(genes.parts),
+    eyes: {
+      count: genes.eyes,
+      size: genes.eyeSize,
+      style: genes.eyeStyle,
+      layout: genes.eyeLayout,
+      blink: genes.blink === 'on',
+    },
     palette: { ...base.palette, mode: genes.mode, jitter: genes.jitter },
   }
 }

@@ -1,6 +1,6 @@
 # Design note: eyes
 
-Status: draft for step 6. This note proposes how the generator places, draws and animates eyes. The same placement method is for mouths, horns and other features later.
+Status: implemented in step 6. This note describes how the generator places, draws and animates eyes. The same placement method is for mouths, horns and other features later.
 
 ## Goals
 
@@ -135,11 +135,15 @@ A new group "Eyes" after "Body": Eyes, Eye size, Eye style, Arrangement and Blin
 3. Blink.
 4. The Eyes group in the panel, the presets, and the documents.
 
-## Open questions
+## Decisions
 
-1. Keep the eyes from holes as the "classic" style (proposal: yes), or remove them?
-2. Should Auto give some monsters no eyes (proposal: 5 %)?
-3. Can an eye touch the outline when it does not fit with a margin (proposal: yes)?
-4. Is 8 the right maximum, or do bug-like monsters need more?
-5. Should Blink be on for 60 % of monsters on Auto?
-6. Should the pupils look in a random direction (left, right, up, down)? Proposal: later, as a separate setting.
+1. The eyes from holes stay as the "classic" style.
+2. On Auto, 5 % of the monsters have no eyes.
+3. An eye can touch the outline when it does not fit with a margin.
+4. The maximum is 8 eyes.
+5. On Auto, 60 % of the monsters blink.
+6. Pupils that look in a random direction are for later, as a separate setting.
+
+## Results
+
+The contact sheet with the Default preset (200 monsters, 32 × 32): 90 % of the monsters have eyes (33 % before), with 2.27 eyes for each monster. No monster with placed eyes got fewer eyes than requested. The Classic preset is pixel-identical to the output before the eyes.

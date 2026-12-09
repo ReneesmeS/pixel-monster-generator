@@ -91,7 +91,21 @@ const gap = 4
 const tile = size * scale
 const sheet = createRaster(columns * (tile + gap) + gap, rows * (tile + gap) + gap, [255, 255, 255, 255])
 
-const totals = { lit: 0, outside: 0, withHoles: 0, drift: 0, sameEyes: 0, retried: 0, failed: 0, layers: 0, holes: 0 }
+const totals = {
+  lit: 0,
+  outside: 0,
+  withHoles: 0,
+  drift: 0,
+  sameEyes: 0,
+  retried: 0,
+  failed: 0,
+  layers: 0,
+  holes: 0,
+  withEyes: 0,
+  eyes: 0,
+  placedRequests: 0,
+  fewerEyes: 0,
+}
 const fills: number[] = []
 const aspects: number[] = []
 const shownLightness: number[] = []
@@ -119,6 +133,13 @@ for (let i = 0; i < count; i++) {
   totals.failed += quality.penalty > 0 ? 1 : 0
   totals.layers += sprite.layers.filter((layer) => layer.kind === 'body').length
   totals.holes += holeLayers(sprite).length
+  const eyes = sprite.layers.filter((layer) => layer.isEye).length
+  totals.withEyes += eyes > 0 ? 1 : 0
+  totals.eyes += eyes
+  if (genes.eyeStyle !== 'classic' && genes.eyes > 0) {
+    totals.placedRequests++
+    totals.fewerEyes += eyes < genes.eyes ? 1 : 0
+  }
   fills.push(quality.fill)
   aspects.push(quality.spanX / Math.max(quality.spanY, 0.01))
   const shown = shownColor(image)
@@ -162,6 +183,9 @@ const report: Array<[string, string]> = [
   ['Body width / height: mean / spread', `${mean(aspects).toFixed(2)} / ${spread(aspects).toFixed(2)}`],
   ['Body parts per monster (mean)', (totals.layers / count).toFixed(1)],
   ['Holes and eyes per monster (mean)', (totals.holes / count).toFixed(1)],
+  ['Monsters with eyes', percent(totals.withEyes, count)],
+  ['Eyes per monster (mean)', (totals.eyes / count).toFixed(2)],
+  [`Placed eyes: fewer than requested (of ${totals.placedRequests})`, percent(totals.fewerEyes, totals.placedRequests)],
   ['Silhouette overlap between monsters (lower is more varied)', (overlap / Math.max(1, pairs)).toFixed(3)],
   [
     'Shown lightness (OKLab L of the drawn pixels): mean / spread',
