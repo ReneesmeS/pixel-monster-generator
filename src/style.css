@@ -305,6 +305,12 @@ button {
   opacity: 1;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    transition: none;
+  }
+}
+
 .style-buttons {
   grid-column: span 2;
   align-self: end;

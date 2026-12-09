@@ -58,6 +58,12 @@ export interface ChoiceParam extends ParamBase {
 
 export type Param = NumberParam | ToggleParam | ChoiceParam
 
+/** True when the system setting asks for less motion. Outside a browser, false. */
+function prefersReducedMotion(): boolean {
+  const scope = globalThis as { matchMedia?: (query: string) => { matches: boolean } }
+  return typeof scope.matchMedia === 'function' && scope.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 /** A number setting for an Auto setting: the range comes from the generator. */
 function geneNumber(
   key: GeneKey,
@@ -195,7 +201,14 @@ export const PARAMS: Param[] = [
     slider: true,
   },
 
-  { kind: 'toggle', key: 'animate', label: 'Animate', group: 'animation', default: true },
+  {
+    kind: 'toggle',
+    key: 'animate',
+    label: 'Animate',
+    group: 'animation',
+    // When the system asks for less motion, the preview starts still.
+    default: !prefersReducedMotion(),
+  },
   { kind: 'number', key: 'frames', label: 'Frames', group: 'animation', min: 2, max: 64, step: 1, default: 16 },
   {
     kind: 'number',

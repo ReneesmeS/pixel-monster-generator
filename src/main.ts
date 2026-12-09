@@ -88,8 +88,17 @@ let frameCanvases: HTMLCanvasElement[] = []
 let rest: Raster
 let restCanvas: HTMLCanvasElement
 
+/** How long a status message stays, in milliseconds. */
+const STATUS_TIME = 6000
+let statusTimer = 0
+
+/** Show a short message below the export buttons. It goes away after a few seconds. */
 function setStatus(message: string): void {
   statusText.textContent = message
+  clearTimeout(statusTimer)
+  statusTimer = window.setTimeout(() => {
+    statusText.textContent = ''
+  }, STATUS_TIME)
 }
 
 function isFixedPalette(palette: string): boolean {
