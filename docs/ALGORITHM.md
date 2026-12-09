@@ -8,7 +8,7 @@ This document describes the sprite generation pipeline, its modules and the rule
 
 The width and the height in the settings are the size of the frame (16 to 128 pixels). The body grid is smaller, so that every animation frame fits: it is `(width − 2) × (height − 2 − 2 × maxBob)`. The 2 is for the outline, and `maxBob` (about `height / 16`) is the room for the bob animation above and below the body.
 
-1. **Settings** (`src/core/genome.ts`). The Auto settings get their values from the monster seed: `resolveGenes(seed, pinned)`. Each setting has its own random stream, so a pinned setting does not change the others. `genesToSettings` makes the generator settings. The Classic values (`CLASSIC_GENES`) give the original algorithm.
+1. **Settings** (`src/core/genome.ts`). The unlocked settings get their values from the monster seed: `resolveGenes(seed, locked)`. Each setting has its own random stream, so a locked setting does not change the others. `genesToSettings` makes the generator settings. The Classic values (`CLASSIC_GENES`) give the original algorithm.
 2. **Shape** (`src/core/shape.ts`, called by `generateFrameShape`). A random fill of the left half is mirrored to the right half. The density sets the fill chance, and the body shape (envelope) makes the chance smaller near its edge. In the two columns next to the center, cells near the vertical center are filled more often, so that the halves connect. Mirrored random walks (the limbs) add cells. Straight limbs make a walk keep its direction longer. When Symmetry is below 100, a second body comes from a separate random stream, and the right half takes its cells in areas from a noise mask. Steps of cellular automata smooth the shape (4 steps in the original algorithm).
 3. **Quality filter** (`src/core/quality.ts`). `measureQuality` measures the shape: the filled part of the body grid, the largest body part, and the width and the height of the body. When a value is outside the limits, the filter makes a new shape from `deriveSeed(seed, STREAM.retry + attempt)`, up to 12 attempts, and keeps the best one. Only the shape is made for each attempt. Steps 4 to 6 run once (`spriteFromShape`).
 4. **Palettes** (`src/core/palette.ts`, `src/core/oklch.ts`). `generatePalettes` makes three palettes with the same number of colors: the body, the accents (holes that are not eyes) and the eyes.
@@ -33,7 +33,7 @@ The width and the height in the settings are the size of the frame (16 to 128 pi
 - **Palette index 0 is the darkest color.** The shading gives a higher index to cells with open space above them, and a lower index to cells with open space below them. Thus every palette must go from dark to light. `generatePalettes` sorts every palette by perceptual lightness (OKLab L).
 - **In the Classic mode, the eye palette has its own random stream** (`deriveSeed(seed, STREAM.eyePalette)`). In the other modes, one stream makes all three ramps. A custom palette does not use the seed, so with a custom palette the accents and the eyes use the same colors as the body.
 - **All random stream IDs are in `src/core/streams.ts`.** A new random value needs a new stream ID, so that the existing values do not change.
-- **The quality filter changes only the shape seed.** The palettes and the Auto settings stay the same, so a new attempt does not change the colors.
+- **The quality filter changes only the shape seed.** The palettes and the settings stay the same, so a new attempt does not change the colors.
 - **The quality filter and the layers step use the same rule for body parts:** groups of filled cells with 4 neighbors, without the parts that the layers step drops. A test checks that `measureQuality` agrees with the layers.
 - **Each hole has a body layer as its parent.** The hole moves with its parent, so an eye stays in its socket.
 - **Group sizes count only fill cells.** Thus the Outline setting changes only the outline, not the layers.
@@ -42,6 +42,6 @@ The width and the height in the settings are the size of the frame (16 to 128 pi
 
 ## Determinism
 
-- The Auto settings depend on the monster seed. The shape and the shades depend on the sprite seed, or on the retry seed that the quality filter selects. The palettes depend on the palette seed.
+- The unlocked settings depend on the monster seed. The shape and the shades depend on the sprite seed, or on the retry seed that the quality filter selects. The palettes depend on the palette seed.
 - The same settings always give the same sprite.
 - `tests/fingerprints.test.ts` keeps pixel hashes for a fixed set of settings. An unintended change of the output makes this test fail.

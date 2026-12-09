@@ -47,7 +47,7 @@ Open the local URL shown by Vite (default `http://localhost:5173`).
 | `npm run build`   | Build the static site into `dist/`.                                                    |
 | `npm run preview` | Serve the build from `dist/`.                                                          |
 
-Use `npm run sheet` before and after a change to compare the output. The sheet shows each monster in its rest pose, as Export PNG saves it. The options are `--count`, `--size`, `--first`, `--preset` (`auto` or `classic`), `--palette` (`auto`, `berry` or a mode), `--scale` and `--out`. For example: `npm run sheet -- --palette warm`. The metrics include the quality filter, the variety of the silhouettes, and the lightness and the chroma of the drawn pixels.
+Use `npm run sheet` before and after a change to compare the output. The sheet shows each monster in its rest pose, as Export PNG saves it. The options are `--count`, `--size`, `--first`, `--preset` (`auto`, `default` or `classic`), `--palette` (`auto`, `berry` or a mode), `--scale` and `--out`. For example: `npm run sheet -- --palette warm`. The metrics include the quality filter, the variety of the silhouettes, and the lightness and the chroma of the drawn pixels.
 
 ### Tests
 
@@ -57,8 +57,9 @@ Use `npm run sheet` before and after a change to compare the output. The sheet s
 ### Manual smoke checklist
 
 - Next makes a new monster. Previous and Next (also the arrow keys) go back and forward without a loss.
-- On Auto, the body and color settings change with each monster. A changed setting is pinned: its Auto box clears, and Next keeps the value. The Auto box unpins it. The Classic preset gives the look of the original algorithm.
-- Gallery (also the G key) shows 16 monsters for the current settings. A click opens a monster. More like this pins the style of the current monster and shows variations.
+- Unlocked body and color settings change with each monster. By default, only Symmetry is locked (at 100). A change of a setting locks it, and Next keeps the value. Lock all keeps all values, and Unlock all lets all settings change. The Classic preset gives the look of the original algorithm.
+- The tip of a setting (a label with a dotted line) shows when you point to the setting or select its control.
+- Gallery (also the G key) shows 16 monsters for the current settings. A click opens a monster. More like this locks the settings of the current monster and shows variations.
 - New colors (also the C key) changes the colors of a procedural palette. With a fixed palette, it is disabled.
 - A reload of the page, or the URL in a new tab, shows the same monster.
 - A custom palette shows the invalid colors. Save and delete work.
@@ -73,7 +74,7 @@ Use `npm run sheet` before and after a change to compare the output. The sheet s
 
 ## Project structure
 
-- [src/core](src/core): sprite generation (Auto settings, shape, palettes, fill, layers, quality filter)
+- [src/core](src/core): sprite generation (settings, shape, palettes, fill, layers, quality filter)
 - [src/render](src/render): rasterizer, sprite sheets and file download
 - [src/app](src/app): settings schema, app state, share links, history, palettes and controls
 - [src/main.ts](src/main.ts): UI wiring
@@ -92,9 +93,9 @@ The generation core started as a TypeScript port of [SpriteGenerator](https://gi
 This project builds on it with:
 
 - a browser-native implementation (TypeScript + Canvas 2D) that runs as a static site
-- Auto settings: each monster gets its own body and color settings from its seed, until you pin a setting
+- settings that change with each monster: each monster gets its own body and color settings from its seed, until you lock a setting
 - body settings: body shape, symmetry, density, limbs, limb length, straight limbs, smoothing and floating parts
-- presets (Auto and Classic), a quality filter, and a gallery with "More like this"
+- presets (Default and Classic), a quality filter, and a gallery with "More like this"
 - OKLCH palette modes (random, warm, cool, pastel, monochrome) with separate color ramps for the body, the accents and the eyes, and hue, saturation, brightness, contrast and jitter adjustments
 - custom, built-in and saved palettes, and recoloring through a separate palette seed
 - animation settings (frames, movement, FPS, direction, start frame), sprite-sheet export and export scale

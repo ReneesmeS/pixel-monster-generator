@@ -58,30 +58,32 @@ export function renderParamControls(groups: Record<ParamGroup, HTMLElement>): vo
     if (param.kind === 'toggle') {
       field.append(control, label)
     } else if (isGeneParam(param)) {
-      // An Auto setting: the label and an Auto checkbox above the control.
-      const auto = document.createElement('input')
-      auto.type = 'checkbox'
-      auto.id = `auto-${param.key}`
-      auto.setAttribute('aria-label', `Auto: ${param.label}`)
-      const autoLabel = document.createElement('label')
-      autoLabel.className = 'auto-toggle'
-      autoLabel.title = 'On Auto, each monster gets its own value. Change the value to pin it.'
-      autoLabel.append(auto, ' Auto')
+      // A setting that changes with each monster: the label and a Lock checkbox above the control.
+      const lock = document.createElement('input')
+      lock.type = 'checkbox'
+      lock.id = `lock-${param.key}`
+      lock.setAttribute('aria-label', `Lock: ${param.label}`)
+      const lockLabel = document.createElement('label')
+      lockLabel.className = 'lock-toggle'
+      lockLabel.title = 'A locked setting keeps its value for new monsters. A change of the value locks it.'
+      lockLabel.append(lock, ' Lock')
       const head = document.createElement('div')
       head.className = 'field-head'
-      head.append(label, autoLabel)
+      head.append(label, lockLabel)
       field.classList.add('gene')
       field.append(head, control)
     } else {
       field.append(label, control)
     }
     if (param.hint) {
-      const hint = document.createElement('p')
-      hint.className = 'hint'
-      hint.id = `${id}-hint`
-      hint.textContent = param.hint
-      control.setAttribute('aria-describedby', hint.id)
-      field.append(hint)
+      // A tip shows when you point to the setting or select its control (see style.css).
+      const tip = document.createElement('p')
+      tip.className = 'tip'
+      tip.id = `${id}-tip`
+      tip.textContent = param.hint
+      control.setAttribute('aria-describedby', tip.id)
+      field.classList.add('has-tip')
+      field.append(tip)
     }
     groups[param.group].append(field)
   }
@@ -109,12 +111,12 @@ export function readControl(param: Param): unknown {
   return control.value
 }
 
-export function autoToggleFor(param: Param): HTMLInputElement {
-  return byId(`auto-${param.key}`)
+export function lockToggleFor(param: Param): HTMLInputElement {
+  return byId(`lock-${param.key}`)
 }
 
-/** Show whether an Auto setting is on Auto (its control shows the value of this monster) or pinned. */
-export function showAuto(param: Param, auto: boolean): void {
-  autoToggleFor(param).checked = auto
-  controlFor(param).closest('.field')?.classList.toggle('is-auto', auto)
+/** Show whether a setting is locked. An unlocked control shows the value of the current monster. */
+export function showLock(param: Param, locked: boolean): void {
+  lockToggleFor(param).checked = locked
+  controlFor(param).closest('.field')?.classList.toggle('is-locked', locked)
 }

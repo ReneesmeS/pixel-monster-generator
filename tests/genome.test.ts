@@ -25,14 +25,14 @@ describe('Auto settings', () => {
     }
   })
 
-  it('changes nothing else when one setting is pinned', () => {
+  it('changes nothing else when one setting is locked', () => {
     for (const seed of seedList(50)) {
       const auto = resolveGenes(seed)
-      const pinned = resolveGenes(seed, { limbs: 7, envelope: 'diamond' })
-      expect(pinned.limbs).toBe(7)
-      expect(pinned.envelope).toBe('diamond')
+      const locked = resolveGenes(seed, { limbs: 7, envelope: 'diamond' })
+      expect(locked.limbs).toBe(7)
+      expect(locked.envelope).toBe('diamond')
       for (const key of GENE_KEYS.filter((name) => name !== 'limbs' && name !== 'envelope')) {
-        expect(pinned[key]).toEqual(auto[key])
+        expect(locked[key]).toEqual(auto[key])
       }
     }
   })
@@ -48,7 +48,7 @@ describe('Auto settings', () => {
     expect(symmetric).toBeLessThan(280)
   })
 
-  it('keeps pinned values in their ranges', () => {
+  it('keeps locked values in their ranges', () => {
     expect(sanitizeGene('limbs', 99)).toBe(8)
     expect(sanitizeGene('density', -1)).toBe(0.3)
     expect(sanitizeGene('envelope', 'star')).toBeUndefined()

@@ -6,11 +6,11 @@ This file records the notable changes to the project. The format follows [Keep a
 
 ### Added
 
-- Auto settings. On Auto, each monster gets its own body and color settings from its seed. Each setting has its own random stream. When you change a setting, it is pinned: new monsters keep its value, and the other settings do not change. The Auto box unpins it. Share links keep only the pinned settings.
+- Settings that change with each monster. An unlocked body or color setting gets its own value for each monster, from the seed. A Lock box keeps the value for new monsters, and a change of a value locks the setting. Each setting has its own random stream, so a lock does not change the other settings. Lock all and Unlock all change all locks. By default, only Symmetry is locked (at 100). Share links keep only the locks that are different from the default.
 - Body settings: body shape (free, round, tall, wide, top-heavy, bottom-heavy, diamond), density, limbs, limb length, straight limbs, smoothing and floating parts.
-- Presets: Auto (no pinned settings) and Classic (the settings of the original algorithm). Pin all keeps the style of the current monster for new monsters.
+- Presets: Default (Symmetry locked at 100, all other settings unlocked) and Classic (all settings locked to the values of the original algorithm).
 - A gallery view next to the single-monster view. It shows 16 monsters for the current settings. Click a monster to open it. The G key changes the view. New gallery shows other monsters.
-- More like this. It pins the style of the current monster and shows variations in the gallery.
+- More like this. It locks all settings at the values of the current monster and shows variations in the gallery.
 - A quality filter. When a shape is too empty, too full or too small, the generator tries again with a shape seed from the same seed (up to 12 attempts). The colors do not change.
 - Palette modes with OKLCH color ramps: Random, Warm, Cool, Pastel and Monochrome. Each ramp goes from dark to light, with a hue shift. The accents (holes that are not eyes) and the eyes get their own ramps, with hues from a color harmony, so that the eyes stand out.
 - The Classic palette mode. It is the palette of the original algorithm (the Random mode before). The Classic preset uses it.
@@ -49,7 +49,8 @@ This file records the notable changes to the project. The format follows [Keep a
 - A change of a setting updates only what it must: a playback setting does not generate the monster again.
 - The preview scales by whole device pixels and draws only when the frame changes.
 - The theme follows the system setting until you select a theme. The page applies the saved theme before the first paint.
-- Colors goes from 2 to 16. With a built-in or saved palette, Colors on Auto is the number of palette colors.
+- Colors goes from 2 to 16. With a built-in or saved palette, an unlocked Colors is the number of palette colors.
+- The tips of the settings show only when you point to a setting or select its control. A dotted line under a label shows that the setting has a tip.
 
 - The generator code is split into small modules: `grid`, `shape`, `palette`, `fill`, `layers` and `sprite` in `src/core`, and `rasterize`, `sheet` and `canvas` in `src/render`. The cells keep a palette index and a role, not a color.
 - The app draws each frame with the rasterizer and `putImageData`.
@@ -101,7 +102,8 @@ This file records the notable changes to the project. The format follows [Keep a
 
 ### Removed
 
-- The lock checkboxes and Random All. The Auto settings replace them.
+- Random All. Next makes a new monster with new values for all unlocked settings.
+- The Lock boxes of Palette Seed, Hue Shift, Saturation, Brightness and Contrast. These settings do not change with each monster, so they do not need a lock.
 - Random Shape, because it did the same as Next. Apply Palette and Clear Palette Input, because the palette menu applies a palette directly.
 - The attribution text at the end of `LICENSE`. The file now contains only the MIT license text, so GitHub can identify the license. The credits are now in the README and in `THIRD_PARTY_NOTICES.md`.
 - The `actions/configure-pages` step. The build does not use its output.

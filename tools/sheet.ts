@@ -1,17 +1,18 @@
 // Contact sheet: one PNG with many monsters, and quality and variety metrics for them.
 // Use it to compare the output before and after a change.
 //
-//   npm run sheet -- [--count 100] [--size 32] [--first 0] [--preset auto|classic]
+//   npm run sheet -- [--count 100] [--size 32] [--first 0] [--preset auto|default|classic]
 //                    [--palette auto|berry|<mode>] [--scale 4] [--out out/sheet.png]
 //
-// --preset auto     every Auto setting gets its own value from each seed (the app default)
+// --preset auto     no locked settings: every setting gets its own value from each seed
+// --preset default  the Default preset of the app: Symmetry locked at 100
 // --preset classic  the values of the original algorithm
 // The sheet shows each monster in its rest pose, as "Export PNG" saves it.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { parseArgs } from 'node:util'
-import { CLASSIC_GENES, type Genes, genesToSettings, resolveGenes } from '../src/core/genome.ts'
+import { CLASSIC_GENES, DEFAULT_LOCKS, type Genes, genesToSettings, resolveGenes } from '../src/core/genome.ts'
 import { oklab } from '../src/core/math.ts'
 import { generateMonster } from '../src/core/quality.ts'
 import { deriveSeed } from '../src/core/rng.ts'
@@ -41,16 +42,20 @@ const count = Math.max(1, Number.parseInt(values.count, 10))
 const size = Math.max(16, Number.parseInt(values.size, 10))
 const first = Math.max(0, Number.parseInt(values.first, 10))
 const scale = Math.max(1, Number.parseInt(values.scale, 10))
+if (!['auto', 'default', 'classic'].includes(values.preset)) {
+  throw new Error(`Unknown preset "${values.preset}". Use auto, default or classic.`)
+}
 const classic = values.preset === 'classic'
 if (values.palette !== 'auto' && values.palette !== 'berry' && !(MODES as readonly string[]).includes(values.palette)) {
   throw new Error(`Unknown palette "${values.palette}". Use auto, berry or one of: ${MODES.join(', ')}.`)
 }
 
 function monsterFor(seed: number): ReturnType<typeof generateMonster> & { genes: Genes } {
-  const pinned: Partial<Genes> = (MODES as readonly string[]).includes(values.palette)
-    ? { mode: values.palette as PaletteMode }
-    : {}
-  const genes = classic ? { ...CLASSIC_GENES, ...pinned } : resolveGenes(seed, pinned)
+  const locked: Partial<Genes> = {
+    ...(values.preset === 'default' ? DEFAULT_LOCKS : {}),
+    ...((MODES as readonly string[]).includes(values.palette) ? { mode: values.palette as PaletteMode } : {}),
+  }
+  const genes = classic ? { ...CLASSIC_GENES, ...locked } : resolveGenes(seed, locked)
   const settings = genesToSettings(genes, {
     seed,
     width: size,
@@ -179,7 +184,7 @@ const report: Array<[string, string]> = [
 
 console.log(`Contact sheet: ${values.out}`)
 console.log(
-  `${count} monsters, ${size} x ${size} (body ${body.width} x ${body.height}), preset ${classic ? 'classic' : 'auto'}, palette ${values.palette}, seeds from index ${first}`,
+  `${count} monsters, ${size} x ${size} (body ${body.width} x ${body.height}), preset ${values.preset}, palette ${values.palette}, seeds from index ${first}`,
 )
 for (const [label, value] of report) {
   console.log(`  ${label.padEnd(62)} ${value}`)

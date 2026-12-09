@@ -65,18 +65,22 @@
         <section class="panel" aria-label="Settings">
           <fieldset id="group-style" class="group">
             <legend>Style</legend>
-            <div class="field">
+            <div class="field has-tip">
               <label for="preset">Preset</label>
-              <select id="preset">
-                <option value="auto">Auto</option>
+              <select id="preset" aria-describedby="preset-tip">
+                <option value="default">Default</option>
                 <option value="classic">Classic</option>
                 <option value="custom" disabled>Custom</option>
               </select>
+              <p id="preset-tip" class="tip">
+                Unlocked settings change with each monster. A change of a setting locks it. Default locks Symmetry at 100.
+                Classic locks all settings to the values of the original algorithm.
+              </p>
             </div>
-            <div class="button-row">
-              <button id="pinAll" type="button" title="Keep the style of this monster for new monsters">Pin all</button>
+            <div class="button-row style-buttons">
+              <button id="lockAll" type="button" title="Keep all settings of this monster for new monsters">Lock all</button>
+              <button id="unlockAll" type="button" title="Let all settings change with each monster">Unlock all</button>
             </div>
-            <p class="hint wide">Auto: every monster is different. Change a setting to pin it, or pin all to keep a style.</p>
           </fieldset>
 
           <fieldset id="group-shape" class="group">

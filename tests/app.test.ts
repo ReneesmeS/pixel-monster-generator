@@ -53,17 +53,25 @@ describe('state', () => {
     expect(monsterSettings(defaultState(1), ['#000', '#fff']).settings.palette.customColors).toEqual(['#000', '#fff'])
   })
 
-  it('gives Colors the size of a fixed palette while Colors is on Auto', () => {
+  it('gives Colors the size of a fixed palette while Colors is unlocked', () => {
     const six = ['#000', '#111', '#222', '#333', '#444', '#555']
     expect(monsterSettings(defaultState(1), six).genes.colors).toBe(6)
-    expect(monsterSettings({ ...defaultState(1), pinned: { colors: 4 } }, six).genes.colors).toBe(4)
+    expect(monsterSettings({ ...defaultState(1), locked: { colors: 4 } }, six).genes.colors).toBe(4)
   })
 
-  it('keeps the pinned settings and takes the others from the seed', () => {
-    const { genes } = monsterSettings({ ...defaultState(7), pinned: { limbs: 6, envelope: 'tall' } }, undefined)
+  it('keeps the locked settings and takes the others from the seed', () => {
+    const { genes } = monsterSettings({ ...defaultState(7), locked: { limbs: 6, envelope: 'tall' } }, undefined)
     expect(genes.limbs).toBe(6)
     expect(genes.envelope).toBe('tall')
-    expect(monsterSettings(defaultState(7), undefined).genes.symmetry).toBe(genes.symmetry)
+    const unlocked = monsterSettings({ ...defaultState(7), locked: {} }, undefined).genes
+    expect(unlocked.density).toBe(genes.density)
+  })
+
+  it('locks only Symmetry by default, at 100', () => {
+    expect(defaultState(1).locked).toEqual({ symmetry: 100 })
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      expect(monsterSettings(defaultState(seed), undefined).genes.symmetry).toBe(100)
+    }
   })
 })
 
@@ -73,7 +81,7 @@ describe('URL', () => {
       ...defaultState(42),
       width: 48,
       outline: false,
-      pinned: { mode: 'warm' as const, limbs: 3, envelope: 'round' as const, density: 0.5 },
+      locked: { mode: 'warm' as const, limbs: 3, envelope: 'round' as const, density: 0.5 },
       paletteSeed: 9,
       palette: 'custom',
       customColors: ['#112233', '#abc'],
@@ -84,8 +92,16 @@ describe('URL', () => {
     expect(decodeState(encodeState(state))).toEqual(state)
   })
 
-  it('pins only the Auto settings that are in the URL', () => {
-    expect(decodeState('seed=1&limbs=3').pinned).toEqual({ limbs: 3 })
+  it('locks the settings that have a value in the URL, and unlocks the settings with auto', () => {
+    expect(decodeState('seed=1&limbs=3').locked).toEqual({ symmetry: 100, limbs: 3 })
+    expect(decodeState('seed=1&symmetry=auto').locked).toEqual({})
+    expect(decodeState('seed=1&symmetry=40').locked).toEqual({ symmetry: 40 })
+  })
+
+  it('writes auto for a setting that is unlocked but locked by default', () => {
+    const state = { ...defaultState(5), locked: {} }
+    expect(encodeState(state)).toBe('seed=5&symmetry=auto')
+    expect(decodeState(encodeState(state))).toEqual(state)
   })
 
   it('writes only the values that are different from the defaults', () => {
@@ -95,8 +111,8 @@ describe('URL', () => {
   it('replaces invalid values with defaults', () => {
     const state = decodeState('seed=abc&width=9999&colors=-1&mode=neon&outline=maybe&scale=3')
     expect(state.width).toBe(128)
-    expect(state.pinned.colors).toBe(2)
-    expect(state.pinned.mode).toBeUndefined()
+    expect(state.locked.colors).toBe(2)
+    expect(state.locked.mode).toBeUndefined()
     expect(state.outline).toBe(true)
     expect(state.exportScale).toBe(1)
   })

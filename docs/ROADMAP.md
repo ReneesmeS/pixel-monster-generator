@@ -10,23 +10,24 @@ This file tracks the planned work and its progress. After each step, the app sta
 
 ## Design principles
 
-- **Each setting is a range, not a fixed value.** If a setting is on Auto, each monster gets a random value from the full range. If you pin a setting, the generator uses only the value or the range that you set.
-- **Each setting has its own random stream.** When you pin one setting, the results of the other settings do not change.
+- **Each setting is a range, not a fixed value.** If a setting is unlocked, each monster gets a random value from the full range. If you lock a setting, the generator uses only the value or the range that you set.
+- **Each setting has its own random stream.** When you lock one setting, the results of the other settings do not change.
 - **One schema defines all settings.** The controls, the validation, the random values and the share links all come from this schema.
 - **The generator is a set of small, pure modules.** A new feature is a new module plus some new schema entries.
 - **The app stays light.** It has no UI framework, no WebGL, no backend and no runtime dependencies.
 
 ## Decisions
 
-| Topic                     | Decision                                                                                                                      |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Sprite size               | 16 to 128 pixels for the frame. The body is smaller: the frame keeps room for the outline and the bob animation.              |
-| Body style                | Auto. The generator can make connected bodies and bodies with floating parts.                                                 |
-| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                                                          |
-| Workflow                  | Local work on one branch for each step. When a step is ready, `main` is fast-forwarded and pushed. The push deploys the site. |
-| Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker".                                      |
-| Gallery                   | A toggle next to the single-monster view. The single view stays the default.                                                  |
-| Project review            | `docs/review/` stays as a closed record. All its items are fixed. The changelog, this roadmap and the test names use its IDs. |
+| Topic                     | Decision                                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sprite size               | 16 to 128 pixels for the frame. The body is smaller: the frame keeps room for the outline and the bob animation.                                        |
+| Body style                | Auto. The generator can make connected bodies and bodies with floating parts.                                                                           |
+| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                                                                                    |
+| Workflow                  | Local work on one branch for each step. When a step is ready, `main` is fast-forwarded and pushed. The push deploys the site.                           |
+| Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker".                                                                |
+| Gallery                   | A toggle next to the single-monster view. The single view stays the default.                                                                            |
+| Locks                     | All settings are unlocked by default, except Symmetry (locked at 100). A change of a value locks the setting. Lock all and Unlock all change all locks. |
+| Project review            | `docs/review/` stays as a closed record. All its items are fixed. The changelog, this roadmap and the test names use its IDs.                           |
 
 ## Step 1: Maintenance
 
@@ -62,7 +63,7 @@ Each fix has a test with the ID of the review item in its name.
 
 ## Step 4: Variety
 
-- [x] Auto settings for the current algorithm: body shape, density, smoothing, limbs, symmetry, floating parts
+- [x] Settings that change with each monster until you lock them: body shape, density, smoothing, limbs, symmetry, floating parts
 - [x] Symmetry that keeps the structure of the body (G9)
 - [x] Palettes v2: OKLCH ramps with hue shift, color harmonies, and separate ramps for the body, the accents and the eyes
 - [x] Quality filter: reject bad results and generate again from a derived seed

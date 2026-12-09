@@ -2,12 +2,12 @@ import './style.css'
 import licenseText from '../LICENSE?raw'
 import noticesText from '../THIRD_PARTY_NOTICES.md?raw'
 import {
-  autoToggleFor,
   byId,
   controlFor,
+  lockToggleFor,
   readControl,
   renderParamControls,
-  showAuto,
+  showLock,
   showValue,
 } from './app/controls.ts'
 import { MonsterHistory } from './app/history.ts'
@@ -34,7 +34,7 @@ import {
 } from './app/state.ts'
 import { writeStorage } from './app/storage.ts'
 import { decodeState, encodeState } from './app/url.ts'
-import { CLASSIC_GENES, GENE_KEYS, type Genes, sanitizeGene } from './core/genome.ts'
+import { CLASSIC_GENES, DEFAULT_LOCKS, GENE_KEYS, type Genes, sanitizeGene } from './core/genome.ts'
 import { generateMonster } from './core/quality.ts'
 import { deriveSeed } from './core/rng.ts'
 import { STREAM } from './core/streams.ts'
@@ -81,7 +81,7 @@ let state: AppState = location.hash.length > 1 ? decodeState(location.hash) : de
 const monsters = new MonsterHistory()
 
 let sprite: Sprite
-/** The values of the Auto settings for the current monster (pinned or from the seed). */
+/** The values of the settings that change with each monster, for the current monster: locked, or from the seed. */
 let genes: Genes
 let frames: Raster[] = []
 let frameCanvases: HTMLCanvasElement[] = []
@@ -261,7 +261,7 @@ function syncControls(): void {
   for (const param of PARAMS) {
     if (isGeneParam(param)) {
       if (controlFor(param) !== focused) showValue(param, genes[param.key])
-      showAuto(param, state.pinned[param.key] === undefined)
+      showLock(param, state.locked[param.key] !== undefined)
     } else if (controlFor(param) !== focused) {
       showValue(param, (state as unknown as Record<string, number | boolean | string>)[param.key])
     }
@@ -280,7 +280,7 @@ function syncControls(): void {
   for (const param of PARAMS) {
     if (param.proceduralOnly) {
       controlFor(param).disabled = !procedural
-      autoToggleFor(param).disabled = !procedural
+      lockToggleFor(param).disabled = !procedural
     }
   }
   paletteSeedInput.disabled = !procedural
@@ -312,10 +312,10 @@ function bindParamControls(): void {
     const control = controlFor(param)
     const commit = (showSanitized: boolean) => {
       if (isGeneParam(param)) {
-        // A change of an Auto setting pins it.
+        // A change of the value locks the setting, so that the value stays.
         const value = sanitizeGene(param.key, readControl(param))
         if (value === undefined) return
-        state.pinned = { ...state.pinned, [param.key]: value }
+        state.locked = { ...state.locked, [param.key]: value }
         if (showSanitized) showValue(param, value)
         update('generate')
         return
@@ -327,9 +327,10 @@ function bindParamControls(): void {
       update(levelFor(param))
     }
     if (isGeneParam(param)) {
-      autoToggleFor(param).addEventListener('change', () => {
-        const { [param.key]: _removed, ...rest } = state.pinned
-        state.pinned = autoToggleFor(param).checked ? rest : { ...state.pinned, [param.key]: genes[param.key] }
+      lockToggleFor(param).addEventListener('change', () => {
+        // Lock the value of the current monster, or unlock the setting.
+        const { [param.key]: _removed, ...rest } = state.locked
+        state.locked = lockToggleFor(param).checked ? { ...state.locked, [param.key]: genes[param.key] } : rest
         update('generate')
       })
     }
@@ -352,7 +353,7 @@ let galleryBase = 0
 let galleryRender = 0
 
 /**
- * Show monsters for the current settings. Each has its own seed; the pinned settings are the same.
+ * Show monsters for the current settings. Each has its own seed; the locked settings are the same.
  * The buttons work at once. The monsters are drawn over several frames, so the page stays responsive.
  */
 function renderGallery(): void {
@@ -404,39 +405,46 @@ function pickFromGallery(seed: number): void {
   update('generate', 'push')
 }
 
-/** Pin the style of the current monster, and show variations of it in the gallery. */
+/** Lock all settings at the values of the current monster, and show variations of it in the gallery. */
 function moreLikeThis(): void {
-  state.pinned = { ...genes }
+  state.locked = { ...genes }
   galleryBase = state.seed
   update('generate')
   setView('gallery')
-  setStatus('Pinned the style of this monster. Pick a variation, or unpin settings for more variety.')
+  setStatus('Locked the settings of this monster. Pick a variation, or unlock settings for more variety.')
 }
 
 // Presets ----------------------------------------------------------------------------------
 
-function samePins(a: Partial<Genes>, b: Partial<Genes>): boolean {
+function sameLocks(a: Partial<Genes>, b: Partial<Genes>): boolean {
   return GENE_KEYS.every((key) => a[key] === b[key])
 }
 
-/** The preset that matches the pinned settings: Auto (none pinned), Classic, or Custom. */
+/** The preset that matches the locked settings: Default, Classic, or Custom. */
 function currentPreset(): string {
-  if (GENE_KEYS.every((key) => state.pinned[key] === undefined)) return 'auto'
-  if (samePins(state.pinned, CLASSIC_GENES)) return 'classic'
+  if (sameLocks(state.locked, DEFAULT_LOCKS)) return 'default'
+  if (sameLocks(state.locked, CLASSIC_GENES)) return 'classic'
   return 'custom'
 }
 
 function choosePreset(preset: string): void {
-  if (preset === 'auto') state.pinned = {}
-  if (preset === 'classic') state.pinned = { ...CLASSIC_GENES }
+  if (preset === 'default') state.locked = { ...DEFAULT_LOCKS }
+  if (preset === 'classic') state.locked = { ...CLASSIC_GENES }
   update('generate')
 }
 
-/** Pin every Auto setting to the value of the current monster: new seeds then keep this style. */
-function pinAll(): void {
-  state.pinned = { ...genes }
+/** Lock all settings at the values of the current monster: new monsters keep this style. */
+function lockAll(): void {
+  state.locked = { ...genes }
   update('generate')
-  setStatus('Pinned all settings. New monsters keep this style.')
+  setStatus('Locked all settings. New monsters keep this style.')
+}
+
+/** Unlock all settings: each new monster gets its own values for all of them. */
+function unlockAll(): void {
+  state.locked = {}
+  update('generate')
+  setStatus('Unlocked all settings. Each monster gets its own values.')
 }
 
 // Actions ----------------------------------------------------------------------------------
@@ -577,7 +585,8 @@ byId('newGallery').addEventListener('click', () => {
   renderGallery()
 })
 byId('moreLikeThis').addEventListener('click', moreLikeThis)
-byId('pinAll').addEventListener('click', pinAll)
+byId('lockAll').addEventListener('click', lockAll)
+byId('unlockAll').addEventListener('click', unlockAll)
 
 customColorsInput.addEventListener('input', () => {
   const { colors, invalid } = parsePaletteText(customColorsInput.value)

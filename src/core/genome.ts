@@ -7,9 +7,9 @@ import { STREAM } from './streams.ts'
 import type { PaletteMode, PaletteSettings, SpriteSettings } from './types.ts'
 
 /**
- * The settings that can be Auto. On Auto, each monster gets its own value from its seed. A
- * pinned setting uses the value that the user set. Each setting has its own random stream, so
- * pinning one setting does not change the others.
+ * The settings that change with each monster. An unlocked setting gets its own value for each
+ * monster, from the seed. A locked setting keeps the value that the user set. Each setting has
+ * its own random stream, so locking one setting does not change the others.
  */
 export interface Genes {
   /** 100 is a mirrored body. */
@@ -61,7 +61,7 @@ function weighted<T>(rng: SeededRng, items: Array<[T, number]>): T {
 }
 
 /**
- * The range and the Auto distribution of each setting. `stream` is fixed for each setting:
+ * The range of each setting, and the distribution of its values when it is unlocked. `stream` is fixed for each setting:
  * a new setting gets a new number, so that the values of the existing settings do not change.
  */
 export const GENES: Record<GeneKey, (NumberGene | ChoiceGene) & { stream: number }> = {
@@ -176,6 +176,9 @@ export const CLASSIC_GENES: Genes = {
   jitter: 0,
 }
 
+/** The locked settings of the Default preset: symmetric monsters. All other settings change with each monster. */
+export const DEFAULT_LOCKS: Partial<Genes> = { symmetry: 100 }
+
 /** A gene value in its valid range. Invalid values give undefined. */
 export function sanitizeGene<K extends GeneKey>(key: K, raw: unknown): Genes[K] | undefined {
   const gene = GENES[key]
@@ -190,11 +193,11 @@ export function sanitizeGene<K extends GeneKey>(key: K, raw: unknown): Genes[K] 
   return (gene.whole ? Math.round(clamped) : clamped) as Genes[K]
 }
 
-/** The genes of one monster: the pinned values, and Auto values from the seed for the others. */
-export function resolveGenes(seed: number, pinned: Partial<Genes> = {}): Genes {
+/** The genes of one monster: the locked values, and values from the seed for the unlocked settings. */
+export function resolveGenes(seed: number, locked: Partial<Genes> = {}): Genes {
   const genes: Partial<Record<GeneKey, unknown>> = {}
   for (const key of GENE_KEYS) {
-    const value = pinned[key] === undefined ? undefined : sanitizeGene(key, pinned[key])
+    const value = locked[key] === undefined ? undefined : sanitizeGene(key, locked[key])
     genes[key] = value ?? GENES[key].auto(new SeededRng(deriveSeed(seed, STREAM.settings + GENES[key].stream)))
   }
   return genes as Genes

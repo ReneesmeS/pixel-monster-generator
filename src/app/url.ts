@@ -1,11 +1,11 @@
-import { GENE_KEYS } from '../core/genome.ts'
+import { DEFAULT_LOCKS, GENE_KEYS } from '../core/genome.ts'
 import { isGeneParam, PARAMS } from './params.ts'
 import { type AppState, defaultState, sanitizeState } from './state.ts'
 
 /**
  * The state as URL hash text, for example `seed=12&width=48&mode=warm`. The seed is always in
- * the text. A pinned Auto setting is in the text; an Auto setting is not (it comes from the seed).
- * Other values are in the text only when they are different from the defaults.
+ * the text. Other values are in the text only when they are different from the defaults: a locked
+ * setting has its value, and a setting that is unlocked but locked by default has `auto`.
  */
 export function encodeState(state: AppState): string {
   const defaults = defaultState(0)
@@ -17,8 +17,9 @@ export function encodeState(state: AppState): string {
     query.set('hex', state.customColors.map((color) => color.replace(/^#/, '')).join('-'))
   }
   for (const key of GENE_KEYS) {
-    const value = state.pinned[key]
-    if (value !== undefined) query.set(key, String(value))
+    const value = state.locked[key]
+    if (value === DEFAULT_LOCKS[key]) continue
+    query.set(key, value === undefined ? 'auto' : String(value))
   }
   for (const param of PARAMS) {
     if (isGeneParam(param)) continue

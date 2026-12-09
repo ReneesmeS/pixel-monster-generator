@@ -221,6 +221,7 @@ button {
 }
 
 .field {
+  position: relative;
   display: grid;
   gap: 4px;
   align-content: start;
@@ -253,7 +254,7 @@ button {
   color: var(--muted);
 }
 
-.auto-toggle {
+.lock-toggle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -262,11 +263,51 @@ button {
   cursor: pointer;
 }
 
-/* An Auto setting shows the value of the current monster, a little muted. */
-.field.is-auto input[type='range'],
-.field.is-auto input[type='number'],
-.field.is-auto select {
-  opacity: 0.65;
+.field.is-locked .lock-toggle {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* A setting with a tip: the label is underlined with dots. */
+.field.has-tip > label,
+.field.has-tip > .field-head > label:first-child {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+/* A tip shows below its setting when you point to the setting or select its control. */
+.tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 25%);
+  font-size: 0.8rem;
+  color: var(--text);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    visibility 0.12s;
+}
+
+.field:hover > .tip,
+.field:focus-within > .tip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.style-buttons {
+  grid-column: span 2;
+  align-self: end;
 }
 
 .field-row {

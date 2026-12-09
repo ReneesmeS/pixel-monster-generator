@@ -1,4 +1,4 @@
-import { GENE_KEYS, type Genes, genesToSettings, resolveGenes, sanitizeGene } from '../core/genome.ts'
+import { DEFAULT_LOCKS, GENE_KEYS, type Genes, genesToSettings, resolveGenes, sanitizeGene } from '../core/genome.ts'
 import { clamp } from '../core/math.ts'
 import { deriveSeed } from '../core/rng.ts'
 import { STREAM } from '../core/streams.ts'
@@ -19,8 +19,8 @@ export const EXPORT_SCALES = [1, 2, 4, 8]
 export type AppState = Record<NumberKey, number> &
   Record<ToggleKey, boolean> & {
     direction: 'forward' | 'reverse'
-    /** The pinned Auto settings. A setting that is not here is on Auto: it comes from the seed. */
-    pinned: Partial<Genes>
+    /** The locked settings and their values. An unlocked setting changes with each monster: it comes from the seed. */
+    locked: Partial<Genes>
     /** The monster seed: it sets the shape, and also the colors when `paletteSeed` is null. */
     seed: number
     /** A fixed palette seed, or null to use one from the monster seed. */
@@ -51,7 +51,7 @@ export function defaultState(seed = randomSeed()): AppState {
     customColors: [],
     name: '',
     exportScale: 1,
-    pinned: {},
+    locked: { ...DEFAULT_LOCKS },
   }
   for (const param of PARAMS) {
     if (!isGeneParam(param)) {
@@ -63,11 +63,16 @@ export function defaultState(seed = randomSeed()): AppState {
 
 /** A valid state from untrusted values (for example, from the URL). Missing values come from `base`. */
 export function sanitizeState(raw: Record<string, unknown>, base: AppState): AppState {
-  const state = { ...base, pinned: { ...base.pinned } } as Record<string, unknown> & { pinned: Partial<Genes> }
+  const state = { ...base, locked: { ...base.locked } } as Record<string, unknown> & { locked: Partial<Genes> }
   for (const key of GENE_KEYS) {
+    // `auto` unlocks a setting. A valid value locks it.
+    if (raw[key] === 'auto') {
+      delete state.locked[key]
+      continue
+    }
     const value = raw[key] === undefined ? undefined : sanitizeGene(key, raw[key])
     if (value !== undefined) {
-      Object.assign(state.pinned, { [key]: value })
+      Object.assign(state.locked, { [key]: value })
     }
   }
   for (const param of PARAMS) {
@@ -101,8 +106,8 @@ export function startFrameIndex(state: AppState): number {
 }
 
 /**
- * The genes and the generator settings of the current monster. The pinned settings keep their
- * values, the others come from the seed. With a fixed palette, Colors on Auto is the number of palette colors.
+ * The genes and the generator settings of the current monster. The locked settings keep their
+ * values, the others come from the seed. With a fixed palette, an unlocked Colors is the number of palette colors.
  * `paletteColors` are the colors of a fixed palette, or undefined for a procedural one.
  */
 export function monsterSettings(
@@ -110,11 +115,11 @@ export function monsterSettings(
   paletteColors: string[] | undefined,
 ): { genes: Genes; settings: SpriteSettings } {
   const fixed = paletteColors && paletteColors.length > 0 ? paletteColors : undefined
-  const pinned = { ...state.pinned }
-  if (fixed && pinned.colors === undefined) {
-    pinned.colors = clamp(fixed.length, 2, 16)
+  const locked = { ...state.locked }
+  if (fixed && locked.colors === undefined) {
+    locked.colors = clamp(fixed.length, 2, 16)
   }
-  const genes = resolveGenes(state.seed, pinned)
+  const genes = resolveGenes(state.seed, locked)
   const settings = genesToSettings(genes, {
     seed: state.seed,
     width: state.width,
