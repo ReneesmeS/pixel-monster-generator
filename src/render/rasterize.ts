@@ -1,3 +1,4 @@
+import { isBlinking } from '../core/eyes.ts'
 import { clamp } from '../core/math.ts'
 import type { Color, Sprite, SpriteCell, SpriteLayer } from '../core/types.ts'
 
@@ -9,6 +10,8 @@ export interface Raster {
 }
 
 export interface FrameOptions {
+  /** The number of frames in the animation loop. With it, a blink takes whole frames. */
+  frames?: number
   /** Animation phase in radians. Without a phase, the sprite is drawn in its rest pose. */
   phase?: number
   /** Size of the bob animation, as a part of `sprite.maxBob`, from 0 to 1. */
@@ -66,7 +69,9 @@ export function rasterizeSprite(sprite: Sprite, options: FrameOptions = {}): Ras
   const offsets = frameOffsets(sprite, options)
 
   sprite.layers.forEach((layer, index) => {
-    for (const cell of layer.cells) {
+    // A blinking eye shows its closed cells in the frames of the blink.
+    const closed = layer.closedCells && isBlinking(layer.blink, options.phase, options.frames)
+    for (const cell of closed ? (layer.closedCells ?? []) : layer.cells) {
       const x = cell.x
       const y = cell.y + offsets[index]
       if (x < 0 || y < 0 || x >= width || y >= height) {

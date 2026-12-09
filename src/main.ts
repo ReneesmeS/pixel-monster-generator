@@ -138,7 +138,11 @@ function generate(): void {
 
 function buildFrames(): void {
   frames = Array.from({ length: state.frames }, (_, frame) =>
-    rasterizeSprite(sprite, { phase: (frame / state.frames) * Math.PI * 2, motion: state.motion }),
+    rasterizeSprite(sprite, {
+      phase: (frame / state.frames) * Math.PI * 2,
+      motion: state.motion,
+      frames: state.frames,
+    }),
   )
   frameCanvases = frames.map(rasterToCanvas)
   rest = rasterizeSprite(sprite)

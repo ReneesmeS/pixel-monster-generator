@@ -472,6 +472,25 @@ export function eyePixels(style: EyeStyle, size: number, colors: number, side: P
 /** Bead eyes are dark at the edge, so an outline would only make them larger. */
 const hasOutline = (style: EyeStyle) => style !== 'dot'
 
+/** A blink closes the eyes for this part of the animation loop (at least one frame). */
+export const BLINK_LENGTH = 1 / 8
+
+/**
+ * True when an eye is closed at this phase of the loop. With `frames` (the number of frames in
+ * the loop), the blink takes whole frames, at least one.
+ */
+export function isBlinking(blink: SpriteLayer['blink'], phase: number | undefined, frames?: number): boolean {
+  if (!blink || phase === undefined) return false
+  const t = (((phase / (2 * Math.PI)) % 1) + 1) % 1
+  if (frames !== undefined && frames > 0) {
+    const frame = Math.round(t * frames) % frames
+    const first = Math.floor(blink.start * frames)
+    const count = Math.max(1, Math.round(blink.length * frames))
+    return (frame - first + frames) % frames < count
+  }
+  return (((t - blink.start) % 1) + 1) % 1 < blink.length
+}
+
 /** Outline cells around a set of eye cells: the 4 neighbors that are not part of the eye. */
 function outlineAround(cells: SpriteCell[]): SpriteCell[] {
   const key = (x: number, y: number) => `${x},${y}`
@@ -540,6 +559,8 @@ export function eyeLayers(
   const areas = [areaOf((index) => index === main)]
   if (bodyIndices.length > 1) areas.push(areaOf(() => true))
   const placed = placeEyes(areas, eyes, frameWidth, frameHeight, rng)
+  // The blink comes from the stream after the placement, so blinking does not move the eyes.
+  const blink = eyes.blink && placed.length > 0 ? { start: rng.nextFloat(), length: BLINK_LENGTH } : undefined
 
   return placed.map((eye) => {
     const cells: SpriteCell[] = eyePixels(eyes.style, eye.size, eyeColors, eye.side).map(({ dx, dy, role, shade }) => {
@@ -551,7 +572,7 @@ export function eyeLayers(
     const lid = cells.filter((cell) => cell.role === 'lid')
     const open = cells.filter((cell) => cell.role !== 'lid')
     const ring = outline && hasOutline(eyes.style) ? outlineAround(open) : []
-    return {
+    const layer: SpriteLayer = {
       kind: 'eye',
       isEye: true,
       // An eye box is inside one body part (its cells are connected), so any of its cells gives the part.
@@ -559,5 +580,20 @@ export function eyeLayers(
       startTime: 0,
       cells: [...lid, ...ring, ...open],
     }
+    if (blink) {
+      // A closed eye: the body color over the whole eye and its outline, with a dark line on the
+      // middle row. Outside the body, the outline stays (it is the outline of the body there).
+      const line = Math.floor(eye.size / 2)
+      layer.closedCells = layer.cells.map((cell) => {
+        const index = cell.y * frameWidth + cell.x
+        const inBody = inFrame(cell) && owner[index] === layer.parent
+        const isLine = eye.size > 1 && cell.y === eye.y + line && cell.role !== 'outline'
+        return inBody && !isLine
+          ? { ...cell, role: 'lid', shade: bodyShade[index] }
+          : { ...cell, role: 'outline', shade: 0 }
+      })
+      layer.blink = blink
+    }
+    return layer
   })
 }

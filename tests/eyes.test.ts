@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { EYE_STYLES, type EyeSettings, eyeDiameter, eyePixels, placeEyes, sanitizeEyes } from '../src/core/eyes.ts'
+import {
+  EYE_STYLES,
+  type EyeSettings,
+  eyeDiameter,
+  eyePixels,
+  isBlinking,
+  placeEyes,
+  sanitizeEyes,
+} from '../src/core/eyes.ts'
 import { DEFAULT_LOCKS, genesToSettings, resolveGenes } from '../src/core/genome.ts'
 import { Area, boxesTouch } from '../src/core/placement.ts'
 import { SeededRng } from '../src/core/rng.ts'
 import { generateSprite } from '../src/core/sprite.ts'
 import type { Sprite, SpriteLayer, SpriteSettings } from '../src/core/types.ts'
-import { cellColor, frameOffsets } from '../src/render/rasterize.ts'
+import { cellColor, frameOffsets, rasterizeSprite } from '../src/render/rasterize.ts'
 import { seedList } from '../tools/presets.ts'
 
 const ROUND: EyeSettings = { count: 2, size: 3, style: 'round', layout: 'symmetric', blink: false }
@@ -325,5 +333,54 @@ describe('eye arrangements', () => {
       if (!mirrored) notMirrored++
     }
     expect(notMirrored).toBeGreaterThan(20)
+  })
+})
+
+describe('blink', () => {
+  const phaseOf = (frame: number, frames: number) => (frame / frames) * Math.PI * 2
+
+  it('closes the eyes in about 1/8 of the frames, and in at least one frame', () => {
+    for (const frames of [4, 8, 16, 64]) {
+      for (const seed of seedList(10)) {
+        const eye = eyesOf(generateSprite(settingsFor(seed, { ...ROUND, blink: true })))[0]
+        const closed = Array.from({ length: frames }, (_, f) => isBlinking(eye.blink, phaseOf(f, frames), frames))
+        expect(closed.filter(Boolean)).toHaveLength(Math.max(1, Math.round(frames / 8)))
+      }
+    }
+  })
+
+  it('draws closed eyes in the blink frames, and open eyes at rest', () => {
+    for (const seed of seedList(10)) {
+      const sprite = generateSprite(settingsFor(seed, { ...ROUND, size: 4, blink: true }))
+      const eyes = eyesOf(sprite)
+      const blinkFrame =
+        Array.from({ length: 16 }, (_, f) => f).find((f) => isBlinking(eyes[0].blink, phaseOf(f, 16), 16)) ?? -1
+      const closed = rasterizeSprite(sprite, { phase: phaseOf(blinkFrame, 16), motion: 0, frames: 16 })
+      const rest = rasterizeSprite(sprite)
+      const pixel = (data: Uint8ClampedArray, x: number, y: number) =>
+        Array.from(data.slice(4 * (y * sprite.width + x), 4 * (y * sprite.width + x) + 3))
+      const rgb = (color: { r: number; g: number; b: number }) =>
+        [color.r, color.g, color.b].map((v) => Math.round(v * 255))
+      for (const eye of eyes) {
+        // All eyes close together. A closed eye has no pupil: body colors and a dark line.
+        expect(isBlinking(eye.blink, phaseOf(blinkFrame, 16), 16)).toBe(true)
+        expect(eye.closedCells?.some((cell) => cell.role === 'pupil')).toBe(false)
+        for (const cell of eye.closedCells ?? []) {
+          expect(pixel(closed.data, cell.x, cell.y)).toEqual(rgb(cellColor(sprite, eye, cell)))
+        }
+        for (const cell of eye.cells.filter((c) => c.role === 'pupil')) {
+          expect(pixel(rest.data, cell.x, cell.y)).toEqual(rgb(cellColor(sprite, eye, cell)))
+        }
+      }
+    }
+  })
+
+  it('does not move the eyes when blinking is on, and has no blink when it is off', () => {
+    for (const seed of seedList(10)) {
+      const open = eyesOf(generateSprite(settingsFor(seed, ROUND)))
+      const blinking = eyesOf(generateSprite(settingsFor(seed, { ...ROUND, blink: true })))
+      expect(blinking.map((eye) => eye.cells)).toEqual(open.map((eye) => eye.cells))
+      expect(open.every((eye) => eye.closedCells === undefined && eye.blink === undefined)).toBe(true)
+    }
   })
 })

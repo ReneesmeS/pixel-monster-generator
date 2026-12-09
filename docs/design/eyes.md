@@ -109,7 +109,7 @@ At 1 pixel, every style is one pixel: a pupil, or a light pixel for the glow sty
 - `SpriteLayer.kind` gets a third value, `eye`. An eye layer has `cells` (open), `closedCells` (blink) and `blink: { start, length }` (a phase range in radians).
 - `CellRole` gets `lid`: the cell uses the body palette.
 - `SpriteSettings` gets `eyes?: EyeSettings`. Without it, the generator uses the classic eyes, so callers that do not set it get the same output as before.
-- `rasterizeSprite` draws `closedCells` when the phase is in the blink range. `frameOffsets` moves an eye with its parent, as it does for a hole.
+- `rasterizeSprite` draws `closedCells` when the phase is in the blink range. With the number of frames of the loop (`frames`), the blink takes whole frames, so a short loop also shows it. `frameOffsets` moves an eye with its parent, as it does for a hole.
 
 ### Compatibility
 

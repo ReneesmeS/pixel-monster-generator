@@ -61,6 +61,10 @@ export interface SpriteLayer {
   /** Phase offset of the bob animation ("start time" in the original algorithm). */
   startTime: number
   cells: SpriteCell[]
+  /** For an eye that blinks: the cells of the closed eye. */
+  closedCells?: SpriteCell[]
+  /** For an eye that blinks: when the eye is closed, as parts of the animation loop (0 to 1). */
+  blink?: { start: number; length: number }
 }
 
 export interface Sprite {
