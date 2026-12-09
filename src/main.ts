@@ -1,8 +1,9 @@
 import './style.css'
 import { generateSprite, MAX_FRAME_SIZE, MIN_FRAME_SIZE } from './core/sprite.ts'
 import type { PaletteMode, Sprite } from './core/types.ts'
-import { downloadPng } from './render/download.ts'
-import { DEFAULT_MOTION, rasterizeSprite } from './render/rasterize.ts'
+import { downloadRaster, rasterToCanvas } from './render/canvas.ts'
+import { DEFAULT_MOTION, type Raster, rasterizeSprite } from './render/rasterize.ts'
+import { composeSheet, playbackOrder } from './render/sheet.ts'
 
 type FormState = {
   seed: number
@@ -247,6 +248,10 @@ let previewFrameIndex = 0
 let lastTickMs = 0
 let frameElapsedMs = 0
 let currentSprite: Sprite | null = null
+// The frames of the animation, and the rest pose (no motion) for the still image and the export.
+let cachedFrameRasters: Raster[] = []
+let restRaster: Raster | null = null
+let restCanvas: HTMLCanvasElement | null = null
 
 const defaults: FormState = {
   seed: Math.floor(Math.random() * 999999999),
@@ -578,15 +583,15 @@ function buildAnimationFrames(state: FormState): HTMLCanvasElement[] {
     return frames
   }
 
+  cachedFrameRasters = []
   for (let frame = 0; frame < frameCount; frame++) {
     const framePhase = (frame / frameCount) * Math.PI * 2
     const raster = rasterizeSprite(currentSprite, { phase: framePhase, motion: state.movementAmount })
-    const frameCanvas = document.createElement('canvas')
-    frameCanvas.width = raster.width
-    frameCanvas.height = raster.height
-    frameCanvas.getContext('2d')?.putImageData(new ImageData(raster.data, raster.width, raster.height), 0, 0)
-    frames.push(frameCanvas)
+    cachedFrameRasters.push(raster)
+    frames.push(rasterToCanvas(raster))
   }
+  restRaster = rasterizeSprite(currentSprite)
+  restCanvas = rasterToCanvas(restRaster)
 
   return frames
 }
@@ -622,9 +627,8 @@ function drawPreviewFrame(state: { width: number; height: number; animate: boole
     return
   }
 
-  const frame = state.animate
-    ? cachedAnimationFrames[previewFrameIndex % cachedAnimationFrames.length]
-    : cachedAnimationFrames[0]
+  const frame =
+    state.animate || !restCanvas ? cachedAnimationFrames[previewFrameIndex % cachedAnimationFrames.length] : restCanvas
   const width = frame.width
   const height = frame.height
   const previewScale = computePreviewScale(width, height)
@@ -890,61 +894,21 @@ unlockAllPaletteControlsButton.addEventListener('click', () => {
 })
 
 exportButton.addEventListener('click', () => {
-  const state = readState()
-  renderCurrent(state)
-
-  const exportCanvas = document.createElement('canvas')
-  const source = cachedAnimationFrames[0]
-  if (!source) {
-    return
+  renderCurrent(readState())
+  if (restRaster) {
+    downloadRaster(restRaster, `${getExportBaseName(Number(seedInput.value))}.png`)
   }
-  exportCanvas.width = source.width
-  exportCanvas.height = source.height
-  const exportCtx = exportCanvas.getContext('2d')
-  if (!exportCtx) {
-    return
-  }
-  exportCtx.imageSmoothingEnabled = false
-  exportCtx.drawImage(source, 0, 0)
-
-  const seed = Number(seedInput.value)
-  const baseName = getExportBaseName(seed)
-  downloadPng(exportCanvas, `${baseName}.png`)
 })
 
 exportSheetButton.addEventListener('click', () => {
   const state = readState()
   renderCurrent(state)
-
-  const frameCount = cachedAnimationFrames.length
-  if (frameCount === 0) {
+  if (cachedFrameRasters.length === 0) {
     return
   }
-  const frameWidth = cachedAnimationFrames[0].width
-  const frameHeight = cachedAnimationFrames[0].height
-  const sheetCanvas = document.createElement('canvas')
-  sheetCanvas.width = frameWidth * frameCount
-  sheetCanvas.height = frameHeight
-  const sheetCtx = sheetCanvas.getContext('2d')
-  if (!sheetCtx) {
-    return
-  }
-  sheetCtx.imageSmoothingEnabled = false
-
-  for (let frame = 0; frame < frameCount; frame++) {
-    const targetX = (frameCount - 1 - frame) * frameWidth
-    const step = state.playbackDirection === 'reverse' ? -1 : 1
-    let index = state.startFrame + step * frame
-    while (index < 0) {
-      index += frameCount
-    }
-    index = index % frameCount
-    sheetCtx.drawImage(cachedAnimationFrames[index], targetX, 0)
-  }
-
-  const seed = Number(seedInput.value)
-  const baseName = getExportBaseName(seed)
-  downloadPng(sheetCanvas, `${baseName}-${frameCount}f-sheet.png`)
+  const order = playbackOrder(cachedFrameRasters.length, state.startFrame, state.playbackDirection)
+  const sheet = composeSheet(order.map((index) => cachedFrameRasters[index]))
+  downloadRaster(sheet, `${getExportBaseName(Number(seedInput.value))}-${order.length}f-sheet.png`)
 })
 
 function tick(now: number): void {
