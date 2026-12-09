@@ -76,6 +76,6 @@ Each fix has a test with the ID of the review item in its name.
 - [ ] Mouths: none, line, smile, fangs
 - [ ] Horns, tails, wings, markings
 - [ ] Presets (for example: slime, bug, bat)
-- [ ] Animated GIF export
+- [ ] Animated GIF export. Then replace the animations in the README: they show monsters of the earlier generator.
 - [ ] Shapes that keep their proportions at large sizes. At 96 pixels and more, the bodies are thin and very detailed, and the quality filter needs more attempts.
 - [ ] Generation in a Web Worker, if large sizes need it. At 128 pixels, a change with the gallery open can take about 0.3 s.
