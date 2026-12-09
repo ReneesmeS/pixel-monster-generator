@@ -1,3 +1,4 @@
+import { eyeLayers, sanitizeEyes } from './eyes.ts'
 import { fillShape } from './fill.ts'
 import { createGrid, setCell } from './grid.ts'
 import { buildLayers, DEFAULT_MIN_PART_SIZE } from './layers.ts'
@@ -81,17 +82,28 @@ export function generateFrameShape(settings: SpriteSettings): Grid {
   return shape
 }
 
-/** Steps 2 to 4 of the pipeline (palettes, fill, layers) for a shape from `generateFrameShape` with the same settings. */
+/**
+ * The rest of the pipeline (palettes, fill, layers, eyes) for a shape from `generateFrameShape`
+ * with the same settings.
+ */
 export function spriteFromShape(shape: Grid, settings: SpriteSettings): Sprite {
   const colorCount = clampColorCount(settings.colorCount)
   const palettes = generatePalettes(colorCount, settings.palette)
   const { bodies, holes } = fillShape(shape, palettes.body, colorCount, settings.outline, new SeededRng(settings.seed))
+  // Placed eyes replace the eyes from holes. The classic style (or no eye settings) keeps the holes as eyes.
+  const eyes = settings.eyes ? sanitizeEyes(settings.eyes) : undefined
+  const placed = eyes !== undefined && eyes.style !== 'classic'
+  const layers = buildLayers(bodies, holes, minPartSizeOf(settings), !placed)
+  if (placed) {
+    const rng = new SeededRng(deriveSeed(settings.seed, STREAM.eyes))
+    layers.push(...eyeLayers(layers, shape.width, shape.height, eyes, colorCount, settings.outline, rng))
+  }
   return {
     width: shape.width,
     height: shape.height,
     maxBob: maxBobFor(shape.height),
     shape,
-    layers: buildLayers(bodies, holes, minPartSizeOf(settings)),
+    layers,
     palette: palettes.body,
     accentPalette: palettes.accent,
     eyePalette: palettes.eyes,

@@ -49,7 +49,7 @@ export function frameOffsets(sprite: Sprite, options: FrameOptions = {}): number
     const offset = Math.round(amplitude * Math.sin(phase + layer.startTime))
     return offset === 0 ? 0 : offset
   })
-  return sprite.layers.map((layer, index) => (layer.kind === 'hole' ? own[layer.parent] : own[index]))
+  return sprite.layers.map((layer, index) => (layer.kind === 'body' ? own[index] : own[layer.parent]))
 }
 
 /**

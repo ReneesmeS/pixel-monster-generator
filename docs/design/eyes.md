@@ -53,7 +53,7 @@ All eye settings are new genes with their own random streams (streams 12 to 16),
 | Arrangement | symmetric, row, scattered                                   | symmetric 70 %, row 15 %, scattered 15 %                                          |
 | Blink       | off, on                                                     | on 60 %                                                                           |
 
-- The eye diameter in pixels is `max(1, round(size × min(width, height) / 32))`.
+- The eye diameter in pixels is `max(1, round(size × √(min(width, height) / 32)))`. It grows with the square root of the frame size, because larger bodies are more detailed, not only larger. With linear growth, 39 % of the eyes of size 4 at 64 pixels did not fit; with the square root, 7 %.
 - The classic style uses the holes, as today. The other eye settings do not apply to it, and the panel disables them.
 - With the other styles, no hole becomes an eye. All holes are markings in the accent palette.
 
@@ -61,10 +61,10 @@ All eye settings are new genes with their own random streams (streams 12 to 16),
 
 Placement runs after the layers step, on the final shape. It uses a new random stream (`STREAM.eyes`, from the sprite seed).
 
-1. **Area.** The eyes go on the largest body part. The other parts and the holes are not part of the area.
+1. **Area.** The eyes go on the largest body part. When it has no room, the area is all body parts: for example, two halves that are not connected. Holes and their outlines are never part of the area. Each eye moves with the body part under it.
 2. **Test.** A summed-area table of the area tells, for each position, if an eye of d × d pixels (with or without a margin) fits. Each test takes constant time.
 3. **Score.** A position gets a better score in the upper part of the body, with a margin, and near the center for an eye on the axis. The random stream selects one of the best positions, so similar bodies get different faces.
-4. **Fallbacks,** in this order: any position with a margin, then no margin, then a smaller eye, then fewer eyes. A monster gets no eyes only when not even 1 pixel fits.
+4. **Fallbacks,** in this order: the next area, then no margin, then a smaller eye, then fewer eyes, and at last eyes that are not mirrored. A monster gets no eyes only when not even 1 pixel fits.
 
 The arrangements:
 
@@ -76,7 +76,7 @@ The eyes move with the largest body part: that part is their parent layer, as fo
 
 ### Drawing
 
-Eyes are a new layer kind, `eye`, drawn after the holes. Each eye is a d × d template: a circle when d is 3 or more, a square below. The parts of an eye:
+Eyes are a new layer kind, `eye`, drawn after the holes. Each eye is a d × d template: a circle when d is 4 or more, a square below. When the Outline setting is on, each eye has a dark outline, as the body and the classic eyes have. The parts of an eye:
 
 | Part      | Color                                       | Size limit           |
 | --------- | ------------------------------------------- | -------------------- |

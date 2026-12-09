@@ -50,12 +50,13 @@ function touches(a: SpriteCell[], positions: Set<number>): boolean {
  * Turn the groups into drawing layers, with the rules of the original algorithm:
  * - Body groups smaller than `minPartSize` (25 % in the original) of the largest group are dropped.
  * - A hole becomes a layer only when it touches a kept body layer. That layer is its parent.
- * - Some holes become eyes. The center of an eye is its pupil.
+ * - With `holeEyes`, some holes become eyes. The center of an eye is its pupil.
  */
 export function buildLayers(
   bodies: CellGroup[],
   holes: CellGroup[],
   minPartSize = DEFAULT_MIN_PART_SIZE,
+  holeEyes = true,
 ): SpriteLayer[] {
   const bodySizes = bodies.map(fillCount)
   const largest = Math.max(0, ...bodySizes)
@@ -91,7 +92,7 @@ export function buildLayers(
       }
     }
     if (parent >= 0) {
-      const isEye = (fillCount(hole) + holes.length) % 5 >= 3
+      const isEye = holeEyes && (fillCount(hole) + holes.length) % 5 >= 3
       layers.push({ kind: 'hole', isEye, parent, startTime, cells: isEye ? withPupil(hole.cells) : hole.cells })
     }
   }

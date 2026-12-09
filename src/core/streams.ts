@@ -7,6 +7,8 @@ export const STREAM = {
   eyePalette: 1,
   /** The independent body that low symmetry mixes in, from the sprite seed. */
   asymmetry: 2,
+  /** The placement of the eyes, from the sprite seed. */
+  eyes: 3,
   /** The palette seed, from the monster seed, when the palette seed is not fixed. */
   palette: 100,
   /** The first stream for the Auto settings. Each setting adds its own index. */

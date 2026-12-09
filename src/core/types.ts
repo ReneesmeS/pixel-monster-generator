@@ -1,3 +1,4 @@
+import type { EyeSettings } from './eyes.ts'
 import type { ShapeSettings } from './shape.ts'
 
 /** `classic` is the palette of the original algorithm. The other modes make OKLCH color ramps. */
@@ -47,11 +48,14 @@ export interface SpriteCell {
 }
 
 export interface SpriteLayer {
-  /** A body layer uses the body palette. A hole layer uses the eye palette (an eye) or the accent palette (another hole). */
-  kind: 'body' | 'hole'
-  /** True when the hole is drawn as an eye. */
+  /**
+   * A body layer uses the body palette. A hole layer uses the eye palette (an eye from a hole) or
+   * the accent palette (another hole). An eye layer is a placed eye; it uses the eye palette.
+   */
+  kind: 'body' | 'hole' | 'eye'
+  /** True for an eye: an eye layer, or a hole that is drawn as an eye. */
   isEye: boolean
-  /** For a hole layer: the index of the body layer around it. For a body layer: -1. */
+  /** For a hole or an eye layer: the index of the body layer that it moves with. For a body layer: -1. */
   parent: number
   /** Phase offset of the bob animation ("start time" in the original algorithm). */
   startTime: number
@@ -87,5 +91,10 @@ export interface SpriteSettings {
   shape?: Partial<ShapeSettings>
   /** Body parts smaller than this part of the largest part are dropped (0 to 1). The original value is 0.25. */
   minPartSize?: number
+  /**
+   * Placed eyes. Without this setting, or with the classic style, some holes become eyes, as in
+   * the original algorithm. With placed eyes, all holes are markings.
+   */
+  eyes?: Partial<EyeSettings>
   palette: PaletteSettings
 }
