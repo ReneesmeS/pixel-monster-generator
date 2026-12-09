@@ -255,8 +255,8 @@ export const CLASSIC_GENES: Genes = {
   blink: 'off',
 }
 
-/** The locked settings of the Default preset: symmetric monsters. All other settings change with each monster. */
-export const DEFAULT_LOCKS: Partial<Genes> = { symmetry: 100 }
+/** The locked settings of the Default preset: symmetric monsters that blink. All other settings change with each monster. */
+export const DEFAULT_LOCKS: Partial<Genes> = { symmetry: 100, blink: 'on' }
 
 /** A gene value in its valid range. Invalid values give undefined. */
 export function sanitizeGene<K extends GeneKey>(key: K, raw: unknown): Genes[K] | undefined {

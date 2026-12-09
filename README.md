@@ -57,7 +57,7 @@ Use `npm run sheet` before and after a change to compare the output. The sheet s
 ### Manual smoke checklist
 
 - Next makes a new monster. Previous and Next (also the arrow keys) go back and forward without a loss.
-- Unlocked body and color settings change with each monster. By default, only Symmetry is locked (at 100). A change of a setting locks it, and Next keeps the value. Lock all keeps all values, and Unlock all lets all settings change. The Classic preset gives the look of the original algorithm.
+- Unlocked body and color settings change with each monster. By default, Symmetry (at 100) and Blink (on) are locked. A change of a setting locks it, and Next keeps the value. Lock all keeps all values, and Unlock all lets all settings change. The Classic preset gives the look of the original algorithm.
 - The tip of a setting (a label with a dotted line) shows when you point to the setting or select its control.
 - Most monsters have eyes. The Eyes settings change the number, size, style, arrangement and blinking of the eyes. The Classic eye style disables the settings that do not apply to it.
 - Gallery (also the G key) shows 16 monsters for the current settings. A click opens a monster. More like this locks the settings of the current monster and shows variations.

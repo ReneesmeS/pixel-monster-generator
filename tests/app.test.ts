@@ -67,10 +67,11 @@ describe('state', () => {
     expect(unlocked.density).toBe(genes.density)
   })
 
-  it('locks only Symmetry by default, at 100', () => {
-    expect(defaultState(1).locked).toEqual({ symmetry: 100 })
+  it('locks Symmetry at 100 and Blink on by default, and nothing else', () => {
+    expect(defaultState(1).locked).toEqual({ symmetry: 100, blink: 'on' })
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
-      expect(monsterSettings(defaultState(seed), undefined).genes.symmetry).toBe(100)
+      const { genes } = monsterSettings(defaultState(seed), undefined)
+      expect([genes.symmetry, genes.blink]).toEqual([100, 'on'])
     }
   })
 })
@@ -100,14 +101,14 @@ describe('URL', () => {
   })
 
   it('locks the settings that have a value in the URL, and unlocks the settings with auto', () => {
-    expect(decodeState('seed=1&limbs=3').locked).toEqual({ symmetry: 100, limbs: 3 })
-    expect(decodeState('seed=1&symmetry=auto').locked).toEqual({})
-    expect(decodeState('seed=1&symmetry=40').locked).toEqual({ symmetry: 40 })
+    expect(decodeState('seed=1&limbs=3').locked).toEqual({ symmetry: 100, blink: 'on', limbs: 3 })
+    expect(decodeState('seed=1&symmetry=auto&blink=auto').locked).toEqual({})
+    expect(decodeState('seed=1&symmetry=40&blink=off').locked).toEqual({ symmetry: 40, blink: 'off' })
   })
 
   it('writes auto for a setting that is unlocked but locked by default', () => {
     const state = { ...defaultState(5), locked: {} }
-    expect(encodeState(state)).toBe('seed=5&symmetry=auto')
+    expect(encodeState(state)).toBe('seed=5&symmetry=auto&blink=auto')
     expect(decodeState(encodeState(state))).toEqual(state)
   })
 

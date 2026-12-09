@@ -18,16 +18,16 @@ This file tracks the planned work and its progress. After each step, the app sta
 
 ## Decisions
 
-| Topic                     | Decision                                                                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sprite size               | 16 to 128 pixels for the frame. The body is smaller: the frame keeps room for the outline and the bob animation.                                        |
-| Body style                | Auto. The generator can make connected bodies and bodies with floating parts.                                                                           |
-| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                                                                                    |
-| Workflow                  | Local work on one branch for each step. When a step is ready, `main` is fast-forwarded and pushed. The push deploys the site.                           |
-| Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker".                                                                |
-| Gallery                   | A toggle next to the single-monster view. The single view stays the default.                                                                            |
-| Locks                     | All settings are unlocked by default, except Symmetry (locked at 100). A change of a value locks the setting. Lock all and Unlock all change all locks. |
-| Project review            | `docs/review/` stays as a closed record. All its items are fixed. The changelog, this roadmap and the test names use its IDs.                           |
+| Topic                     | Decision                                                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sprite size               | 16 to 128 pixels for the frame. The body is smaller: the frame keeps room for the outline and the bob animation.                                                              |
+| Body style                | Auto. The generator can make connected bodies and bodies with floating parts.                                                                                                 |
+| Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                                                                                                          |
+| Workflow                  | Local work on one branch for each step. When a step is ready, `main` is fast-forwarded and pushed. The push deploys the site.                                                 |
+| Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker".                                                                                      |
+| Gallery                   | A toggle next to the single-monster view. The single view stays the default.                                                                                                  |
+| Locks                     | All settings are unlocked by default, except Symmetry (locked at 100) and Blink (locked on). A change of a value locks the setting. Lock all and Unlock all change all locks. |
+| Project review            | `docs/review/` stays as a closed record. All its items are fixed. The changelog, this roadmap and the test names use its IDs.                                                 |
 
 ## Step 1: Maintenance
 

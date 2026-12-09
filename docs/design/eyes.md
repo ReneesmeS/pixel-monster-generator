@@ -118,7 +118,7 @@ At 1 pixel, every style is one pixel: a pupil, or a light pixel for the glow sty
 
 ### Settings panel
 
-A new group "Eyes" after "Body": Eyes, Eye size, Eye style, Arrangement and Blink, each with a Lock box. The Default preset leaves them unlocked. The Classic preset locks the classic style. Later presets (for example: slime, bug, bat) lock sets of eye settings.
+A new group "Eyes" after "Body": Eyes, Eye size, Eye style, Arrangement and Blink, each with a Lock box. The Default preset locks Blink on and leaves the other eye settings unlocked. The Classic preset locks the classic style. Later presets (for example: slime, bug, bat) lock sets of eye settings.
 
 ### Tests and measurements
 
