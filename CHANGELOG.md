@@ -26,15 +26,35 @@ This file records the notable changes to the project. The format follows [Keep a
 
 ### Changed
 
+- The generator code is split into small modules: `grid`, `shape`, `palette`, `fill`, `layers` and `sprite` in `src/core`, and `rasterize`, `sheet` and `canvas` in `src/render`. The cells keep a palette index and a role, not a color.
+- The app draws each frame with the rasterizer and `putImageData`.
+- Custom palettes accept `#rgb` colors.
 - `npm run check` runs the type check, the lint, the tests and the build. CI and the deploy workflow run this command, so a failed check stops a deployment.
 - `npm run build` does only the build. The type check is part of `npm run check`.
 - The code has the Biome format. Relative imports have the `.ts` extension, so Node.js can run the tools directly.
 - The preview canvas uses only `image-rendering: pixelated`. The duplicate `crisp-edges` declaration is removed.
-
 - The deploy workflow uses Node.js 24 and the current major versions of the GitHub actions.
 - The deploy workflow does not cancel a deployment that is in progress.
 - Only the deploy job has write access to GitHub Pages.
 - `package.json` is private, so npm cannot publish the package by accident.
+
+### Fixed
+
+- Palettes always go from dark to light, so the light comes from above. Before, the default palette made every monster lit from below. (G1, G2)
+- A custom palette keeps its order when Colors is not the number of palette colors. Before, the palette was shuffled or repeated. (G4)
+- Procedural palettes are brighter: Random mode has the ramp of the original algorithm again. (G2)
+- The eyes have their own palette when the palette is procedural. (G3)
+- Only the pupil of an eye is dark. Every eye has a pupil. (G5)
+- The sprite has a margin for the outline and the bob animation. No part is cut at the edge of the frame. (G6)
+- Eyes and holes move together with their body. The bob animation no longer pushes parts against the frame edge. (G7)
+- Move Amount is a part of the free room above and below the body (0 to 1). (G8)
+- Width and height go from 16 to 128 pixels, and the sprite has the size that you set. (G10)
+- The Outline setting changes only the outline. Before, it could change which parts of the monster stayed. (G11)
+- Small or similar seeds give different monsters. The random generator and the noise use exact 32-bit math. (G12)
+- Colors has a maximum of 32 in the generator, so a large value does not stop the browser. (U3)
+- Export PNG saves the rest pose. "Animate" off shows the rest pose. (E1)
+- Sprite sheets go from left to right in playback order. A very wide sheet wraps to more rows. (E2, E3)
+- Downloads use a blob instead of a data URL. (E3)
 
 ### Removed
 

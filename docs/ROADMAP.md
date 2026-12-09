@@ -20,7 +20,7 @@ This file tracks the planned work and its progress. After each step, the app sta
 
 | Topic                     | Decision                                                                                                                      |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Sprite size               | 8 to 128 pixels.                                                                                                              |
+| Sprite size               | 16 to 128 pixels for the frame. The body is smaller: the frame keeps room for the outline and the bob animation.              |
 | Body style                | Auto. The generator can make connected bodies and bodies with floating parts.                                                 |
 | Fixes to the current code | No separate fix pass. The fixes go into the new structure in step 3.                                                          |
 | Workflow                  | Local work on one branch for each step. When a step is ready, `main` is fast-forwarded and pushed. The push deploys the site. |
@@ -47,13 +47,14 @@ This file tracks the planned work and its progress. After each step, the app sta
 
 ## Step 3: Correct behavior
 
-When a fix makes a test in `tests/known-issues.test.ts` pass, move that test to a normal test file.
+Each fix has a test with the ID of the review item in its name.
 
-- [ ] Core data model: typed arrays. Each cell has a palette index and a role (body, outline, eye, pupil). (G11, G12, P1)
-- [ ] Palettes: dark-to-light order and an independent eye palette (G1–G4)
-- [ ] Renderer and export: margin, rest pose, eyes that move with their body, correct sheet order, upscaled PNG (G5–G8, E1–E3)
+- [x] Core data model: typed-array grids. Each cell has a palette index and a role (fill, outline, pupil). Holes link to their body layer. (G11, G12)
+- [x] Palettes: dark-to-light order and an independent eye palette (G1–G4)
+- [x] Renderer and export: margin, rest pose, pupils, eyes that move with their body, correct sheet order (G5–G8, E1–E3)
+- [ ] Upscaled PNG export (×2, ×4, ×8)
 - [ ] App state: one state object from the settings schema, share links, correct history and labels (U1–U11)
-- [ ] Size range from 8 to 128 pixels (G10)
+- [x] Size range from 16 to 128 pixels (G10)
 - [ ] A credits link in the app
 - [ ] Remove the temporary lint exceptions for `src/main.ts` and `src/style.css` in `biome.json`
 

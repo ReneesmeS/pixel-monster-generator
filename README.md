@@ -47,11 +47,11 @@ Open the local URL shown by Vite (default `http://localhost:5173`).
 | `npm run build`   | Build the static site into `dist/`.                                                    |
 | `npm run preview` | Serve the build from `dist/`.                                                          |
 
-Use `npm run sheet` before and after a change to compare the output. The options are `--count`, `--size`, `--first`, `--palette` (`default`, `procedural` or a mode), `--pose` (`export` or `rest`), `--scale` and `--out`. For example: `npm run sheet -- --palette warm --pose rest`.
+Use `npm run sheet` before and after a change to compare the output. The sheet shows each monster in its rest pose, as Export PNG saves it. The options are `--count`, `--size`, `--first`, `--palette` (`default`, `procedural` or a mode), `--scale` and `--out`. For example: `npm run sheet -- --palette warm`.
 
 ### Tests
 
-- `tests/known-issues.test.ts` describes the open problems from the [project review](docs/review/findings.md). These tests are expected to fail. When a fix makes one of them pass, Vitest reports it, and the test must become a normal test. To see why they fail, run `KNOWN_ISSUES=1 npm test`.
+- The tests guard the fixes for the problems in the [project review](docs/review/findings.md). The test names refer to the review items (for example, G1).
 - `tests/fingerprints.test.ts` keeps pixel hashes of the output. After an intended visual change, update them with `npm test -- -u` and examine the snapshot diff.
 
 ### Manual smoke checklist

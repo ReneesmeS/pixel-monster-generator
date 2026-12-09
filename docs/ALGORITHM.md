@@ -6,11 +6,13 @@ This document describes the sprite generation pipeline, its modules and the rule
 
 `generateSprite(settings)` in `src/core/sprite.ts` does steps 1 to 4 and returns a `Sprite`.
 
+The width and the height in the settings are the size of the frame (16 to 128 pixels). The body grid is smaller, so that every animation frame fits: it is `(width − 2) × (height − 2 − 2 × maxBob)`. The 2 is for the outline, and `maxBob` (about `height / 16`) is the room for the bob animation above and below the body.
+
 1. **Shape** (`src/core/shape.ts`). A random fill of the left half is mirrored to the right half. In the two columns next to the center, cells near the vertical center are filled more often, so that the halves connect. Two mirrored random walks add cells. When Symmetry is below 100, cells of the right half are filled again at random. Four steps of cellular automata smooth the shape.
 2. **Palettes** (`src/core/palette.ts`). The generator makes a body palette and an eye palette. A procedural palette comes from a cosine formula and a mode. A custom palette uses the given colors. All palettes are sorted from dark to light.
 3. **Fill** (`src/core/fill.ts`). A flood fill splits the shape into body groups and the empty space into groups. Each cell gets a shade (a palette index) from fractal noise (`src/core/noise.ts`). A cell with open space above it gets a lighter shade. A cell with open space below it gets a darker shade. Outline cells are added next to the open edges.
 4. **Layers** (`src/core/layers.ts`). Body groups that are smaller than 25 % of the largest group are dropped. An empty-space group that the body encloses becomes a hole layer. Its parent is the first body layer that it touches. Some holes become eyes.
-5. **Rendering** (`src/render/rasterize.ts`). `rasterizeSprite` draws one frame into RGBA pixels. Each layer bobs up and down with its own phase.
+5. **Rendering** (`src/render/rasterize.ts`). `rasterizeSprite` draws one frame into RGBA pixels. Without a phase, it draws the rest pose (no motion). In an animation frame, each body layer moves up or down by `round(motion × maxBob × sin(phase + startTime))` pixels. A hole moves with its parent body layer.
 
 ## Data model
 
@@ -25,7 +27,9 @@ This document describes the sprite generation pipeline, its modules and the rule
 
 - **Palette index 0 is the darkest color.** The shading gives a higher index to cells with open space above them, and a lower index to cells with open space below them. Thus every palette must go from dark to light. `generateColorScheme` sorts all palettes by perceptual lightness (OKLab L).
 - **The eye palette has its own random stream** (`deriveSeed(seed, 1)` in `src/core/rng.ts`). A custom palette does not use the seed, so with a custom palette the eyes use the same colors as the body.
-- **Each hole has a body layer as its parent.**
+- **Each hole has a body layer as its parent.** The hole moves with its parent, so an eye stays in its socket.
+- **Group sizes count only fill cells.** Thus the Outline setting changes only the outline, not the layers.
+- **Every eye has a pupil.** The pupil is the fill cells within `sqrt(size) × 0.3` of the center of the eye, or the cell nearest to the center.
 - **The highlight test of the fill step compares body palette colors.** Thus the shades can change when the body palette changes.
 
 ## Determinism
