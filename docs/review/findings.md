@@ -1,5 +1,7 @@
 # Findings
 
+> **Status: closed.** All these findings are fixed. The [changelog](../../CHANGELOG.md) lists the fixes with their IDs.
+
 Every issue found in the review, grouped by area. Each entry lists where it is, what happens, the evidence, and a suggested fix.
 
 **Severity:** **High** means a core feature is visibly wrong for most users in the default state. **Medium** means it's wrong in a common flow, or it hangs or crashes on plausible input. **Low** covers edge cases and polish. **Nit** is code hygiene with no user-visible effect.

@@ -6,19 +6,27 @@ This file records the notable changes to the project. The format follows [Keep a
 
 ### Added
 
+- Auto settings. On Auto, each monster gets its own body and color settings from its seed. Each setting has its own random stream. When you change a setting, it is pinned: new monsters keep its value, and the other settings do not change. The Auto box unpins it. Share links keep only the pinned settings.
+- Body settings: body shape (free, round, tall, wide, top-heavy, bottom-heavy, diamond), density, limbs, limb length, straight limbs, smoothing and floating parts.
+- Presets: Auto (no pinned settings) and Classic (the settings of the original algorithm). Pin all keeps the style of the current monster for new monsters.
+- A gallery view next to the single-monster view. It shows 16 monsters for the current settings. Click a monster to open it. The G key changes the view. New gallery shows other monsters.
+- More like this. It pins the style of the current monster and shows variations in the gallery.
+- A quality filter. When a shape is too empty, too full or too small, the generator tries again with a shape seed from the same seed (up to 12 attempts). The colors do not change.
+- Palette modes with OKLCH color ramps: Random, Warm, Cool, Pastel and Monochrome. Each ramp goes from dark to light, with a hue shift. The accents (holes that are not eyes) and the eyes get their own ramps, with hues from a color harmony, so that the eyes stand out.
+- The Classic palette mode. It is the palette of the original algorithm (the Random mode before). The Classic preset uses it.
 - Share links. The URL keeps all settings, so a reload or a shared link shows the same monster.
 - A history of monsters. Previous and Next go back and forward, and Next makes a new monster at the end. The arrow keys do the same. The C key gives new colors.
 - An export scale (1×, 2×, 4×, 8×) for the PNG and the sprite sheet.
-- A preview of the body palette and the eye palette (swatches).
+- A preview of the palettes (swatches): body, accents and eyes. Palettes with the same colors share one row.
 - Messages for invalid colors in a custom palette.
 - A credits line and a Licenses dialog with the license texts.
 - A checkerboard behind the sprite, so that transparent pixels are visible.
 
 - Unit tests with Vitest (`npm test`). The tests check the generator, the rasterizer and the pixel output.
-- Tests for the open problems of the project review. These tests are expected to fail until the problems are fixed. Run `KNOWN_ISSUES=1 npm test` to see the details.
+- Tests for the problems of the project review. The test names contain the review IDs (for example, G1 or U3).
 - Pixel fingerprints (snapshots) of the output for a fixed set of settings. A change in the output makes these tests fail.
-- A rasterizer that runs without a browser (`src/rasterize.ts`). It makes the same pixels as the canvas renderer of the app. A test compares it with 16 frames that the browser app exported.
-- A contact-sheet tool (`npm run sheet`). It makes one image with 100 monsters and prints quality metrics.
+- A rasterizer that runs without a browser (`src/render/rasterize.ts`). The app, the tests and the tools draw with it, so they make the same pixels.
+- A contact-sheet tool (`npm run sheet`). It makes one image with 100 monsters and prints quality metrics: the quality filter, the variety of the silhouettes, and the lightness and the chroma of the drawn pixels.
 - Biome for formatting and linting (`npm run lint`, `npm run format`).
 - A second TypeScript configuration (`tsconfig.node.json`) for the tests, the tools and the Vite configuration.
 
@@ -26,11 +34,11 @@ This file records the notable changes to the project. The format follows [Keep a
 - A Credits section in the README. It names the original project and lists the features that this project adds.
 - A link to the live demo in the README.
 - A favicon. It shows a monster that the app generated.
-- A CI workflow for pull requests. The workflow does a type check and a build.
+- A CI workflow for pull requests. It runs `npm run check`.
 - The `.nvmrc` file. It sets the Node.js version for CI (Node.js 24).
 - The `engines` and `license` fields in `package.json`. The project needs Node.js 22.12 or later.
 - This changelog and a roadmap (`docs/ROADMAP.md`).
-- A project review (`docs/review/`). It records the known problems and possible solutions.
+- A project review (`docs/review/`). It records the problems that the review found. All of them are fixed now.
 
 ### Changed
 
@@ -41,7 +49,7 @@ This file records the notable changes to the project. The format follows [Keep a
 - A change of a setting updates only what it must: a playback setting does not generate the monster again.
 - The preview scales by whole device pixels and draws only when the frame changes.
 - The theme follows the system setting until you select a theme. The page applies the saved theme before the first paint.
-- Colors goes from 2 to 16. When you select a built-in or saved palette, Colors changes to the number of palette colors.
+- Colors goes from 2 to 16. With a built-in or saved palette, Colors on Auto is the number of palette colors.
 
 - The generator code is split into small modules: `grid`, `shape`, `palette`, `fill`, `layers` and `sprite` in `src/core`, and `rasterize`, `sheet` and `canvas` in `src/render`. The cells keep a palette index and a role, not a color.
 - The app draws each frame with the rasterizer and `putImageData`.
@@ -55,19 +63,26 @@ This file records the notable changes to the project. The format follows [Keep a
 - Only the deploy job has write access to GitHub Pages.
 - `package.json` is private, so npm cannot publish the package by accident.
 
+- Generation is about 2 times faster. The fill step reads the noise from tables, and the layers step finds the parent of a hole with fewer checks. The output does not change.
+- The quality filter makes only the shape for each attempt. The other steps run once, for the result.
+- The gallery draws its monsters over many frames, so the page stays responsive at large sizes.
+
 ### Fixed
 
 - Palettes always go from dark to light, so the light comes from above. Before, the default palette made every monster lit from below. (G1, G2)
 - A custom palette keeps its order when Colors is not the number of palette colors. Before, the palette was shuffled or repeated. (G4)
-- Procedural palettes are brighter: Random mode has the ramp of the original algorithm again. (G2)
+- Procedural palettes are brighter: the Classic mode has the ramp of the original algorithm again. (G2)
 - The eyes have their own palette when the palette is procedural. (G3)
 - Only the pupil of an eye is dark. Every eye has a pupil. (G5)
 - The sprite has a margin for the outline and the bob animation. No part is cut at the edge of the frame. (G6)
 - Eyes and holes move together with their body. The bob animation no longer pushes parts against the frame edge. (G7)
 - Move Amount is a part of the free room above and below the body (0 to 1). (G8)
+- Symmetry below 100 keeps the structure of the body. The right half takes parts of a second body with its own random walks, in areas from a noise mask. Before, the right half became random noise. (G9)
 - Width and height go from 16 to 128 pixels, and the sprite has the size that you set. (G10)
 - The Outline setting changes only the outline. Before, it could change which parts of the monster stayed. (G11)
 - Small or similar seeds give different monsters. The random generator and the noise use exact 32-bit math. (G12)
+- Large sprites do not block the page for a long time. (P1)
+- Warm, Cool, Pastel and Monochrome palettes are not dull or dark. They use OKLCH ramps now.
 - Colors has a maximum of 32 in the generator, so a large value does not stop the browser. (U3)
 - Export PNG saves the rest pose. "Animate" off shows the rest pose. (E1)
 - Sprite sheets go from left to right in playback order. A very wide sheet wraps to more rows. (E2, E3)
@@ -86,7 +101,7 @@ This file records the notable changes to the project. The format follows [Keep a
 
 ### Removed
 
-- The lock checkboxes and Random All. The Auto settings of step 4 will replace them.
+- The lock checkboxes and Random All. The Auto settings replace them.
 - Random Shape, because it did the same as Next. Apply Palette and Clear Palette Input, because the palette menu applies a palette directly.
 - The attribution text at the end of `LICENSE`. The file now contains only the MIT license text, so GitHub can identify the license. The credits are now in the README and in `THIRD_PARTY_NOTICES.md`.
 - The `actions/configure-pages` step. The build does not use its output.

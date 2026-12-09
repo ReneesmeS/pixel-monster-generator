@@ -26,7 +26,7 @@ This file tracks the planned work and its progress. After each step, the app sta
 | Workflow                  | Local work on one branch for each step. When a step is ready, `main` is fast-forwarded and pushed. The push deploys the site. |
 | Project name              | Open. The repository is `pixel-monster-generator`, and the app is "Pixel Monster Maker".                                      |
 | Gallery                   | A toggle next to the single-monster view. The single view stays the default.                                                  |
-| Project review            | `docs/review/` stays until step 4 fixes G9 (the last open item). Then it moves to an archive or goes away.                    |
+| Project review            | `docs/review/` stays as a closed record. All its items are fixed. The changelog, this roadmap and the test names use its IDs. |
 
 ## Step 1: Maintenance
 
@@ -40,7 +40,7 @@ This file tracks the planned work and its progress. After each step, the app sta
 
 ## Step 2: Tests and tools
 
-- [x] Unit tests with Vitest. `npm run check` runs the type check, the lint, the tests and the build.
+- [x] Unit tests with Vitest. `npm run check` runs the type check, the lint, the tests and the build. (S5)
 - [x] A rasterizer that runs without a browser. It makes the same pixels as the app.
 - [x] Tests for the open review items that are expected to fail until they are fixed
 - [x] A contact-sheet tool (`npm run sheet`) that makes one image with 100 monsters and prints quality metrics
@@ -56,18 +56,19 @@ Each fix has a test with the ID of the review item in its name.
 - [x] Renderer and export: margin, rest pose, pupils, eyes that move with their body, correct sheet order (G5–G8, E1–E3)
 - [x] Upscaled PNG and sprite-sheet export (×2, ×4, ×8)
 - [x] App state: one state object from the settings schema, share links, correct history and labels (U1–U11)
-- [x] Size range from 16 to 128 pixels (G10)
+- [x] Size range from 16 to 128 pixels (G10, P1)
 - [x] A credits link and the license texts in the app
 - [x] Remove the temporary lint exceptions for `src/main.ts` and `src/style.css` in `biome.json`
 
 ## Step 4: Variety
 
-- [ ] Auto settings for the current algorithm: body shape, density, smoothing, limbs, symmetry, floating parts
-- [ ] Symmetry that keeps the structure of the body (G9)
-- [ ] Palettes v2: OKLCH ramps with hue shift, color harmonies, and separate ramps for the body, the accents and the eyes
-- [ ] Quality filter: reject bad results and generate again from a derived seed
-- [ ] Gallery view with "More like this"
-- [ ] A "Classic" preset with the current look
+- [x] Auto settings for the current algorithm: body shape, density, smoothing, limbs, symmetry, floating parts
+- [x] Symmetry that keeps the structure of the body (G9)
+- [x] Palettes v2: OKLCH ramps with hue shift, color harmonies, and separate ramps for the body, the accents and the eyes
+- [x] Quality filter: reject bad results and generate again from a derived seed
+- [x] Gallery view with "More like this"
+- [x] A "Classic" preset with the current look
+- [x] Faster generation: noise tables, a shape-only quality test, and a gallery that draws over many frames
 
 ## Step 5: Features and control
 
@@ -76,3 +77,5 @@ Each fix has a test with the ID of the review item in its name.
 - [ ] Horns, tails, wings, markings
 - [ ] Presets (for example: slime, bug, bat)
 - [ ] Animated GIF export
+- [ ] Shapes that keep their proportions at large sizes. At 96 pixels and more, the bodies are thin and very detailed, and the quality filter needs more attempts.
+- [ ] Generation in a Web Worker, if large sizes need it. At 128 pixels, a change with the gallery open can take about 0.3 s.

@@ -1,5 +1,7 @@
 # Project review
 
+> **Status: closed.** All the findings of this review are fixed (steps 1 to 4 of the [roadmap](../ROADMAP.md)). The review stays as a record of the project at commit `aea624b`. The [changelog](../../CHANGELOG.md), the roadmap and the test names use its IDs (for example, G1 or U3).
+
 A review of where Pixel Monster Maker stands as of commit `aea624b` (December 2026): what works, what doesn't, and what to change. The findings were reproduced, not just read from the code. See [How this was verified](#how-this-was-verified).
 
 | Document                           | Contents                                                                          |
