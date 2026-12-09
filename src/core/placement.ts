@@ -73,7 +73,13 @@ export class Area {
 
   /** True when every cell of the box, with `margin` more pixels on each side, is in the area. */
   fits(box: Box, margin = 0): boolean {
-    const side = box.size + 2 * margin
-    return this.count(box.x - margin, box.y - margin, side, side) === side * side
+    return this.fitsRect(box.x, box.y, box.size, box.size, margin)
+  }
+
+  /** True when every cell of the w × h rectangle, with `margin` more pixels on each side, is in the area. */
+  fitsRect(x: number, y: number, w: number, h: number, margin = 0): boolean {
+    const width = w + 2 * margin
+    const height = h + 2 * margin
+    return this.count(x - margin, y - margin, width, height) === width * height
   }
 }

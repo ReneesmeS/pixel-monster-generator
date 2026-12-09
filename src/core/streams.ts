@@ -9,6 +9,8 @@ export const STREAM = {
   asymmetry: 2,
   /** The placement of the eyes, from the sprite seed. */
   eyes: 3,
+  /** The placement of the mouth, from the sprite seed. */
+  mouth: 4,
   /** The palette seed, from the monster seed, when the palette seed is not fixed. */
   palette: 100,
   /** The first stream for the Auto settings. Each setting adds its own index. */

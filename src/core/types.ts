@@ -1,4 +1,5 @@
 import type { EyeSettings } from './eyes.ts'
+import type { MouthSettings } from './mouths.ts'
 import type { ShapeSettings } from './shape.ts'
 
 /** `classic` is the palette of the original algorithm. The other modes make OKLCH color ramps. */
@@ -51,12 +52,13 @@ export interface SpriteCell {
 export interface SpriteLayer {
   /**
    * A body layer uses the body palette. A hole layer uses the eye palette (an eye from a hole) or
-   * the accent palette (another hole). An eye layer is a placed eye; it uses the eye palette.
+   * the accent palette (another hole). An eye layer is a placed eye; it uses the eye palette. A
+   * mouth layer uses the accent palette.
    */
-  kind: 'body' | 'hole' | 'eye'
+  kind: 'body' | 'hole' | 'eye' | 'mouth'
   /** True for an eye: an eye layer, or a hole that is drawn as an eye. */
   isEye: boolean
-  /** For a hole or an eye layer: the index of the body layer that it moves with. For a body layer: -1. */
+  /** For a hole, an eye or a mouth layer: the index of the body layer that it moves with. For a body layer: -1. */
   parent: number
   /** Phase offset of the bob animation ("start time" in the original algorithm). */
   startTime: number
@@ -101,5 +103,7 @@ export interface SpriteSettings {
    * the original algorithm. With placed eyes, all holes are markings.
    */
   eyes?: Partial<EyeSettings>
+  /** A mouth below the eyes. Without this setting, or with the style none, there is no mouth. */
+  mouth?: Partial<MouthSettings>
   palette: PaletteSettings
 }

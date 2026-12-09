@@ -3,6 +3,7 @@ import { fillShape } from './fill.ts'
 import { createGrid, setCell } from './grid.ts'
 import { buildLayers, DEFAULT_MIN_PART_SIZE } from './layers.ts'
 import { clamp } from './math.ts'
+import { mouthLayers, sanitizeMouth } from './mouths.ts'
 import { clampColorCount, generatePalettes } from './palette.ts'
 import { deriveSeed, SeededRng } from './rng.ts'
 import { CLASSIC_SHAPE, ENVELOPES, generateShape, type ShapeSettings } from './shape.ts'
@@ -97,6 +98,10 @@ export function spriteFromShape(shape: Grid, settings: SpriteSettings): Sprite {
   if (placed) {
     const rng = new SeededRng(deriveSeed(settings.seed, STREAM.eyes))
     layers.push(...eyeLayers(layers, shape.width, shape.height, eyes, colorCount, settings.outline, rng))
+  }
+  if (settings.mouth) {
+    const rng = new SeededRng(deriveSeed(settings.seed, STREAM.mouth))
+    layers.push(...mouthLayers(layers, shape.width, shape.height, sanitizeMouth(settings.mouth), colorCount, rng))
   }
   return {
     width: shape.width,
