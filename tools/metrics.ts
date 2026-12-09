@@ -1,6 +1,7 @@
 import { cellAt } from '../src/core/grid.ts'
 import { lightness } from '../src/core/math.ts'
-import type { Color, Sprite, SpriteLayer } from '../src/core/types.ts'
+import type { Sprite, SpriteLayer } from '../src/core/types.ts'
+import { toHexColor } from '../src/render/color.ts'
 import { cellColor, frameOffsets, type Raster } from '../src/render/rasterize.ts'
 
 export { lightness }
@@ -19,13 +20,8 @@ export function isNonDecreasing(values: number[]): boolean {
   return values.every((value, index) => index === 0 || value >= values[index - 1])
 }
 
-export function toHex(color: Color): string {
-  const byte = (value: number) =>
-    Math.round(value * 255)
-      .toString(16)
-      .padStart(2, '0')
-  return `#${byte(color.r)}${byte(color.g)}${byte(color.b)}`
-}
+/** A color as #rrggbb text. */
+export const toHex = toHexColor
 
 /**
  * Mean lightness of the body cells with open space above them, minus the mean lightness of

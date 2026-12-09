@@ -3,11 +3,115 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Generate animated pixel-art monster sprites in the browser." />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Pixel Monster Maker</title>
+    <script>
+      // Apply a saved theme before the first paint. Without a saved theme, the system setting applies.
+      try {
+        const theme = localStorage.getItem('pixel-monster-maker.theme.v1')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div class="app">
+      <header class="app-header">
+        <h1>Pixel Monster Maker</h1>
+        <button id="themeToggle" type="button" class="small">Dark theme</button>
+      </header>
+
+      <main class="layout">
+        <section class="stage" aria-label="Monster">
+          <div id="stageCanvas" class="stage-canvas">
+            <canvas id="spriteCanvas" role="img" aria-label="Generated monster"></canvas>
+          </div>
+
+          <div class="stage-controls">
+            <div class="button-row">
+              <button id="prev" type="button" title="Previous monster (Left arrow)">Previous</button>
+              <button id="next" type="button" title="Next monster (Right arrow)">Next</button>
+              <button id="newColors" type="button">New colors</button>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="name">Name</label>
+                <input id="name" type="text" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="exportScale">Export scale</label>
+                <select id="exportScale"></select>
+              </div>
+            </div>
+            <div class="button-row">
+              <button id="exportPng" type="button">Export PNG</button>
+              <button id="exportSheet" type="button">Export sprite sheet</button>
+            </div>
+            <p id="status" class="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Settings">
+          <fieldset id="group-shape" class="group">
+            <legend>Shape</legend>
+            <div class="field">
+              <label for="seed">Seed</label>
+              <input id="seed" type="number" min="0" step="1" inputmode="numeric" />
+            </div>
+            <div id="params-shape" class="params"></div>
+          </fieldset>
+
+          <fieldset id="group-colors" class="group">
+            <legend>Colors</legend>
+            <div class="field">
+              <label for="palette">Palette</label>
+              <select id="palette"></select>
+            </div>
+            <div class="field">
+              <label for="paletteSeed">Palette seed</label>
+              <input id="paletteSeed" type="number" min="0" step="1" inputmode="numeric" />
+            </div>
+            <div id="params-colors" class="params"></div>
+            <div id="swatches" class="swatches wide" aria-hidden="true"></div>
+            <div id="customEditor" class="custom-editor wide">
+              <div class="field">
+                <label for="customColors">Custom colors (hex, separated by spaces or commas)</label>
+                <textarea id="customColors" rows="3" spellcheck="false"></textarea>
+              </div>
+              <p id="customInvalid" class="hint" aria-live="polite"></p>
+              <div class="field-row">
+                <div class="field">
+                  <label for="saveName">Save as</label>
+                  <input id="saveName" type="text" autocomplete="off" />
+                </div>
+                <button id="savePalette" type="button">Save palette</button>
+              </div>
+            </div>
+            <div class="button-row wide">
+              <button id="editPalette" type="button">Edit as custom palette</button>
+              <button id="deletePalette" type="button">Delete saved palette</button>
+            </div>
+          </fieldset>
+
+          <fieldset id="group-animation" class="group">
+            <legend>Animation</legend>
+            <div id="params-animation" class="params"></div>
+          </fieldset>
+
+          <footer class="credits">
+            Based on <a href="https://github.com/Deep-Fold/SpriteGenerator" target="_blank" rel="noopener">SpriteGenerator</a>
+            by Deep-Fold.
+            <button id="showLicenses" type="button" class="link">Licenses</button>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="licenses" aria-label="Licenses">
+      <pre id="licensesText"></pre>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

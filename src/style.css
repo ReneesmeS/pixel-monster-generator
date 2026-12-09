@@ -1,40 +1,29 @@
+/* Theme: the system setting by default. A saved choice sets data-theme on the root element. */
 :root {
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    sans-serif;
+  color-scheme: light dark;
+  --bg: light-dark(#f4f5f9, #0d111c);
+  --surface: light-dark(#ffffff, #151a28);
+  --text: light-dark(#1b1f2b, #e3e6ef);
+  --muted: light-dark(#5a6172, #9aa2b4);
+  --border: light-dark(#dde1ea, #283044);
+  --field: light-dark(#ffffff, #10141f);
+  --button: light-dark(#eef0f5, #1f2638);
+  --button-hover: light-dark(#e1e5ee, #2a3247);
+  --accent: light-dark(#4f46e5, #8b85ff);
+  --check: light-dark(#eceef3, #1a2031);
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.4;
-  font-weight: 400;
-  color: #111827;
-  background: #f8fafc;
-  --bg: #f8fafc;
-  --text: #111827;
-  --muted: #4b5563;
-  --panel-bg: #ffffff;
-  --border: #e5e7eb;
-  --input-border: #d1d5db;
-  --button-bg: #f3f4f6;
-  --button-bg-hover: #e5e7eb;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color: var(--text);
+  background: var(--bg);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  color: #e5e7eb;
-  background: #0b1220;
-  --bg: #0b1220;
-  --text: #e5e7eb;
-  --muted: #9ca3af;
-  --panel-bg: #111827;
-  --border: #1f2937;
-  --input-border: #374151;
-  --button-bg: #1f2937;
-  --button-bg-hover: #374151;
+  color-scheme: dark;
 }
 
 * {
@@ -43,267 +32,293 @@
 
 body {
   margin: 0;
-  min-width: 320px;
-  overflow: hidden;
-  color: var(--text);
-  background: var(--bg);
 }
 
-#app {
-  height: 100vh;
-}
-
-.layout {
-  height: 100%;
-}
-
-.stage,
-.panel {
-  background: var(--panel-bg);
-  border: 1px solid var(--border);
-  border-radius: 0;
-}
-
-.stage {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: min(46vw, 560px);
-  height: 100vh;
-  padding: 18px;
-  display: grid;
-  grid-template-rows: 1fr auto auto;
-  gap: 12px;
-  border-left: 0;
-  border-top: 0;
-  border-bottom: 0;
-}
-
-.stage-name label {
-  gap: 6px;
-}
-
-.stage-canvas-wrap {
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.stage-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(120px, 1fr));
-  gap: 10px;
-}
-
-.panel {
-  margin-left: min(46vw, 560px);
-  height: 100vh;
-  overflow-y: auto;
-  padding: 16px;
-  border-right: 0;
-  border-top: 0;
-  border-bottom: 0;
-}
-
-.panel h1 {
+h1 {
   margin: 0;
-  font-size: 1.3rem;
-}
-
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.theme-toggle {
-  padding: 7px 10px;
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
-.panel p {
-  margin: 8px 0 16px;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.subhead {
-  margin: 6px 0 10px;
-  font-size: 0.95rem;
-  color: var(--text);
-}
-
-.grid {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.grid.two {
-  grid-template-columns: 1fr 1fr;
-}
-
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.86rem;
-  color: var(--text);
-}
-
-.label-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-}
-
-.lock-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.lock-inline input {
-  margin: 0;
-}
-
-.inline-field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
-}
-
-.inline-field input {
-  width: 76px;
-}
-
-.hint {
-  margin: -2px 0 12px;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.tiny-actions {
-  display: flex;
-  gap: 8px;
-  margin: -2px 0 12px;
-}
-
-.tiny-actions button {
-  padding: 6px 9px;
-  font-size: 0.78rem;
+  font-size: 1.15rem;
 }
 
 input,
 select,
 textarea,
-button,
-output {
+button {
   font: inherit;
+  color: var(--text);
 }
 
 input,
 select,
 textarea {
-  border: 1px solid var(--input-border);
-  border-radius: 8px;
-  padding: 8px 10px;
-  background: var(--panel-bg);
-  color: var(--text);
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+}
+
+input[type='range'],
+input[type='checkbox'] {
+  width: auto;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+input:disabled,
+select:disabled {
+  opacity: 0.5;
 }
 
 textarea {
   resize: vertical;
-  min-height: 72px;
-}
-
-.checks {
-  display: flex;
-  gap: 16px;
-  margin: 8px 0 14px;
-}
-
-.checks label {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
-
-.actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.palette-actions {
-  margin-bottom: 8px;
-}
-
-.status {
-  margin: 0 0 14px;
-  min-height: 20px;
-  color: var(--muted);
-  font-size: 0.84rem;
 }
 
 button {
-  border: 1px solid var(--input-border);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 9px 12px;
-  background: var(--button-bg);
-  color: var(--text);
+  background: var(--button);
   cursor: pointer;
 }
 
-button:hover {
-  background: var(--button-bg-hover);
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Layout */
+
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100dvh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 44%) 1fr;
+  min-height: 0;
+}
+
+.stage {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.stage-canvas {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: repeating-conic-gradient(var(--check) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
 }
 
 #spriteCanvas {
   image-rendering: pixelated;
-  border: 1px solid var(--border);
-  background: var(--panel-bg);
-  max-width: 100%;
-  max-height: 100%;
 }
 
-@media (max-width: 980px) {
-  body {
-    overflow: auto;
+.stage-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* Groups of settings */
+
+.group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px 14px;
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.group legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.params {
+  display: contents;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.field > label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.field.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field.toggle > label {
+  color: var(--text);
+}
+
+.field-row {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.field-row > .field {
+  flex: 1;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.button-row > button {
+  flex: 1 1 auto;
+}
+
+.wide,
+.custom-editor {
+  grid-column: 1 / -1;
+}
+
+.custom-editor {
+  display: grid;
+  gap: 8px;
+}
+
+/* The editor sets display, so the hidden attribute needs its own rule. */
+.custom-editor[hidden] {
+  display: none;
+}
+
+.hint,
+.status {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.swatch-gap {
+  width: 10px;
+}
+
+.credits {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.credits a,
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.small {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+dialog {
+  max-width: min(720px, 92vw);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+dialog pre {
+  max-height: 70vh;
+  overflow: auto;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+}
+
+/* Interaction states */
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+
+.link:hover:not(:disabled) {
+  background: none;
+}
+
+/* Narrow screens: the monster above the settings */
+
+@media (max-width: 860px) {
+  .app {
+    height: auto;
   }
 
-  #app {
-    height: auto;
-    min-height: 100vh;
+  .layout {
+    grid-template-columns: 1fr;
   }
 
   .stage {
-    position: static;
-    width: 100%;
-    height: auto;
-    border-right: 1px solid var(--border);
+    border-right: 0;
     border-bottom: 1px solid var(--border);
   }
 
-  .stage-canvas-wrap {
-    min-height: 280px;
+  .stage-canvas {
+    height: min(80vw, 420px);
   }
 
   .panel {
-    margin-left: 0;
-    height: auto;
-    border-top: 0;
     overflow: visible;
   }
 }
