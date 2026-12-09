@@ -31,9 +31,12 @@ function positionKey(x: number, y: number): number {
   return (x + 2) * 65536 + (y + 2)
 }
 
-/** True when a cell of `a` is next to (4 neighbors) a cell of `b`. Outline cells count. */
-function touches(a: SpriteCell[], b: SpriteCell[]): boolean {
-  const positions = new Set(b.map((cell) => positionKey(cell.x, cell.y)))
+function positionsOf(cells: SpriteCell[]): Set<number> {
+  return new Set(cells.map((cell) => positionKey(cell.x, cell.y)))
+}
+
+/** True when a cell of `a` is next to (4 neighbors) a position in `positions`. Outline cells count. */
+function touches(a: SpriteCell[], positions: Set<number>): boolean {
   return a.some(
     ({ x, y }) =>
       positions.has(positionKey(x + 1, y)) ||
@@ -69,6 +72,7 @@ export function buildLayers(
   }
 
   const bodyCount = layers.length
+  const bodyPositions = layers.map((layer) => positionsOf(layer.cells))
   for (const hole of holes) {
     if (!hole.valid) {
       continue
@@ -76,7 +80,7 @@ export function buildLayers(
     let parent = -1
     let startTime = 0
     for (let k = 0; k < bodyCount; k++) {
-      if (!touches(hole.cells, layers[k].cells)) {
+      if (!touches(hole.cells, bodyPositions[k])) {
         continue
       }
       if (parent < 0) {

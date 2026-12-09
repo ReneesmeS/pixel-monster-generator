@@ -6,7 +6,7 @@ import { clampColorCount, generatePalettes } from './palette.ts'
 import { deriveSeed, SeededRng } from './rng.ts'
 import { CLASSIC_SHAPE, ENVELOPES, generateShape, type ShapeSettings } from './shape.ts'
 import { STREAM } from './streams.ts'
-import type { Sprite, SpriteSettings } from './types.ts'
+import type { Grid, Sprite, SpriteSettings } from './types.ts'
 
 /** Frame sizes (width and height, in pixels) that the generator accepts. */
 export const MIN_FRAME_SIZE = 16
@@ -51,17 +51,19 @@ export function bodySize(frameWidth: number, frameHeight: number): { width: numb
   return { width: width - 2, height: height - 2 - maxBobFor(height) * 2 }
 }
 
+/** The minimum size of a body part, as a part of the largest part (see `buildLayers`). */
+export function minPartSizeOf(settings: SpriteSettings): number {
+  return clamp(settings.minPartSize ?? DEFAULT_MIN_PART_SIZE, 0, 1)
+}
+
 /**
- * Generate one sprite for a frame of `width` × `height` pixels. The same settings always give
- * the same sprite. The body leaves room for the outline (1 pixel on each side) and for the
- * bob animation (`maxBob` pixels above and below), so every animation frame fits.
+ * Step 1 of the pipeline: the body shape, in a grid with the size of the frame. It depends only on
+ * the seed, the frame size and the shape settings, so the quality filter can test it before the other steps.
  */
-export function generateSprite(settings: SpriteSettings): Sprite {
+export function generateFrameShape(settings: SpriteSettings): Grid {
   const width = clampFrameSize(settings.width)
   const height = clampFrameSize(settings.height)
   const maxBob = maxBobFor(height)
-  const colorCount = clampColorCount(settings.colorCount)
-
   const { width: bodyWidth, height: bodyHeight } = bodySize(width, height)
   const body = generateShape(
     bodyWidth,
@@ -76,18 +78,31 @@ export function generateSprite(settings: SpriteSettings): Sprite {
       setCell(shape, x + 1, y + 1 + maxBob, body.data[y * bodyWidth + x])
     }
   }
+  return shape
+}
 
+/** Steps 2 to 4 of the pipeline (palettes, fill, layers) for a shape from `generateFrameShape` with the same settings. */
+export function spriteFromShape(shape: Grid, settings: SpriteSettings): Sprite {
+  const colorCount = clampColorCount(settings.colorCount)
   const palettes = generatePalettes(colorCount, settings.palette)
   const { bodies, holes } = fillShape(shape, palettes.body, colorCount, settings.outline, new SeededRng(settings.seed))
-  const minPartSize = clamp(settings.minPartSize ?? DEFAULT_MIN_PART_SIZE, 0, 1)
   return {
-    width,
-    height,
-    maxBob,
+    width: shape.width,
+    height: shape.height,
+    maxBob: maxBobFor(shape.height),
     shape,
-    layers: buildLayers(bodies, holes, minPartSize),
+    layers: buildLayers(bodies, holes, minPartSizeOf(settings)),
     palette: palettes.body,
     accentPalette: palettes.accent,
     eyePalette: palettes.eyes,
   }
+}
+
+/**
+ * Generate one sprite for a frame of `width` × `height` pixels. The same settings always give
+ * the same sprite. The body leaves room for the outline (1 pixel on each side) and for the
+ * bob animation (`maxBob` pixels above and below), so every animation frame fits.
+ */
+export function generateSprite(settings: SpriteSettings): Sprite {
+  return spriteFromShape(generateFrameShape(settings), settings)
 }

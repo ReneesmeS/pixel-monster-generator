@@ -9,7 +9,7 @@ import {
   sanitizeGene,
 } from '../src/core/genome.ts'
 import { generateMonster, measureQuality } from '../src/core/quality.ts'
-import { generateSprite } from '../src/core/sprite.ts'
+import { bodySize, generateSprite } from '../src/core/sprite.ts'
 import { appPalette, appSprite, seedList } from '../tools/presets.ts'
 
 const base = (seed: number) => ({ seed, width: 32, height: 32, outline: true, palette: appPalette() })
@@ -71,9 +71,24 @@ describe('quality filter', () => {
     expect(generateMonster(settings)).toEqual(generateMonster(settings))
   })
 
+  it('measures the same body cells as the layers of the sprite', () => {
+    const body = bodySize(32, 32)
+    const area = body.width * body.height
+    for (const seed of seedList(60)) {
+      const settings = genesToSettings(resolveGenes(seed), base(seed))
+      const sprite = generateSprite(settings)
+      const sizes = sprite.layers
+        .filter((layer) => layer.kind === 'body')
+        .map((layer) => layer.cells.filter((cell) => cell.role === 'fill').length)
+      const quality = measureQuality(sprite.shape, settings.minPartSize)
+      expect(quality.fill).toBeCloseTo(sizes.reduce((sum, size) => sum + size, 0) / area, 12)
+      expect(quality.largestPart).toBeCloseTo(Math.max(...sizes) / area, 12)
+    }
+  })
+
   it('makes almost every Auto monster fit the quality limits', () => {
     const results = seedList(100).map((seed) => generateMonster(genesToSettings(resolveGenes(seed), base(seed))))
-    const good = results.filter(({ sprite }) => measureQuality(sprite).penalty === 0).length
+    const good = results.filter(({ quality }) => quality.penalty === 0).length
     expect(good).toBeGreaterThanOrEqual(95)
   })
 

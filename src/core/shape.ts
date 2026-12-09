@@ -157,28 +157,33 @@ function breakSymmetry(grid: Grid, chances: Float64Array, settings: ShapeSetting
   }
 }
 
-function countNeighbors(grid: Grid, x: number, y: number): number {
-  let count = 0
-  for (let dx = -1; dx <= 1; dx++) {
-    for (let dy = -1; dy <= 1; dy++) {
-      if ((dx !== 0 || dy !== 0) && cellAt(grid, x + dx, y + dy) === 1) {
-        count++
-      }
-    }
-  }
-  return count
-}
-
-/** One step of cellular automata: cells with few neighbors become empty, cells with many become filled. */
+/**
+ * One step of cellular automata: cells with few neighbors become empty, cells with many become filled.
+ * The neighbors are the 8 cells around a cell, inside the grid. Cells are 0 or 1, so a sum counts them.
+ */
 function smooth(grid: Grid): Grid {
-  const next = { width: grid.width, height: grid.height, data: grid.data.slice() }
-  for (let y = 0; y < grid.height; y++) {
-    for (let x = 0; x < grid.width; x++) {
-      const i = y * grid.width + x
-      const neighbors = countNeighbors(grid, x, y)
-      if (grid.data[i] === 1 && neighbors < DEATH_LIMIT) {
+  const { width, height, data } = grid
+  const next = { width, height, data: data.slice() }
+  for (let y = 0; y < height; y++) {
+    const hasUp = y > 0
+    const hasDown = y < height - 1
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x
+      const hasLeft = x > 0
+      const hasRight = x < width - 1
+      let neighbors = 0
+      if (hasUp) {
+        const j = i - width
+        neighbors += (hasLeft ? data[j - 1] : 0) + data[j] + (hasRight ? data[j + 1] : 0)
+      }
+      neighbors += (hasLeft ? data[i - 1] : 0) + (hasRight ? data[i + 1] : 0)
+      if (hasDown) {
+        const j = i + width
+        neighbors += (hasLeft ? data[j - 1] : 0) + data[j] + (hasRight ? data[j + 1] : 0)
+      }
+      if (data[i] === 1 && neighbors < DEATH_LIMIT) {
         next.data[i] = 0
-      } else if (grid.data[i] === 0 && neighbors > BIRTH_LIMIT) {
+      } else if (data[i] === 0 && neighbors > BIRTH_LIMIT) {
         next.data[i] = 1
       }
     }

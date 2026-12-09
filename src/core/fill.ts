@@ -11,14 +11,46 @@ export interface CellGroup {
   valid: boolean
 }
 
+type Noise = (x: number, y: number) => number
+
 interface FillContext {
   grid: Grid
   isHole: boolean
   palette: Color[]
   colorCount: number
   outline: boolean
-  noiseA: FractalNoise
-  noiseB: FractalNoise
+  noiseA: Noise
+  noiseB: Noise
+}
+
+/**
+ * Noise values at whole coordinates, each computed only once. The shading reads the same points
+ * many times. The noise is a pure function of the coordinates, so the values do not change.
+ */
+function noiseTable(noise: FractalNoise, maxX: number, maxY: number): Noise {
+  const stride = maxX + 3
+  const values = new Float64Array(stride * (maxY + 3))
+  const known = new Uint8Array(values.length)
+  return (x, y) => {
+    if (x < -1 || y < -1 || x > maxX + 1 || y > maxY + 1) {
+      return noise.getNoise2D(x, y)
+    }
+    const index = (y + 1) * stride + (x + 1)
+    if (!known[index]) {
+      values[index] = noise.getNoise2D(x, y)
+      known[index] = 1
+    }
+    return values[index]
+  }
+}
+
+/** Add the channel differences of two colors to `diff`, one term at a time (the order of the original sum). */
+function addColorDiff(diff: number, a: Color, b: Color): number {
+  let sum = diff
+  sum += Math.abs(a.r - b.r)
+  sum += Math.abs(a.g - b.g)
+  sum += Math.abs(a.b - b.b)
+  return sum
 }
 
 function colorAt(colors: Color[], index: number): Color {
@@ -37,33 +69,38 @@ function shadeCell(
   ctx: FillContext,
   x: number,
   y: number,
-  neighbors: { right: number | null; left: number | null; down: number | null; up: number | null },
+  right: number | null,
+  left: number | null,
+  down: number | null,
+  up: number | null,
   cells: SpriteCell[],
 ): number {
-  const { isHole, noiseA, noiseB, colorCount } = ctx
+  const { isHole, noiseA, noiseB, colorCount, palette } = ctx
   const colX = Math.ceil(Math.abs(x - (ctx.grid.width - 1) * 0.5))
-  let n = Math.abs(noiseA.getNoise2D(colX, y)) ** 1.5 * 3.0
-  let n2 = Math.abs(noiseB.getNoise2D(colX, y)) ** 1.5 * 3.0
+  const center = noiseA(colX, y)
+  let n = Math.abs(center) ** 1.5 * 3.0
+  // Only holes use the second noise.
+  let n2 = isHole ? Math.abs(noiseB(colX, y)) ** 1.5 * 3.0 : 0
 
-  if (!neighbors.down) {
+  if (!down) {
     if (isHole) n2 -= 0.1
     else n -= 0.45
     n *= 0.8
     if (ctx.outline) cells.push(outlineCell(x, y + 1))
   }
-  if (!neighbors.right) {
+  if (!right) {
     if (isHole) n2 += 0.1
     else n += 0.2
     n *= 1.1
     if (ctx.outline) cells.push(outlineCell(x + 1, y))
   }
-  if (!neighbors.up) {
+  if (!up) {
     if (isHole) n2 += 0.15
     else n += 0.45
     n *= 1.2
     if (ctx.outline) cells.push(outlineCell(x, y - 1))
   }
-  if (!neighbors.left) {
+  if (!left) {
     if (isHole) n2 += 0.1
     else n += 0.2
     n *= 1.1
@@ -71,16 +108,12 @@ function shadeCell(
   }
 
   // Highlight where the noise colors of the neighbors are very different (body palette for all cells).
-  const indexAt = (nx: number, ny: number) => Math.floor(noiseA.getNoise2D(nx, ny) * (colorCount - 1))
-  const c0 = colorAt(ctx.palette, indexAt(colX, y))
-  let diff = 0
-  for (const index of [indexAt(colX, y - 1), indexAt(colX, y + 1), indexAt(colX - 1, y), indexAt(colX + 1, y)]) {
-    const other = colorAt(ctx.palette, index)
-    // Add one term at a time: the same order as the original sum, so the result is identical.
-    diff += Math.abs(c0.r - other.r)
-    diff += Math.abs(c0.g - other.g)
-    diff += Math.abs(c0.b - other.b)
-  }
+  const scale = colorCount - 1
+  const c0 = colorAt(palette, Math.floor(center * scale))
+  let diff = addColorDiff(0, c0, colorAt(palette, Math.floor(noiseA(colX, y - 1) * scale)))
+  diff = addColorDiff(diff, c0, colorAt(palette, Math.floor(noiseA(colX, y + 1) * scale)))
+  diff = addColorDiff(diff, c0, colorAt(palette, Math.floor(noiseA(colX - 1, y) * scale)))
+  diff = addColorDiff(diff, c0, colorAt(palette, Math.floor(noiseA(colX + 1, y) * scale)))
   if (diff > 2.0) {
     n += 0.3
     n *= 1.5
@@ -98,6 +131,12 @@ function floodFill(ctx: FillContext): CellGroup[] {
   const checked = new Uint8Array(width * height)
   const groups: CellGroup[] = []
   const stack: number[] = []
+  const visit = (filled: number | null, neighbor: number) => {
+    if (filled && !checked[neighbor]) {
+      stack.push(neighbor)
+      checked[neighbor] = 1
+    }
+  }
 
   for (let startX = 0; startX < width; startX++) {
     for (let startY = 0; startY < height; startY++) {
@@ -115,31 +154,22 @@ function floodFill(ctx: FillContext): CellGroup[] {
       for (let index = stack.pop(); index !== undefined; index = stack.pop()) {
         const x = index % width
         const y = (index - x) / width
-        const neighbors = {
-          right: cellAt(grid, x + 1, y),
-          left: cellAt(grid, x - 1, y),
-          down: cellAt(grid, x, y + 1),
-          up: cellAt(grid, x, y - 1),
-        }
-        if (ctx.isHole && Object.values(neighbors).includes(null)) {
+        const right = cellAt(grid, x + 1, y)
+        const left = cellAt(grid, x - 1, y)
+        const down = cellAt(grid, x, y + 1)
+        const up = cellAt(grid, x, y - 1)
+        if (ctx.isHole && (right === null || left === null || down === null || up === null)) {
           group.valid = false
         }
 
-        const shade = shadeCell(ctx, x, y, neighbors, group.cells)
+        const shade = shadeCell(ctx, x, y, right, left, down, up, group.cells)
         group.cells.push({ x, y, role: 'fill', shade })
 
-        const next: Array<[number | null, number]> = [
-          [neighbors.right, index + 1],
-          [neighbors.left, index - 1],
-          [neighbors.down, index + width],
-          [neighbors.up, index - width],
-        ]
-        for (const [filled, neighbor] of next) {
-          if (filled && !checked[neighbor]) {
-            stack.push(neighbor)
-            checked[neighbor] = 1
-          }
-        }
+        // The same order as before (right, left, down, up), so the cells keep their order.
+        visit(right, index + 1)
+        visit(left, index - 1)
+        visit(down, index + width)
+        visit(up, index - width)
       }
       groups.push(group)
     }
@@ -173,7 +203,16 @@ export function fillShape(
   noiseA.seed = rng.randi()
   noiseB.seed = rng.randi()
 
-  const shared = { palette, colorCount, outline, noiseA, noiseB }
+  // Both passes read the noise at the same points, so they share the tables.
+  const maxX = Math.ceil((shape.width - 1) / 2)
+  const maxY = shape.height - 1
+  const shared = {
+    palette,
+    colorCount,
+    outline,
+    noiseA: noiseTable(noiseA, maxX, maxY),
+    noiseB: noiseTable(noiseB, maxX, maxY),
+  }
   return {
     bodies: floodFill({ ...shared, grid: shape, isHole: false }),
     holes: floodFill({ ...shared, grid: invertGrid(shape), isHole: true }),

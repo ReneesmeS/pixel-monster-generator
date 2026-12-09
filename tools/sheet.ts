@@ -13,11 +13,11 @@ import { dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 import { CLASSIC_GENES, type Genes, genesToSettings, resolveGenes } from '../src/core/genome.ts'
 import { oklab } from '../src/core/math.ts'
-import { generateMonster, measureQuality } from '../src/core/quality.ts'
+import { generateMonster } from '../src/core/quality.ts'
 import { deriveSeed } from '../src/core/rng.ts'
 import { bodySize } from '../src/core/sprite.ts'
 import { STREAM } from '../src/core/streams.ts'
-import type { PaletteMode, Sprite } from '../src/core/types.ts'
+import type { PaletteMode } from '../src/core/types.ts'
 import { DEFAULT_MOTION, rasterizeSprite } from '../src/render/rasterize.ts'
 import { cellsOutsideFrame, holeLayers, holesDrift, topMinusBottomLightness } from './metrics.ts'
 import { createRaster, drawScaled, encodePng } from './png.ts'
@@ -46,7 +46,7 @@ if (values.palette !== 'auto' && values.palette !== 'berry' && !(MODES as readon
   throw new Error(`Unknown palette "${values.palette}". Use auto, berry or one of: ${MODES.join(', ')}.`)
 }
 
-function monsterFor(seed: number): { sprite: Sprite; attempt: number; genes: Genes } {
+function monsterFor(seed: number): ReturnType<typeof generateMonster> & { genes: Genes } {
   const pinned: Partial<Genes> = (MODES as readonly string[]).includes(values.palette)
     ? { mode: values.palette as PaletteMode }
     : {}
@@ -95,7 +95,7 @@ const masks: Uint8Array[] = []
 const envelopes = new Map<string, number>()
 
 for (let i = 0; i < count; i++) {
-  const { sprite, attempt, genes } = monsterFor(seedAt(first + i))
+  const { sprite, attempt, genes, quality } = monsterFor(seedAt(first + i))
   const image = rasterizeSprite(sprite)
 
   const left = gap + (i % columns) * (tile + gap)
@@ -103,7 +103,6 @@ for (let i = 0; i < count; i++) {
   drawScaled(sheet, createRaster(size, size, [216, 216, 220, 255]), left, top, scale)
   drawScaled(sheet, image, left, top, scale)
 
-  const quality = measureQuality(sprite)
   totals.lit += topMinusBottomLightness(sprite) > 0 ? 1 : 0
   totals.outside += cellsOutsideFrame(sprite, FRAME_COUNT, DEFAULT_MOTION) > 0 ? 1 : 0
   if (holeLayers(sprite).length > 0) {

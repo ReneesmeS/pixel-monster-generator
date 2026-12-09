@@ -348,21 +348,41 @@ let view: 'single' | 'gallery' = 'single'
 /** The gallery shows monsters with seeds from this base. The same base gives the same gallery. */
 let galleryBase = 0
 
-/** Show monsters for the current settings. Each has its own seed; the pinned settings are the same. */
+/** Each gallery render gets a new number. An older render stops when a newer one starts. */
+let galleryRender = 0
+
+/**
+ * Show monsters for the current settings. Each has its own seed; the pinned settings are the same.
+ * The buttons work at once. The monsters are drawn over several frames, so the page stays responsive.
+ */
 function renderGallery(): void {
+  const render = ++galleryRender
   const palette = currentPaletteColors()
-  const thumbs = Array.from({ length: GALLERY_SIZE }, (_, index) => {
+  const settingsState = { ...state }
+  const pending = Array.from({ length: GALLERY_SIZE }, (_, index) => {
     const seed = deriveSeed(galleryBase, STREAM.gallery + index)
-    const { settings } = monsterSettings({ ...state, seed }, palette)
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'thumb'
     button.setAttribute('aria-label', `Monster with seed ${seed}`)
-    button.append(rasterToCanvas(rasterizeSprite(generateMonster(settings).sprite)))
     button.addEventListener('click', () => pickFromGallery(seed))
-    return button
+    return { seed, button }
   })
-  gallery.replaceChildren(...thumbs)
+  gallery.replaceChildren(...pending.map(({ button }) => button))
+
+  const drawSome = () => {
+    if (render !== galleryRender || view !== 'gallery') return
+    const start = performance.now()
+    // Draw at least one monster, then more until about 12 ms have passed.
+    do {
+      const next = pending.shift()
+      if (!next) break
+      const { settings } = monsterSettings({ ...settingsState, seed: next.seed }, palette)
+      next.button.append(rasterToCanvas(rasterizeSprite(generateMonster(settings).sprite)))
+    } while (performance.now() - start < 12)
+    if (pending.length > 0) requestAnimationFrame(drawSome)
+  }
+  drawSome()
 }
 
 function setView(next: 'single' | 'gallery'): void {
