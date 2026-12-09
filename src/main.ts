@@ -39,8 +39,9 @@ import { generateMonster } from './core/quality.ts'
 import { deriveSeed } from './core/rng.ts'
 import { STREAM } from './core/streams.ts'
 import type { Color, Sprite } from './core/types.ts'
-import { downloadRaster, rasterToCanvas } from './render/canvas.ts'
+import { downloadBlob, downloadRaster, rasterToCanvas } from './render/canvas.ts'
 import { toHexColor } from './render/color.ts'
+import { encodeGif, gifDelays } from './render/gif.ts'
 import { type Raster, rasterizeSprite } from './render/rasterize.ts'
 import { composeSheet, playbackOrder, scaleRaster } from './render/sheet.ts'
 
@@ -492,9 +493,22 @@ function exportPng(): void {
   setStatus(`Exported ${exportBaseName(state)}.png`)
 }
 
-function exportSheet(): void {
+/** The animation frames at the export scale, in playback order (direction and start frame). */
+function exportFrames(): Raster[] {
   const ordered = playbackOrder(frames.length, startFrameIndex(state), state.direction)
-  const sheet = composeSheet(ordered.map((index) => scaleRaster(frames[index], state.exportScale)))
+  return ordered.map((index) => scaleRaster(frames[index], state.exportScale))
+}
+
+function exportGif(): void {
+  const animation = exportFrames()
+  const bytes = encodeGif(animation, gifDelays(animation.length, state.fps))
+  const file = `${exportBaseName(state)}-${animation.length}f.gif`
+  downloadBlob(new Blob([bytes], { type: 'image/gif' }), file)
+  setStatus(`Exported ${file}`)
+}
+
+function exportSheet(): void {
+  const sheet = composeSheet(exportFrames())
   const file = `${exportBaseName(state)}-${frames.length}f-sheet.png`
   downloadRaster(sheet, file)
   setStatus(`Exported ${file}`)
@@ -560,6 +574,7 @@ nextButton.addEventListener('click', next)
 newColorsButton.addEventListener('click', newColors)
 byId('exportPng').addEventListener('click', exportPng)
 byId('exportSheet').addEventListener('click', exportSheet)
+byId('exportGif').addEventListener('click', exportGif)
 byId('savePalette').addEventListener('click', savePalette)
 deletePaletteButton.addEventListener('click', deletePalette)
 editPaletteButton.addEventListener('click', () => {

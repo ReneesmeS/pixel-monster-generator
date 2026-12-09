@@ -9,17 +9,21 @@ export function rasterToCanvas(raster: Raster): HTMLCanvasElement {
   return canvas
 }
 
+/** Save a file through the browser's download. */
+export function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.download = filename
+  link.href = url
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 /** Save a raster as a PNG file through the browser's download. */
 export function downloadRaster(raster: Raster, filename: string): void {
   rasterToCanvas(raster).toBlob((blob) => {
-    if (!blob) {
-      return
+    if (blob) {
+      downloadBlob(blob, filename)
     }
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.download = filename
-    link.href = url
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }, 'image/png')
 }
