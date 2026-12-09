@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rasterizeFrame } from '../src/rasterize.ts'
+import { cellColor, rasterizeSprite } from '../src/render/rasterize.ts'
 import { cellsOutside, holeLayers, holesDrift } from '../tools/metrics.ts'
 import { appSprite, seedList } from '../tools/presets.ts'
 
@@ -14,18 +14,18 @@ describe('known issues (expected to fail until fixed)', () => {
     const seed = seedList(200).find((candidate) => appSprite(candidate).layers.some((layer) => layer.isEye))
     expect(seed).toBeDefined()
     const sprite = appSprite(seed as number)
-    const raster = rasterizeFrame(sprite.layers, 32, 32, { animate: false, clampLayers: false })
+    const raster = rasterizeSprite(sprite, { animate: false, clampLayers: false })
     for (const eye of sprite.layers.filter((layer) => layer.isEye)) {
-      const cx = eye.cells.reduce((sum, cell) => sum + cell.position.x, 0) / eye.cells.length
-      const cy = eye.cells.reduce((sum, cell) => sum + cell.position.y, 0) / eye.cells.length
+      const cx = eye.cells.reduce((sum, cell) => sum + cell.x, 0) / eye.cells.length
+      const cy = eye.cells.reduce((sum, cell) => sum + cell.y, 0) / eye.cells.length
       const pupilRadius = Math.sqrt(eye.cells.length) * 0.3
       for (const cell of eye.cells) {
-        const { x, y } = cell.position
+        const { x, y } = cell
         if (Math.hypot(x - cx, y - cy) < pupilRadius || x < 0 || y < 0 || x >= 32 || y >= 32) {
           continue
         }
         const red = raster.data[(y * 32 + x) * 4]
-        expect(red).toBe(Math.round(cell.color.r * 255))
+        expect(red).toBe(Math.round(cellColor(sprite, eye, cell).r * 255))
       }
     }
   })
@@ -40,12 +40,12 @@ describe('known issues (expected to fail until fixed)', () => {
     const withHoles = seedList(60).filter((seed) => holeLayers(appSprite(seed)).length > 0)
     expect(withHoles.length).toBeGreaterThan(10)
     for (const seed of withHoles) {
-      expect(holesDrift(appSprite(seed), 32, 16, 0.2)).toBe(false)
+      expect(holesDrift(appSprite(seed), 16, 0.2)).toBe(false)
     }
   })
 
   issue('G10: the sprite has the requested size', () => {
-    const sprite = appSprite(1, { size: { x: 4, y: 4 } })
-    expect(sprite.map.length).toBe(4)
+    const sprite = appSprite(1, { width: 4, height: 4 })
+    expect(sprite.width).toBe(4)
   })
 })

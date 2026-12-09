@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { generateColorScheme, MAX_COLORS, parseHexColor } from '../src/core/colorSchemeGenerator.ts'
 import { lightness } from '../src/core/math.ts'
+import { generateColorScheme, MAX_COLORS, parseHexColor } from '../src/core/palette.ts'
 import { deriveSeed } from '../src/core/rng.ts'
-import { generateSprite } from '../src/core/spriteGenerator.ts'
+import { generateSprite } from '../src/core/sprite.ts'
 import { isNonDecreasing, toHex, topMinusBottomLightness } from '../tools/metrics.ts'
 import { APOLLO_BLUE, appPalette, appSprite, BERRY_NEBULA, MODES, seedList } from '../tools/presets.ts'
 
@@ -15,7 +15,7 @@ describe('palette order', () => {
   it('makes every procedural palette go from dark to light (G2)', () => {
     for (const mode of MODES) {
       for (const seed of seedList(20)) {
-        const palette = generateColorScheme(8, appPalette({ mode, seed, custom_palette: undefined }))
+        const palette = generateColorScheme(8, appPalette({ mode, seed, customColors: undefined }))
         expect(isNonDecreasing(palette.map(lightness))).toBe(true)
       }
     }
@@ -27,8 +27,8 @@ describe('palette order', () => {
         8,
         appPalette({
           seed,
-          custom_palette: undefined,
-          hue_shift: 0.4,
+          customColors: undefined,
+          hueShift: 0.4,
           saturation: 1.5,
           brightness: -0.2,
           contrast: -0.5,
@@ -39,14 +39,14 @@ describe('palette order', () => {
   })
 
   it('sorts a custom palette from dark to light, whatever the input order', () => {
-    const palette = generateColorScheme(8, appPalette({ custom_palette: BERRY_NEBULA }))
+    const palette = generateColorScheme(8, appPalette({ customColors: BERRY_NEBULA }))
     expect(palette.map(toHex)).toEqual([...BERRY_NEBULA].reverse())
   })
 
   it('keeps the dark-to-light order when Colors is not the palette length (G4)', () => {
     const darkToLight = [...BERRY_NEBULA].reverse()
-    const fewer = generateColorScheme(6, appPalette({ custom_palette: darkToLight }))
-    const more = generateColorScheme(8, appPalette({ custom_palette: APOLLO_BLUE }))
+    const fewer = generateColorScheme(6, appPalette({ customColors: darkToLight }))
+    const more = generateColorScheme(8, appPalette({ customColors: APOLLO_BLUE }))
     expect(isNonDecreasing(fewer.map(lightness))).toBe(true)
     expect(isNonDecreasing(more.map(lightness))).toBe(true)
     // With fewer colors, the darkest and the lightest entries stay.
@@ -55,8 +55,8 @@ describe('palette order', () => {
   })
 
   it('does not use the palette seed for a custom palette', () => {
-    const a = generateColorScheme(6, appPalette({ seed: 1, custom_palette: BERRY_NEBULA }))
-    const b = generateColorScheme(6, appPalette({ seed: 2, custom_palette: BERRY_NEBULA }))
+    const a = generateColorScheme(6, appPalette({ seed: 1, customColors: BERRY_NEBULA }))
+    const b = generateColorScheme(6, appPalette({ seed: 2, customColors: BERRY_NEBULA }))
     expect(a).toEqual(b)
   })
 })
@@ -64,7 +64,7 @@ describe('palette order', () => {
 describe('eye palette', () => {
   it('gives the eyes their own procedural palette (G3)', () => {
     for (const seed of seedList(10)) {
-      const sprite = appSprite(seed, {}, { custom_palette: undefined, seed })
+      const sprite = appSprite(seed, {}, { customColors: undefined, seed })
       expect(sprite.eyePalette).not.toEqual(sprite.palette)
     }
   })
@@ -79,11 +79,12 @@ describe('limits and parsing', () => {
   it(`limits the number of colors to ${MAX_COLORS} (U3)`, () => {
     const sprite = generateSprite({
       seed: 1,
-      size: { x: 16, y: 16 },
-      nColors: 1000,
+      width: 16,
+      height: 16,
+      colorCount: 1000,
       outline: true,
       symmetry: 100,
-      palette: appPalette({ custom_palette: undefined }),
+      palette: appPalette({ customColors: undefined }),
     })
     expect(sprite.palette).toHaveLength(MAX_COLORS)
     expect(generateColorScheme(Number.POSITIVE_INFINITY, appPalette())).toHaveLength(2)

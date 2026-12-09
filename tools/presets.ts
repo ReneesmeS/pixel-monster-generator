@@ -1,7 +1,7 @@
-import { generateSprite } from '../src/core/spriteGenerator.ts'
-import type { PaletteSettings, SpriteResult, SpriteSettings } from '../src/core/types.ts'
+import { generateSprite } from '../src/core/sprite.ts'
+import type { PaletteSettings, Sprite, SpriteSettings } from '../src/core/types.ts'
 
-/** The default palette of the app, in the order that the app uses (lightest first). */
+/** The default palette of the app, in the order that the app lists it (lightest first). */
 export const BERRY_NEBULA = ['#6ceded', '#6cb9c9', '#6d85a5', '#6e5181', '#6f1d5c', '#4f1446', '#2e0a30', '#0d001a']
 
 /** A built-in palette of the app with 6 colors, darkest first. */
@@ -13,13 +13,13 @@ export const MODES = ['random', 'warm', 'cool', 'pastel', 'monochrome'] as const
 export function appPalette(overrides: PaletteSettings = {}): PaletteSettings {
   return {
     mode: 'random',
-    hue_shift: 0,
+    hueShift: 0,
     saturation: 1,
     brightness: 0,
     contrast: 0,
     jitter: 0,
     seed: 1,
-    custom_palette: BERRY_NEBULA,
+    customColors: BERRY_NEBULA,
     ...overrides,
   }
 }
@@ -29,11 +29,12 @@ export function appSprite(
   seed: number,
   overrides: Partial<SpriteSettings> = {},
   palette: PaletteSettings = {},
-): SpriteResult {
+): Sprite {
   return generateSprite({
     seed,
-    size: { x: 32, y: 32 },
-    nColors: 8,
+    width: 32,
+    height: 32,
+    colorCount: 8,
     outline: true,
     symmetry: 100,
     ...overrides,

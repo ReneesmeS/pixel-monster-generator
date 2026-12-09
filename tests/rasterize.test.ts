@@ -1,17 +1,30 @@
 import { describe, expect, it } from 'vitest'
-import type { Color, RenderLayer } from '../src/core/types.ts'
-import { frameOffsets, rasterizeFrame } from '../src/rasterize.ts'
+import { createGrid } from '../src/core/grid.ts'
+import type { Color, Sprite, SpriteLayer } from '../src/core/types.ts'
+import { frameOffsets, rasterizeSprite } from '../src/render/rasterize.ts'
 
 const RED: Color = { r: 1, g: 0, b: 0, a: 1 }
 const BLUE: Color = { r: 0, g: 0, b: 1, a: 1 }
 
-function layer(cells: Array<[number, number]>, color: Color, extra: Partial<RenderLayer> = {}): RenderLayer {
+function layer(cells: Array<[number, number]>, shade = 0, extra: Partial<SpriteLayer> = {}): SpriteLayer {
   return {
-    cells: cells.map(([x, y]) => ({ position: { x, y }, color })),
+    kind: 'body',
     isEye: false,
+    parent: -1,
     startTime: 0,
+    cells: cells.map(([x, y]) => ({ x, y, role: 'fill' as const, shade })),
     ...extra,
   }
+}
+
+function sprite(
+  width: number,
+  height: number,
+  layers: SpriteLayer[],
+  palette = [RED, BLUE],
+  eyePalette = palette,
+): Sprite {
+  return { width, height, shape: createGrid(width, height), layers, palette, eyePalette }
 }
 
 function pixel(data: Uint8ClampedArray, width: number, x: number, y: number): number[] {
@@ -19,36 +32,43 @@ function pixel(data: Uint8ClampedArray, width: number, x: number, y: number): nu
   return Array.from(data.slice(i, i + 4))
 }
 
-describe('rasterizeFrame', () => {
+describe('rasterizeSprite', () => {
   it('paints later layers over earlier layers', () => {
-    const raster = rasterizeFrame([layer([[1, 1]], RED), layer([[1, 1]], BLUE)], 4, 4, { animate: false })
+    const raster = rasterizeSprite(sprite(4, 4, [layer([[1, 1]], 0), layer([[1, 1]], 1)]), { animate: false })
     expect(pixel(raster.data, 4, 1, 1)).toEqual([0, 0, 255, 255])
   })
 
   it('keeps the background transparent and skips cells outside the frame', () => {
-    const raster = rasterizeFrame(
-      [
-        layer(
-          [
-            [-1, 0],
-            [4, 2],
-            [2, 2],
-          ],
-          RED,
-        ),
-      ],
-      4,
-      4,
-      { animate: false, clampLayers: false },
+    const raster = rasterizeSprite(
+      sprite(4, 4, [
+        layer([
+          [-1, 0],
+          [4, 2],
+          [2, 2],
+        ]),
+      ]),
+      {
+        animate: false,
+        clampLayers: false,
+      },
     )
     expect(pixel(raster.data, 4, 0, 0)).toEqual([0, 0, 0, 0])
     expect(pixel(raster.data, 4, 2, 2)).toEqual([255, 0, 0, 255])
     expect(raster.data.filter((_, i) => i % 4 === 3 && raster.data[i] > 0).length).toBe(1)
   })
 
-  it('darkens eye layers with the same factor as the canvas renderer', () => {
+  it('draws outline cells in black and hole cells with the eye palette', () => {
+    const outline: SpriteLayer = { ...layer([]), cells: [{ x: 0, y: 0, role: 'outline', shade: 1 }] }
+    const hole = layer([[1, 0]], 0, { kind: 'hole', parent: 0 })
+    const raster = rasterizeSprite(sprite(2, 1, [outline, hole], [RED], [BLUE]), { animate: false })
+    expect(pixel(raster.data, 2, 0, 0)).toEqual([0, 0, 0, 255])
+    expect(pixel(raster.data, 2, 1, 0)).toEqual([0, 0, 255, 255])
+  })
+
+  it('darkens eye layers with the same factor as the original app', () => {
     const color = { r: 0.8, g: 0.4, b: 0.2, a: 1 }
-    const raster = rasterizeFrame([layer([[0, 0]], color, { isEye: true })], 2, 2, { animate: false })
+    const eye = layer([[0, 0]], 0, { kind: 'hole', isEye: true })
+    const raster = rasterizeSprite(sprite(2, 2, [eye], [color], [color]), { animate: false })
     const shade = 1 - 0.85
     expect(pixel(raster.data, 2, 0, 0)).toEqual([
       Math.round(0.8 * 255 * shade),
@@ -59,7 +79,7 @@ describe('rasterizeFrame', () => {
   })
 
   it('adds a margin around the grid', () => {
-    const raster = rasterizeFrame([layer([[0, 0]], RED)], 3, 2, { animate: false, margin: 1 })
+    const raster = rasterizeSprite(sprite(3, 2, [layer([[0, 0]])]), { animate: false, margin: 1 })
     expect([raster.width, raster.height]).toEqual([5, 4])
     expect(pixel(raster.data, 5, 1, 1)).toEqual([255, 0, 0, 255])
   })
@@ -68,18 +88,15 @@ describe('rasterizeFrame', () => {
 describe('frameOffsets', () => {
   it('uses the phase and the start time of each layer', () => {
     // amplitude = ((startTime % 5) + 2) * 5 = 10 for startTime 0
-    const offsets = frameOffsets([layer([[0, 8]], RED)], 16, { phase: Math.PI / 2, amplitudeMultiplier: 0.2 })
+    const offsets = frameOffsets([layer([[0, 8]])], 16, { phase: Math.PI / 2, amplitudeMultiplier: 0.2 })
     expect(offsets).toEqual([2])
   })
 
   it('by default, clamps each layer so that it stays inside the frame', () => {
-    const outlineAbove = layer(
-      [
-        [0, -1],
-        [0, 5],
-      ],
-      RED,
-    )
+    const outlineAbove = layer([
+      [0, -1],
+      [0, 5],
+    ])
     expect(frameOffsets([outlineAbove], 8, { animate: false })).toEqual([1])
     expect(frameOffsets([outlineAbove], 8, { animate: false, clampLayers: false })).toEqual([0])
   })

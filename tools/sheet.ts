@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { PaletteSettings } from '../src/core/types.ts'
-import { frameOffsets, rasterizeFrame } from '../src/rasterize.ts'
+import { frameOffsets, rasterizeSprite } from '../src/render/rasterize.ts'
 import { cellsOutside, holeLayers, holesDrift, lightness, topMinusBottomLightness } from './metrics.ts'
 import { createRaster, drawScaled, encodePng } from './png.ts'
 import { appSprite, MODES, seedAt } from './presets.ts'
@@ -45,7 +45,7 @@ function paletteFor(name: string): PaletteSettings {
   if (!(MODES as readonly string[]).includes(mode)) {
     throw new Error(`Unknown palette "${name}". Use default, procedural or one of: ${MODES.join(', ')}.`)
   }
-  return { mode, custom_palette: undefined }
+  return { mode, customColors: undefined }
 }
 
 const columns = Math.min(10, count)
@@ -74,12 +74,12 @@ for (let i = 0; i < count; i++) {
   const seed = seedAt(first + i)
   const palette = paletteFor(values.palette)
   palette.seed = seed // a different palette for each monster when the palette is procedural
-  const sprite = appSprite(seed, { size: { x: size, y: size } }, palette)
+  const sprite = appSprite(seed, { width: size, height: size }, palette)
 
   const image =
     pose === 'rest'
-      ? rasterizeFrame(sprite.layers, size, size, { animate: false, clampLayers: false, margin })
-      : rasterizeFrame(sprite.layers, size, size, { phase: 0, amplitudeMultiplier: MOVE_AMOUNT })
+      ? rasterizeSprite(sprite, { animate: false, clampLayers: false, margin })
+      : rasterizeSprite(sprite, { phase: 0, amplitudeMultiplier: MOVE_AMOUNT })
 
   const left = gap + (i % columns) * (tile + gap)
   const top = gap + Math.floor(i / columns) * (tile + gap)
@@ -93,7 +93,7 @@ for (let i = 0; i < count; i++) {
   totals.displaced += exportOffsets.some((offset) => offset !== 0) ? 1 : 0
   if (holeLayers(sprite).length > 0) {
     totals.withHoles++
-    totals.holesDrift += holesDrift(sprite, size, FRAME_COUNT, MOVE_AMOUNT) ? 1 : 0
+    totals.holesDrift += holesDrift(sprite, FRAME_COUNT, MOVE_AMOUNT) ? 1 : 0
   }
   totals.sameEyePalette += JSON.stringify(sprite.eyePalette) === JSON.stringify(sprite.palette) ? 1 : 0
   let drawn = 0

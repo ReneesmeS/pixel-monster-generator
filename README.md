@@ -70,10 +70,12 @@ Use `npm run sheet` before and after a change to compare the output. The options
 
 ## Project structure
 
-- [src/core](src/core): core generation algorithm modules
-- [src/render.ts](src/render.ts): canvas renderer and export helpers
+- [src/core](src/core): sprite generation (shape, palettes, fill, layers)
+- [src/render](src/render): rasterizer and file download
 - [src/main.ts](src/main.ts): UI wiring and app state
-- [docs/ALGORITHM.md](docs/ALGORITHM.md): algorithm and determinism notes
+- [tests](tests): unit tests and pixel fingerprints
+- [tools](tools): contact sheet, metrics and shared presets for the tests
+- [docs/ALGORITHM.md](docs/ALGORITHM.md): pipeline, data model and rules that the code depends on
 - [docs/ROADMAP.md](docs/ROADMAP.md): planned work and progress
 - [docs/review](docs/review/README.md): project review with known problems and possible solutions
 - [docs/media](docs/media): README media assets

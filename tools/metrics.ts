@@ -1,6 +1,9 @@
+import { cellAt } from '../src/core/grid.ts'
 import { lightness } from '../src/core/math.ts'
-import type { Color, RenderLayer, SpriteResult } from '../src/core/types.ts'
-import { frameOffsets, type Raster } from '../src/rasterize.ts'
+import type { Color, Sprite, SpriteLayer } from '../src/core/types.ts'
+import { cellColor, frameOffsets, type Raster } from '../src/render/rasterize.ts'
+
+export { lightness }
 
 /** FNV-1a hash of the raster pixels, as 8 hex digits. Use it to detect changes in the output. */
 export function rasterHash(raster: Raster): string {
@@ -11,8 +14,6 @@ export function rasterHash(raster: Raster): string {
   }
   return hash.toString(16).padStart(8, '0')
 }
-
-export { lightness }
 
 export function isNonDecreasing(values: number[]): boolean {
   return values.every((value, index) => index === 0 || value >= values[index - 1])
@@ -30,26 +31,28 @@ export function toHex(color: Color): string {
  * Mean lightness of the body cells with open space above them, minus the mean lightness of
  * the body cells with open space below them. A positive value means that light comes from above.
  */
-export function topMinusBottomLightness(sprite: SpriteResult): number {
-  const map = sprite.map
-  const filled = (x: number, y: number) => x >= 0 && y >= 0 && x < map.length && y < map[x].length && map[x][y]
+export function topMinusBottomLightness(sprite: Sprite): number {
+  const filled = (x: number, y: number) => cellAt(sprite.shape, x, y) === 1
   let top = 0
   let topCount = 0
   let bottom = 0
   let bottomCount = 0
 
-  for (const group of sprite.groups) {
-    for (const cell of group.arr) {
-      const { x, y } = cell.position
-      if (!filled(x, y)) {
-        continue // outline cell
+  for (const layer of sprite.layers) {
+    if (layer.kind !== 'body') {
+      continue
+    }
+    for (const cell of layer.cells) {
+      if (cell.role !== 'fill') {
+        continue
       }
-      if (!filled(x, y - 1)) {
-        top += lightness(cell.color)
+      const value = lightness(cellColor(sprite, layer, cell))
+      if (!filled(cell.x, cell.y - 1)) {
+        top += value
         topCount++
       }
-      if (!filled(x, y + 1)) {
-        bottom += lightness(cell.color)
+      if (!filled(cell.x, cell.y + 1)) {
+        bottom += value
         bottomCount++
       }
     }
@@ -62,11 +65,11 @@ export function topMinusBottomLightness(sprite: SpriteResult): number {
 }
 
 /** Number of drawn cells (outline included) outside a grid of width × height cells. */
-export function cellsOutside(layers: RenderLayer[], width: number, height: number): number {
+export function cellsOutside(layers: SpriteLayer[], width: number, height: number): number {
   let count = 0
   for (const layer of layers) {
-    for (const { position } of layer.cells) {
-      if (position.x < 0 || position.y < 0 || position.x >= width || position.y >= height) {
+    for (const { x, y } of layer.cells) {
+      if (x < 0 || y < 0 || x >= width || y >= height) {
         count++
       }
     }
@@ -75,43 +78,23 @@ export function cellsOutside(layers: RenderLayer[], width: number, height: numbe
 }
 
 /** The layers made from holes in the body. Some of them are drawn as eyes. */
-export function holeLayers(sprite: SpriteResult): RenderLayer[] {
-  const holeCells = new Set(sprite.negativeGroups.map((group) => group.arr))
-  return sprite.layers.filter((layer) => holeCells.has(layer.cells))
+export function holeLayers(sprite: Sprite): SpriteLayer[] {
+  return sprite.layers.filter((layer) => layer.kind === 'hole')
 }
 
 /**
- * True when, in one or more frames, a hole or eye layer has a different offset than all of the
- * body layers that it belongs to (same start time). Then the eye moves out of its socket.
+ * True when, in one or more frames, a hole or eye layer has a different offset than its parent
+ * body layer. Then the eye moves out of its socket.
  */
-export function holesDrift(
-  sprite: SpriteResult,
-  height: number,
-  frameCount: number,
-  amplitudeMultiplier: number,
-): boolean {
-  const holes = new Set(holeLayers(sprite))
-  const pairs: Array<{ hole: number; parents: number[] }> = []
-  sprite.layers.forEach((layer, index) => {
-    if (!holes.has(layer)) {
-      return
-    }
-    const parents = sprite.layers
-      .map((other, otherIndex) => ({ other, otherIndex }))
-      .filter(({ other }) => !holes.has(other) && other.startTime === layer.startTime)
-      .map(({ otherIndex }) => otherIndex)
-    if (parents.length > 0) {
-      pairs.push({ hole: index, parents })
-    }
-  })
-
+export function holesDrift(sprite: Sprite, frameCount: number, amplitudeMultiplier: number): boolean {
   for (let frame = 0; frame < frameCount; frame++) {
     const phase = (frame / frameCount) * Math.PI * 2
-    const offsets = frameOffsets(sprite.layers, height, { phase, amplitudeMultiplier })
-    for (const { hole, parents } of pairs) {
-      if (!parents.some((parent) => offsets[parent] === offsets[hole])) {
-        return true
-      }
+    const offsets = frameOffsets(sprite.layers, sprite.height, { phase, amplitudeMultiplier })
+    const drift = sprite.layers.some(
+      (layer, index) => layer.kind === 'hole' && offsets[index] !== offsets[layer.parent],
+    )
+    if (drift) {
+      return true
     }
   }
   return false

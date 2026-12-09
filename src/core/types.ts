@@ -1,12 +1,6 @@
-export type BoolMap = boolean[][]
-
 export type PaletteMode = 'random' | 'warm' | 'cool' | 'pastel' | 'monochrome'
 
-export interface Vec2 {
-  x: number
-  y: number
-}
-
+/** A color with channels from 0 to 1. */
 export interface Color {
   r: number
   g: number
@@ -16,46 +10,68 @@ export interface Color {
 
 export interface PaletteSettings {
   mode?: PaletteMode | string
-  hue_shift?: number
+  /** Seed of a procedural palette. A custom palette does not use it. */
+  seed?: number
+  hueShift?: number
   saturation?: number
   brightness?: number
   contrast?: number
   jitter?: number
-  seed?: number
-  custom_palette?: Array<Color | string>
+  /** A custom palette. When it has one or more valid colors, it replaces the procedural palette. */
+  customColors?: Array<Color | string>
 }
 
-export interface Cell {
-  position: Vec2
-  color: Color
+/** A grid of cells, stored row by row: `data[y * width + x]` is 1 for a filled cell and 0 for an empty cell. */
+export interface Grid {
+  width: number
+  height: number
+  data: Uint8Array
 }
 
-export interface Group {
-  arr: Cell[]
-  valid: boolean
-  start_time?: number
+/** How a cell gets its color: from the palette of its layer (`fill`), or as the outline color (`outline`). */
+export type CellRole = 'fill' | 'outline'
+
+export interface SpriteCell {
+  x: number
+  y: number
+  role: CellRole
+  /** Palette index of a fill cell. 0 is the darkest color. */
+  shade: number
 }
 
-export interface RenderLayer {
-  cells: Cell[]
+export interface SpriteLayer {
+  /** A body layer uses the body palette. A hole layer (an eye or another hole in the body) uses the eye palette. */
+  kind: 'body' | 'hole'
+  /** True when the hole is drawn as an eye. */
   isEye: boolean
+  /** For a hole layer: the index of the body layer around it. For a body layer: -1. */
+  parent: number
+  /** Phase offset of the bob animation ("start time" in the original algorithm). */
   startTime: number
+  cells: SpriteCell[]
 }
 
-export interface SpriteResult {
-  map: BoolMap
-  groups: Group[]
-  negativeGroups: Group[]
-  layers: RenderLayer[]
+export interface Sprite {
+  /** Size of the grid that holds the sprite, in cells. Outline cells can be one cell outside it. */
+  width: number
+  height: number
+  /** The filled cells of the body, after smoothing. */
+  shape: Grid
+  /** Layers in drawing order. Holes come after the body layers. */
+  layers: SpriteLayer[]
+  /** Body palette, from dark to light. */
   palette: Color[]
+  /** Eye palette, from dark to light. */
   eyePalette: Color[]
 }
 
 export interface SpriteSettings {
   seed: number
-  size: { x: number; y: number }
-  nColors: number
+  width: number
+  height: number
+  colorCount: number
   outline: boolean
+  /** 100 makes a mirrored shape. Lower values change more cells on the right side. */
   symmetry: number
   palette: PaletteSettings
 }

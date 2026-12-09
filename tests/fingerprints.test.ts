@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaletteSettings, SpriteSettings } from '../src/core/types.ts'
-import { rasterizeFrame } from '../src/rasterize.ts'
+import { rasterizeSprite } from '../src/render/rasterize.ts'
 import { rasterHash, toHex } from '../tools/metrics.ts'
 import { APOLLO_BLUE, appSprite, MODES, seedAt } from '../tools/presets.ts'
 
@@ -19,22 +19,22 @@ const CASES: Case[] = [
   ...[1, 2, 3, 4, 5, 6].map((index) => ({ name: `default settings ${index}`, seed: seedAt(index) })),
   { name: 'symmetry 40', seed: seedAt(7), sprite: { symmetry: 40 } },
   { name: 'no outline', seed: seedAt(8), sprite: { outline: false } },
-  { name: '16 x 16', seed: seedAt(9), sprite: { size: { x: 16, y: 16 } } },
-  { name: '64 x 48', seed: seedAt(10), sprite: { size: { x: 64, y: 48 } } },
-  { name: '12 colors', seed: seedAt(11), sprite: { nColors: 12 } },
+  { name: '16 x 16', seed: seedAt(9), sprite: { width: 16, height: 16 } },
+  { name: '64 x 48', seed: seedAt(10), sprite: { width: 64, height: 48 } },
+  { name: '12 colors', seed: seedAt(11), sprite: { colorCount: 12 } },
   ...MODES.map((mode) => ({
     name: `procedural palette, ${mode}`,
     seed: seedAt(12),
-    palette: { mode, seed: 1234, custom_palette: undefined },
+    palette: { mode, seed: 1234, customColors: undefined },
   })),
-  { name: 'Apollo blue palette with 8 colors', seed: seedAt(13), palette: { custom_palette: APOLLO_BLUE } },
+  { name: 'Apollo blue palette with 8 colors', seed: seedAt(13), palette: { customColors: APOLLO_BLUE } },
   {
     name: 'procedural palette with adjustments',
     seed: seedAt(14),
     palette: {
       seed: 99,
-      custom_palette: undefined,
-      hue_shift: 0.3,
+      customColors: undefined,
+      hueShift: 0.3,
       saturation: 1.4,
       brightness: 0.1,
       contrast: 0.25,
@@ -46,12 +46,8 @@ const CASES: Case[] = [
 describe('fingerprints', () => {
   it.each(CASES)('$name', ({ seed, sprite: spriteSettings, palette }) => {
     const sprite = appSprite(seed, spriteSettings, palette)
-    const width = spriteSettings?.size?.x ?? 32
-    const height = spriteSettings?.size?.y ?? 32
     const frames = [0, 4, 8, 12].map((frame) =>
-      rasterHash(
-        rasterizeFrame(sprite.layers, width, height, { phase: (frame / 16) * Math.PI * 2, amplitudeMultiplier: 0.2 }),
-      ),
+      rasterHash(rasterizeSprite(sprite, { phase: (frame / 16) * Math.PI * 2, amplitudeMultiplier: 0.2 })),
     )
     expect({
       palette: sprite.palette.map(toHex),

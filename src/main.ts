@@ -1,7 +1,8 @@
 import './style.css'
-import { generateSprite } from './core/spriteGenerator.ts'
-import type { PaletteMode } from './core/types.ts'
-import { downloadPng, drawSpriteFixedGrid } from './render.ts'
+import { generateSprite } from './core/sprite.ts'
+import type { PaletteMode, Sprite } from './core/types.ts'
+import { downloadPng } from './render/download.ts'
+import { rasterizeSprite } from './render/rasterize.ts'
 
 type FormState = {
   seed: number
@@ -246,14 +247,7 @@ let cachedAnimationFrames: HTMLCanvasElement[] = []
 let previewFrameIndex = 0
 let lastTickMs = 0
 let frameElapsedMs = 0
-let currentLayers = generateSprite({
-  seed: 1,
-  size: { x: 24, y: 24 },
-  nColors: 4,
-  outline: true,
-  symmetry: 100,
-  palette: { mode: 'random' },
-}).layers
+let currentSprite: Sprite | null = null
 
 const defaults: FormState = {
   seed: Math.floor(Math.random() * 999999999),
@@ -554,25 +548,26 @@ function renderCurrent(state: FormState): void {
   const resolvedPaletteSeed = state.paletteSeed ?? autoPaletteSeed
   const paletteSettings = {
     mode: state.mode,
-    hue_shift: state.hueShift,
+    hueShift: state.hueShift,
     saturation: state.saturation,
     brightness: state.brightness,
     contrast: state.contrast,
     jitter: state.jitter,
     seed: resolvedPaletteSeed,
-    custom_palette: state.customPalette.length > 0 ? state.customPalette : undefined,
+    customColors: state.customPalette.length > 0 ? state.customPalette : undefined,
   }
 
   const sprite = generateSprite({
     seed: state.seed,
-    size: { x: state.width, y: state.height },
-    nColors: state.colors,
+    width: state.width,
+    height: state.height,
+    colorCount: state.colors,
     outline: state.outline,
     symmetry: state.symmetry,
     palette: paletteSettings,
   })
 
-  currentLayers = sprite.layers
+  currentSprite = sprite
   rebuildAnimationCache(state)
   drawPreviewFrame(state)
 }
@@ -580,20 +575,17 @@ function renderCurrent(state: FormState): void {
 function buildAnimationFrames(state: FormState): HTMLCanvasElement[] {
   const frames: HTMLCanvasElement[] = []
   const frameCount = Math.max(2, Math.floor(state.frameCount))
-  const frameWidth = Math.max(1, Math.floor(state.width))
-  const frameHeight = Math.max(1, Math.floor(state.height))
+  if (!currentSprite) {
+    return frames
+  }
 
   for (let frame = 0; frame < frameCount; frame++) {
-    const frameCanvas = document.createElement('canvas')
     const framePhase = (frame / frameCount) * Math.PI * 2
-    drawSpriteFixedGrid(frameCanvas, currentLayers, {
-      widthCells: frameWidth,
-      heightCells: frameHeight,
-      pixelSize: 1,
-      animate: true,
-      phase: framePhase,
-      amplitudeMultiplier: state.movementAmount,
-    })
+    const raster = rasterizeSprite(currentSprite, { phase: framePhase, amplitudeMultiplier: state.movementAmount })
+    const frameCanvas = document.createElement('canvas')
+    frameCanvas.width = raster.width
+    frameCanvas.height = raster.height
+    frameCanvas.getContext('2d')?.putImageData(new ImageData(raster.data, raster.width, raster.height), 0, 0)
     frames.push(frameCanvas)
   }
 
@@ -631,12 +623,12 @@ function drawPreviewFrame(state: { width: number; height: number; animate: boole
     return
   }
 
-  const width = Math.max(1, Math.floor(state.width))
-  const height = Math.max(1, Math.floor(state.height))
-  const previewScale = computePreviewScale(width, height)
   const frame = state.animate
     ? cachedAnimationFrames[previewFrameIndex % cachedAnimationFrames.length]
     : cachedAnimationFrames[0]
+  const width = frame.width
+  const height = frame.height
+  const previewScale = computePreviewScale(width, height)
 
   canvas.width = width
   canvas.height = height

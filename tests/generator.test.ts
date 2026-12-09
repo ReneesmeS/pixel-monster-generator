@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { generateColorScheme } from '../src/core/colorSchemeGenerator.ts'
-import { generateSprite } from '../src/core/spriteGenerator.ts'
+import { cellAt } from '../src/core/grid.ts'
+import { generateColorScheme } from '../src/core/palette.ts'
+import { generateSprite } from '../src/core/sprite.ts'
+import { cellColor, OUTLINE_COLOR } from '../src/render/rasterize.ts'
 import { toHex } from '../tools/metrics.ts'
 import { APOLLO_BLUE, appPalette, appSprite, MODES, seedList } from '../tools/presets.ts'
 
@@ -14,9 +16,11 @@ describe('generateSprite', () => {
   it('makes a mirrored shape when symmetry is 100', () => {
     for (const width of [17, 32, 33]) {
       for (const seed of seedList(10)) {
-        const { map } = appSprite(seed, { size: { x: width, y: 24 } })
-        for (let x = 0; x < map.length; x++) {
-          expect(map[x]).toEqual(map[map.length - 1 - x])
+        const { shape } = appSprite(seed, { width, height: 24 })
+        for (let y = 0; y < shape.height; y++) {
+          for (let x = 0; x < shape.width; x++) {
+            expect(cellAt(shape, x, y)).toBe(cellAt(shape, shape.width - 1 - x, y))
+          }
         }
       }
     }
@@ -24,36 +28,45 @@ describe('generateSprite', () => {
 
   it('does not change the shape when only the palette changes', () => {
     for (const seed of seedList(5)) {
-      const a = appSprite(seed, {}, { custom_palette: undefined, seed: 1 })
-      const b = appSprite(seed, {}, { custom_palette: undefined, seed: 2, mode: 'warm' })
-      expect(a.map).toEqual(b.map)
+      const a = appSprite(seed, {}, { customColors: undefined, seed: 1 })
+      const b = appSprite(seed, {}, { customColors: undefined, seed: 2, mode: 'warm' })
+      expect(a.shape).toEqual(b.shape)
     }
   })
 
-  it('draws the outline of the body in black', () => {
+  it('puts the outline of the body on empty cells, in black', () => {
     const sprite = appSprite(seedList(1)[0])
-    const filled = (x: number, y: number) => x >= 0 && y >= 0 && x < 32 && y < 32 && sprite.map[x][y]
-    // In a body group, the outline cells are the cells where the shape map is empty.
-    const outline = sprite.groups.flatMap((group) =>
-      group.arr.filter(({ position }) => !filled(position.x, position.y)),
-    )
+    const outline = sprite.layers
+      .filter((layer) => layer.kind === 'body')
+      .flatMap((layer) => layer.cells.filter((cell) => cell.role === 'outline').map((cell) => ({ layer, cell })))
     expect(outline.length).toBeGreaterThan(0)
-    for (const cell of outline) {
-      expect(cell.color).toEqual({ r: 0, g: 0, b: 0, a: 1 })
+    for (const { layer, cell } of outline) {
+      expect(cellAt(sprite.shape, cell.x, cell.y)).not.toBe(1)
+      expect(cellColor(sprite, layer, cell)).toEqual(OUTLINE_COLOR)
+    }
+  })
+
+  it('links each hole to a body layer that it touches', () => {
+    for (const seed of seedList(20)) {
+      const { layers } = appSprite(seed)
+      for (const layer of layers.filter((candidate) => candidate.kind === 'hole')) {
+        expect(layers[layer.parent]?.kind).toBe('body')
+      }
     }
   })
 
   it('accepts the sizes and color counts that the app allows', () => {
-    for (const nColors of [2, 12]) {
+    for (const colorCount of [2, 12]) {
       const sprite = generateSprite({
         seed: 7,
-        size: { x: 64, y: 8 },
-        nColors,
+        width: 64,
+        height: 8,
+        colorCount,
         outline: false,
         symmetry: 0,
-        palette: appPalette({ custom_palette: undefined }),
+        palette: appPalette({ customColors: undefined }),
       })
-      expect(sprite.palette).toHaveLength(nColors)
+      expect(sprite.palette).toHaveLength(colorCount)
       expect(sprite.layers.length).toBeGreaterThan(0)
     }
   })
@@ -63,7 +76,7 @@ describe('generateColorScheme', () => {
   it('makes the requested number of colors, with all channels from 0 to 1', () => {
     for (const mode of MODES) {
       for (let nColors = 2; nColors <= 12; nColors++) {
-        const palette = generateColorScheme(nColors, appPalette({ mode, seed: nColors, custom_palette: undefined }))
+        const palette = generateColorScheme(nColors, appPalette({ mode, seed: nColors, customColors: undefined }))
         expect(palette).toHaveLength(nColors)
         for (const color of palette) {
           for (const channel of [color.r, color.g, color.b, color.a]) {
@@ -76,12 +89,12 @@ describe('generateColorScheme', () => {
   })
 
   it('keeps a dark-to-light custom palette unchanged when it has the requested number of colors', () => {
-    const palette = generateColorScheme(6, appPalette({ custom_palette: APOLLO_BLUE }))
+    const palette = generateColorScheme(6, appPalette({ customColors: APOLLO_BLUE }))
     expect(palette.map(toHex)).toEqual(APOLLO_BLUE)
   })
 
   it('makes the same palette from the same seed', () => {
-    const settings = appPalette({ mode: 'pastel', seed: 42, custom_palette: undefined })
+    const settings = appPalette({ mode: 'pastel', seed: 42, customColors: undefined })
     expect(generateColorScheme(8, settings)).toEqual(generateColorScheme(8, settings))
   })
 })

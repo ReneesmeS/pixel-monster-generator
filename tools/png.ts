@@ -1,5 +1,5 @@
 import { deflateSync } from 'node:zlib'
-import type { Raster } from '../src/rasterize.ts'
+import type { Raster } from '../src/render/rasterize.ts'
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256)

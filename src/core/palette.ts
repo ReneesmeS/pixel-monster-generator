@@ -139,7 +139,7 @@ function resample(sorted: Color[], count: number): Color[] {
   return Array.from({ length: count }, (_, i) => sorted[Math.round((i * (sorted.length - 1)) / (count - 1))])
 }
 
-function buildCustomPalette(source: PaletteSettings['custom_palette'], count: number): Color[] {
+function buildCustomPalette(source: PaletteSettings['customColors'], count: number): Color[] {
   const base: Color[] = []
   if (Array.isArray(source)) {
     for (const item of source) {
@@ -213,7 +213,7 @@ function applyModeAdjustments(
 function applyPaletteAdjustments(
   basePalette: Color[],
   mode: PaletteMode,
-  settings: Required<Pick<PaletteSettings, 'hue_shift' | 'saturation' | 'brightness' | 'contrast' | 'jitter'>>,
+  settings: Required<Pick<PaletteSettings, 'hueShift' | 'saturation' | 'brightness' | 'contrast' | 'jitter'>>,
   rng: SeededRng,
   applyMode: boolean,
 ): Color[] {
@@ -231,7 +231,7 @@ function applyPaletteAdjustments(
       hsv = applyModeAdjustments(hsv, mode, rng, settings.jitter)
     }
 
-    hsv.h = wrap01(hsv.h + settings.hue_shift)
+    hsv.h = wrap01(hsv.h + settings.hueShift)
     hsv.s = clamp(hsv.s * settings.saturation, 0, 1)
 
     if (settings.contrast !== 0 && basePalette.length > 1) {
@@ -250,7 +250,7 @@ function applyPaletteAdjustments(
 
 /**
  * Make a palette with `nColors` colors, sorted from dark to light.
- * A custom palette in `settings.custom_palette` is used as given (sorted and resampled).
+ * A custom palette in `settings.customColors` is used as given (sorted and resampled).
  * Otherwise the palette is procedural and depends on `settings.seed` (default 0).
  */
 export function generateColorScheme(nColors: number, settings: PaletteSettings = {}): Color[] {
@@ -259,14 +259,14 @@ export function generateColorScheme(nColors: number, settings: PaletteSettings =
   const rng = new SeededRng(settings.seed ?? 0)
 
   const adjustments = {
-    hue_shift: settings.hue_shift ?? 0,
+    hueShift: settings.hueShift ?? 0,
     saturation: settings.saturation ?? 1,
     brightness: settings.brightness ?? 0,
     contrast: clamp(settings.contrast ?? 0, -0.5, 0.5),
     jitter: settings.jitter ?? 0,
   }
 
-  const customPalette = buildCustomPalette(settings.custom_palette, count)
+  const customPalette = buildCustomPalette(settings.customColors, count)
   const isProcedural = customPalette.length === 0
   const basePalette = isProcedural ? sortByLightness(generateProceduralPalette(count, mode, rng)) : customPalette
 
