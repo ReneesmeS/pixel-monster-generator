@@ -1,6 +1,6 @@
 # Design note: mouths
 
-Status: draft for step 6. This note proposes how the generator places and draws mouths. It uses the placement method of the eyes (see [the eyes note](eyes.md)): an area of the body, a summed-area table for the fit tests, scores, and fallbacks.
+Status: implemented in step 6. This note describes how the generator places and draws mouths. It uses the placement method of the eyes (see [the eyes note](eyes.md)): an area of the body, a summed-area table for the fit tests, scores, and fallbacks.
 
 ## Goals
 
@@ -95,10 +95,14 @@ The "Eyes" group becomes "Face": Eyes, Eye size, Eye style, Arrangement, Blink, 
 2. The open, fangs and grin styles.
 3. The Face group in the panel, the presets, and the documents.
 
-## Open questions
+## Decisions
 
-1. Are the styles right: none, line, smile, frown, open, fangs, grin?
-2. Should the "Eyes" group become "Face" (proposal: yes)?
-3. When the center has no room, should the mouth move near the axis (proposal: yes), or should the monster have no mouth?
-4. Should open mouths chomp (open and close in the animation loop)? Proposal: later, as a separate setting.
-5. Should a hole below the eyes become the mouth, as holes become eyes in the classic style? Proposal: no; holes stay markings.
+1. The styles are none, line, smile, frown, open, fangs and grin.
+2. The "Eyes" group is now "Face".
+3. When the center has no room, the mouth goes next to the axis.
+4. Mouths that open and close in the animation are for later, as a separate setting.
+5. Holes below the eyes stay markings; they do not become mouths.
+
+## Results
+
+The contact sheet with the Default preset (200 monsters, 32 × 32): 84 % of the monsters have a mouth style other than none, and 95.8 % of those get a mouth. 7.5 % of the mouths are next to the center axis. A monster gets no mouth only when its eyes are on the lowest rows of their body part. The Classic preset is pixel-identical to the output before the mouths.

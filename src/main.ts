@@ -296,11 +296,12 @@ function syncControls(): void {
       controlFor(param).disabled = !procedural
       lockToggleFor(param).disabled = !procedural
     }
-    if (param.placedEyesOnly) {
+    if (param.placedEyesOnly || param.mouthOnly) {
       // The classic eye style uses holes as eyes: count, size, arrangement and blink do not apply.
-      const placed = genes.eyeStyle !== 'classic'
-      controlFor(param).disabled = !placed
-      lockToggleFor(param).disabled = !placed
+      // Without a mouth, the mouth size does not apply.
+      const applies = param.placedEyesOnly ? genes.eyeStyle !== 'classic' : genes.mouth !== 'none'
+      controlFor(param).disabled = !applies
+      lockToggleFor(param).disabled = !applies
     }
   }
   paletteSeedInput.disabled = !procedural
@@ -679,7 +680,7 @@ new ResizeObserver(fitPreview).observe(stageCanvas)
 renderParamControls({
   shape: byId('params-shape'),
   body: byId('params-body'),
-  eyes: byId('params-eyes'),
+  face: byId('params-face'),
   colors: byId('params-colors'),
   animation: byId('params-animation'),
 })

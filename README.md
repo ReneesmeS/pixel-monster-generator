@@ -59,7 +59,7 @@ Use `npm run sheet` before and after a change to compare the output. The sheet s
 - Next makes a new monster. Previous and Next (also the arrow keys) go back and forward without a loss.
 - Unlocked body and color settings change with each monster. By default, Symmetry (at 100) and Blink (on) are locked. A change of a setting locks it, and Next keeps the value. Lock all keeps all values, and Unlock all lets all settings change. The Classic preset gives the look of the original algorithm.
 - The tip of a setting (a label with a dotted line) shows when you point to the setting or select its control.
-- Most monsters have eyes. The Eyes settings change the number, size, style, arrangement and blinking of the eyes. The Classic eye style disables the settings that do not apply to it.
+- Most monsters have eyes and a mouth. The Face settings change the number, size, style, arrangement and blinking of the eyes, and the style and size of the mouth. The Classic eye style disables the settings that do not apply to it.
 - Gallery (also the G key) shows 16 monsters for the current settings. A click opens a monster. More like this locks the settings of the current monster and shows variations.
 - New colors (also the C key) changes the colors of a procedural palette. With a fixed palette, it is disabled.
 - A reload of the page, or the URL in a new tab, shows the same monster.
@@ -97,7 +97,7 @@ This project builds on it with:
 - a browser-native implementation (TypeScript + Canvas 2D) that runs as a static site
 - settings that change with each monster: each monster gets its own body and color settings from its seed, until you lock a setting
 - body settings: body shape, symmetry, density, limbs, limb length, straight limbs, smoothing and floating parts
-- placed eyes with styles, arrangements and blinking
+- placed eyes (styles, arrangements, blinking) and mouths
 - presets (Default and Classic), a quality filter, and a gallery with "More like this"
 - OKLCH palette modes (random, warm, cool, pastel, monochrome) with separate color ramps for the body, the accents and the eyes, and hue, saturation, brightness, contrast and jitter adjustments
 - custom, built-in and saved palettes, and recoloring through a separate palette seed

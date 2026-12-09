@@ -89,6 +89,8 @@ describe('URL', () => {
         density: 0.5,
         eyeStyle: 'angry' as const,
         blink: 'on' as const,
+        mouth: 'grin' as const,
+        mouthSize: 6,
       },
       paletteSeed: 9,
       palette: 'custom',

@@ -7,6 +7,7 @@ This file records the notable changes to the project. The format follows [Keep a
 ### Added
 
 - Eyes. The generator places eyes on the body. Settings: the number of eyes (0 to 8), the eye size, the style (round, dot, slit, glow, sleepy, angry, or classic: holes in the body as eyes), the arrangement (symmetric, row, scattered) and blinking. Each setting has a Lock box. When the eyes do not fit, the monster gets smaller or fewer eyes.
+- Mouths. The generator places a mouth below the eyes. Settings: Mouth (none, line, smile, frown, open, fangs, grin) and Mouth size, each with a Lock box. When the mouth does not fit, it is smaller or next to the center axis.
 - Blinking eyes. The eyes close for about 1/8 of the animation loop. The GIF and the sprite sheet show the blink; Export PNG shows open eyes.
 - Settings that change with each monster. An unlocked body or color setting gets its own value for each monster, from the seed. A Lock box keeps the value for new monsters, and a change of a value locks the setting. Each setting has its own random stream, so a lock does not change the other settings. Lock all and Unlock all change all locks. By default, Symmetry (at 100) and Blink (on) are locked. Share links keep only the locks that are different from the default.
 - Body settings: body shape (free, round, tall, wide, top-heavy, bottom-heavy, diamond), density, limbs, limb length, straight limbs, smoothing and floating parts.
@@ -58,7 +59,8 @@ This file records the notable changes to the project. The format follows [Keep a
 - When the system asks for less motion, the preview starts still (Animate is off), and the tips do not fade in.
 - The animations in the README show monsters of the current generator.
 - With placed eyes, the holes in the body are markings in the accent colors. The Classic preset keeps the eyes from holes, and its output does not change.
-- A monster from an older share link has the same body and colors, and new eyes.
+- A monster from an older share link has the same body and colors, and new eyes and a mouth.
+- The Eyes group is now the Face group. It has the eye settings and the mouth settings.
 
 - The generator code is split into small modules: `grid`, `shape`, `palette`, `fill`, `layers` and `sprite` in `src/core`, and `rasterize`, `sheet` and `canvas` in `src/render`. The cells keep a palette index and a role, not a color.
 - The app draws each frame with the rasterizer and `putImageData`.

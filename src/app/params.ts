@@ -4,7 +4,7 @@ import { DEFAULT_MOTION } from '../render/rasterize.ts'
 
 /** The settings that the controls panel shows, in this order. Each setting is defined once, here. */
 
-export type ParamGroup = 'shape' | 'body' | 'eyes' | 'colors' | 'animation'
+export type ParamGroup = 'shape' | 'body' | 'face' | 'colors' | 'animation'
 
 /** Number settings that are not Auto settings. */
 export type NumberKey =
@@ -29,6 +29,8 @@ interface ParamBase {
   proceduralOnly?: boolean
   /** Only for placed eyes. The panel disables it for the classic eye style (eyes from holes). */
   placedEyesOnly?: boolean
+  /** Only for a mouth. The panel disables it when the mouth is none. */
+  mouthOnly?: boolean
 }
 
 export interface NumberParam extends ParamBase {
@@ -139,16 +141,16 @@ export const PARAMS: Param[] = [
   geneNumber('smoothing', 'Smoothing', 'body', 1, { hint: 'Fewer steps make rougher, spikier bodies.' }),
   geneNumber('parts', 'Floating parts', 'body', 0.05, { hint: '0 keeps one connected body.' }),
 
-  geneNumber('eyes', 'Eyes', 'eyes', 1, {
+  geneNumber('eyes', 'Eyes', 'face', 1, {
     placedEyesOnly: true,
     hint: 'When the eyes do not fit, the monster gets smaller or fewer eyes.',
   }),
-  geneNumber('eyeSize', 'Eye size', 'eyes', 1, { placedEyesOnly: true, hint: 'Pixels in a 32-pixel sprite.' }),
+  geneNumber('eyeSize', 'Eye size', 'face', 1, { placedEyesOnly: true, hint: 'Pixels in a 32-pixel sprite.' }),
   {
     kind: 'choice',
     key: 'eyeStyle',
     label: 'Eye style',
-    group: 'eyes',
+    group: 'face',
     gene: true,
     default: 'classic',
     hint: 'Classic uses holes in the body as eyes, as the original algorithm does.',
@@ -166,7 +168,7 @@ export const PARAMS: Param[] = [
     kind: 'choice',
     key: 'eyeLayout',
     label: 'Arrangement',
-    group: 'eyes',
+    group: 'face',
     gene: true,
     placedEyesOnly: true,
     default: 'symmetric',
@@ -180,7 +182,7 @@ export const PARAMS: Param[] = [
     kind: 'choice',
     key: 'blink',
     label: 'Blink',
-    group: 'eyes',
+    group: 'face',
     gene: true,
     placedEyesOnly: true,
     default: 'off',
@@ -189,6 +191,27 @@ export const PARAMS: Param[] = [
       { value: 'off', label: 'Off' },
     ],
   },
+  {
+    kind: 'choice',
+    key: 'mouth',
+    label: 'Mouth',
+    group: 'face',
+    gene: true,
+    default: 'none',
+    options: [
+      { value: 'none', label: 'None' },
+      { value: 'line', label: 'Line' },
+      { value: 'smile', label: 'Smile' },
+      { value: 'frown', label: 'Frown' },
+      { value: 'open', label: 'Open' },
+      { value: 'fangs', label: 'Fangs' },
+      { value: 'grin', label: 'Grin' },
+    ],
+  },
+  geneNumber('mouthSize', 'Mouth size', 'face', 1, {
+    mouthOnly: true,
+    hint: 'Width in pixels in a 32-pixel sprite. When the mouth does not fit, it is smaller or next to the center.',
+  }),
 
   geneNumber('colors', 'Colors', 'colors', 1, { slider: false }),
   {

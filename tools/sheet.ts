@@ -105,6 +105,9 @@ const totals = {
   eyes: 0,
   placedRequests: 0,
   fewerEyes: 0,
+  mouthRequests: 0,
+  withMouth: 0,
+  offCenterMouths: 0,
 }
 const fills: number[] = []
 const aspects: number[] = []
@@ -136,6 +139,15 @@ for (let i = 0; i < count; i++) {
   const eyes = sprite.layers.filter((layer) => layer.isEye).length
   totals.withEyes += eyes > 0 ? 1 : 0
   totals.eyes += eyes
+  const mouth = sprite.layers.find((layer) => layer.kind === 'mouth')
+  if (genes.mouth !== 'none') {
+    totals.mouthRequests++
+    if (mouth) {
+      totals.withMouth++
+      const xs = mouth.cells.filter((cell) => cell.role !== 'outline').map((cell) => cell.x)
+      totals.offCenterMouths += Math.min(...xs) + Math.max(...xs) + 1 !== sprite.width ? 1 : 0
+    }
+  }
   if (genes.eyeStyle !== 'classic' && genes.eyes > 0) {
     totals.placedRequests++
     totals.fewerEyes += eyes < genes.eyes ? 1 : 0
@@ -186,6 +198,8 @@ const report: Array<[string, string]> = [
   ['Monsters with eyes', percent(totals.withEyes, count)],
   ['Eyes per monster (mean)', (totals.eyes / count).toFixed(2)],
   [`Placed eyes: fewer than requested (of ${totals.placedRequests})`, percent(totals.fewerEyes, totals.placedRequests)],
+  [`Mouths placed (of ${totals.mouthRequests} requested)`, percent(totals.withMouth, totals.mouthRequests)],
+  ['Mouths next to the center axis (not centered)', percent(totals.offCenterMouths, totals.withMouth)],
   ['Silhouette overlap between monsters (lower is more varied)', (overlap / Math.max(1, pairs)).toFixed(3)],
   [
     'Shown lightness (OKLab L of the drawn pixels): mean / spread',

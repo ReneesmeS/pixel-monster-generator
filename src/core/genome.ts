@@ -1,5 +1,6 @@
 import { EYE_LAYOUTS, EYE_STYLES, type EyeLayout, type EyeStyle, MAX_EYE_SIZE, MAX_EYES } from './eyes.ts'
 import { clamp } from './math.ts'
+import { MAX_MOUTH_SIZE, MIN_MOUTH_SIZE, MOUTH_STYLES, type MouthStyle } from './mouths.ts'
 import { PALETTE_MODES } from './palette.ts'
 import { deriveSeed, SeededRng } from './rng.ts'
 import { ENVELOPES, type Envelope } from './shape.ts'
@@ -39,6 +40,9 @@ export interface Genes {
   eyeStyle: EyeStyle
   eyeLayout: EyeLayout
   blink: 'on' | 'off'
+  mouth: MouthStyle
+  /** The mouth width in a 32-pixel frame (2 to 8). */
+  mouthSize: number
 }
 
 export type GeneKey = keyof Genes
@@ -230,6 +234,35 @@ export const GENES: Record<GeneKey, (NumberGene | ChoiceGene) & { stream: number
     stream: 16,
     auto: (rng) => (rng.chance(0.6) ? 'on' : 'off'),
   },
+  mouth: {
+    kind: 'choice',
+    options: MOUTH_STYLES,
+    stream: 17,
+    auto: (rng) =>
+      weighted(rng, [
+        ['smile', 25],
+        ['line', 15],
+        ['open', 15],
+        ['fangs', 15],
+        ['grin', 10],
+        ['frown', 5],
+        ['none', 15],
+      ]),
+  },
+  mouthSize: {
+    kind: 'number',
+    min: MIN_MOUTH_SIZE,
+    max: MAX_MOUTH_SIZE,
+    whole: true,
+    stream: 18,
+    auto: (rng) =>
+      weighted(rng, [
+        [4, 40],
+        [6, 30],
+        [2, 15],
+        [8, 15],
+      ]),
+  },
 }
 
 export const GENE_KEYS = Object.keys(GENES) as GeneKey[]
@@ -253,6 +286,9 @@ export const CLASSIC_GENES: Genes = {
   eyeStyle: 'classic',
   eyeLayout: 'symmetric',
   blink: 'off',
+  // The original algorithm has no mouths.
+  mouth: 'none',
+  mouthSize: 4,
 }
 
 /** The locked settings of the Default preset: symmetric monsters that blink. All other settings change with each monster. */
@@ -317,6 +353,7 @@ export function genesToSettings(
       layout: genes.eyeLayout,
       blink: genes.blink === 'on',
     },
+    mouth: { style: genes.mouth, size: genes.mouthSize },
     palette: { ...base.palette, mode: genes.mode, jitter: genes.jitter },
   }
 }

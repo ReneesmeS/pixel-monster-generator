@@ -67,15 +67,25 @@ describe('eye settings', () => {
     expect(share((gene) => gene.blink === 'on')).toBeGreaterThan(0.5)
   })
 
-  it('uses the eyes from holes in the Classic preset', () => {
+  it('uses the eyes from holes and no mouth in the Classic preset', () => {
     expect(genesToSettings(CLASSIC_GENES, base(1)).eyes?.style).toBe('classic')
+    expect(genesToSettings(CLASSIC_GENES, base(1)).mouth?.style).toBe('none')
+  })
+
+  it('gives most monsters a mouth, with varied styles and sizes', () => {
+    const genes = seedList(400).map((seed) => resolveGenes(seed))
+    const withMouth = genes.filter((gene) => gene.mouth !== 'none').length / genes.length
+    expect(withMouth).toBeGreaterThan(0.78)
+    expect(withMouth).toBeLessThan(0.92)
+    expect(new Set(genes.map((gene) => gene.mouth)).size).toBe(7)
+    expect(new Set(genes.map((gene) => gene.mouthSize))).toEqual(new Set([2, 4, 6, 8]))
   })
 
   it('changes nothing else when an eye setting is locked', () => {
     for (const seed of seedList(50)) {
       const auto = resolveGenes(seed)
-      const locked = resolveGenes(seed, { eyes: 7, eyeStyle: 'glow' })
-      for (const key of GENE_KEYS.filter((name) => name !== 'eyes' && name !== 'eyeStyle')) {
+      const locked = resolveGenes(seed, { eyes: 7, eyeStyle: 'glow', mouth: 'fangs' })
+      for (const key of GENE_KEYS.filter((name) => name !== 'eyes' && name !== 'eyeStyle' && name !== 'mouth')) {
         expect(locked[key]).toEqual(auto[key])
       }
     }
