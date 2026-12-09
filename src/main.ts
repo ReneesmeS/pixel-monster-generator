@@ -36,6 +36,8 @@ import { writeStorage } from './app/storage.ts'
 import { decodeState, encodeState } from './app/url.ts'
 import { CLASSIC_GENES, GENE_KEYS, type Genes, sanitizeGene } from './core/genome.ts'
 import { generateMonster } from './core/quality.ts'
+import { deriveSeed } from './core/rng.ts'
+import { STREAM } from './core/streams.ts'
 import type { Color, Sprite } from './core/types.ts'
 import { downloadRaster, rasterToCanvas } from './render/canvas.ts'
 import { toHexColor } from './render/color.ts'
@@ -67,6 +69,10 @@ const deletePaletteButton = byId<HTMLButtonElement>('deletePalette')
 const themeToggle = byId<HTMLButtonElement>('themeToggle')
 const licensesDialog = byId<HTMLDialogElement>('licenses')
 const presetSelect = byId<HTMLSelectElement>('preset')
+const galleryView = byId<HTMLDivElement>('galleryView')
+const gallery = byId<HTMLDivElement>('gallery')
+const viewSingleButton = byId<HTMLButtonElement>('viewSingle')
+const viewGalleryButton = byId<HTMLButtonElement>('viewGallery')
 
 // State ------------------------------------------------------------------------------------
 
@@ -137,6 +143,7 @@ function update(level: Level, record: 'push' | 'replace' | 'none' = 'replace'): 
   if (record === 'replace') monsters.replace(encoded)
   history.replaceState(null, '', `#${encodeState(shareable(state))}`)
   prevButton.disabled = !monsters.canGoBack
+  if (view === 'gallery' && level === 'generate') renderGallery()
   if (level !== 'none') restartPlayback()
 }
 
@@ -316,6 +323,58 @@ function bindParamControls(): void {
   }
 }
 
+// Gallery ----------------------------------------------------------------------------------
+
+const GALLERY_SIZE = 16
+let view: 'single' | 'gallery' = 'single'
+/** The gallery shows monsters with seeds from this base. The same base gives the same gallery. */
+let galleryBase = 0
+
+/** Show monsters for the current settings. Each has its own seed; the pinned settings are the same. */
+function renderGallery(): void {
+  const palette = currentPaletteColors()
+  const thumbs = Array.from({ length: GALLERY_SIZE }, (_, index) => {
+    const seed = deriveSeed(galleryBase, STREAM.gallery + index)
+    const { settings } = monsterSettings({ ...state, seed }, palette)
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'thumb'
+    button.setAttribute('aria-label', `Monster with seed ${seed}`)
+    button.append(rasterToCanvas(rasterizeSprite(generateMonster(settings).sprite)))
+    button.addEventListener('click', () => pickFromGallery(seed))
+    return button
+  })
+  gallery.replaceChildren(...thumbs)
+}
+
+function setView(next: 'single' | 'gallery'): void {
+  view = next
+  stageCanvas.hidden = view !== 'single'
+  galleryView.hidden = view !== 'gallery'
+  viewSingleButton.setAttribute('aria-pressed', String(view === 'single'))
+  viewGalleryButton.setAttribute('aria-pressed', String(view === 'gallery'))
+  if (view === 'gallery') {
+    renderGallery()
+  } else {
+    fitPreview()
+  }
+}
+
+function pickFromGallery(seed: number): void {
+  state = { ...state, seed }
+  setView('single')
+  update('generate', 'push')
+}
+
+/** Pin the style of the current monster, and show variations of it in the gallery. */
+function moreLikeThis(): void {
+  state.pinned = { ...genes }
+  galleryBase = state.seed
+  update('generate')
+  setView('gallery')
+  setStatus('Pinned the style of this monster. Pick a variation, or unpin settings for more variety.')
+}
+
 // Presets ----------------------------------------------------------------------------------
 
 function samePins(a: Partial<Genes>, b: Partial<Genes>): boolean {
@@ -470,6 +529,16 @@ paletteSeedInput.addEventListener('change', () => {
 
 paletteSelect.addEventListener('change', () => choosePalette(paletteSelect.value))
 presetSelect.addEventListener('change', () => choosePreset(presetSelect.value))
+viewSingleButton.addEventListener('click', () => setView('single'))
+viewGalleryButton.addEventListener('click', () => {
+  if (view !== 'gallery') galleryBase = state.seed
+  setView('gallery')
+})
+byId('newGallery').addEventListener('click', () => {
+  galleryBase = randomSeed()
+  renderGallery()
+})
+byId('moreLikeThis').addEventListener('click', moreLikeThis)
 byId('pinAll').addEventListener('click', pinAll)
 
 customColorsInput.addEventListener('input', () => {
@@ -516,6 +585,10 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowLeft') previous()
   else if (event.key === 'ArrowRight') next()
   else if (event.key === 'c' || event.key === 'C') newColors()
+  else if (event.key === 'g' || event.key === 'G') {
+    if (view !== 'gallery') galleryBase = state.seed
+    setView(view === 'gallery' ? 'single' : 'gallery')
+  }
 })
 
 new ResizeObserver(fitPreview).observe(stageCanvas)

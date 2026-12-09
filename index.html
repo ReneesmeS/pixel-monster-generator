@@ -23,8 +23,18 @@
 
       <main class="layout">
         <section class="stage" aria-label="Monster">
+          <div class="view-toggle">
+            <button id="viewSingle" type="button" aria-pressed="true">Monster</button>
+            <button id="viewGallery" type="button" aria-pressed="false" title="Monsters for the current settings (G)">Gallery</button>
+          </div>
           <div id="stageCanvas" class="stage-canvas">
             <canvas id="spriteCanvas" role="img" aria-label="Generated monster"></canvas>
+          </div>
+          <div id="galleryView" class="gallery-view" hidden>
+            <div id="gallery" class="gallery"></div>
+            <div class="button-row">
+              <button id="newGallery" type="button">New gallery</button>
+            </div>
           </div>
 
           <div class="stage-controls">
@@ -32,6 +42,7 @@
               <button id="prev" type="button" title="Previous monster (Left arrow)">Previous</button>
               <button id="next" type="button" title="Next monster (Right arrow)">Next</button>
               <button id="newColors" type="button">New colors</button>
+              <button id="moreLikeThis" type="button" title="Pin the style of this monster and show variations">More like this</button>
             </div>
             <div class="field-row">
               <div class="field">

@@ -13,4 +13,6 @@ export const STREAM = {
   settings: 200,
   /** The first stream for the quality filter. Each new attempt adds its number. */
   retry: 1000,
+  /** The first stream for the gallery: monster i of the gallery adds i. */
+  gallery: 2000,
 } as const
