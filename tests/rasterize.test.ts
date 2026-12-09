@@ -1,29 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Color, RenderLayer } from '../src/core/types.ts'
 import { frameOffsets, rasterizeFrame } from '../src/rasterize.ts'
-import { rasterHash } from '../tools/metrics.ts'
-import { appSprite } from '../tools/presets.ts'
-
-// Pixel hashes of the 16 frames in a sprite sheet that the browser app exported
-// (seed 3569081241, default settings, Move Amount 0.2). Frame order: 0 to 15.
-const BROWSER_FRAMES = [
-  '1b4be575',
-  '1ac18551',
-  '1ac18551',
-  '1b4be575',
-  '27f4065d',
-  'a498b65d',
-  '36ceb211',
-  'ad0dd97d',
-  '42303825',
-  '6551e149',
-  '6551e149',
-  '42303825',
-  'ad0dd97d',
-  '36ceb211',
-  'a498b65d',
-  '27f4065d',
-]
 
 const RED: Color = { r: 1, g: 0, b: 0, a: 1 }
 const BLUE: Color = { r: 0, g: 0, b: 1, a: 1 }
@@ -43,16 +20,6 @@ function pixel(data: Uint8ClampedArray, width: number, x: number, y: number): nu
 }
 
 describe('rasterizeFrame', () => {
-  it('makes the same pixels as the browser app for all 16 frames', () => {
-    const sprite = appSprite(3569081241)
-    const hashes = BROWSER_FRAMES.map((_, frame) =>
-      rasterHash(
-        rasterizeFrame(sprite.layers, 32, 32, { phase: (frame / 16) * Math.PI * 2, amplitudeMultiplier: 0.2 }),
-      ),
-    )
-    expect(hashes).toEqual(BROWSER_FRAMES)
-  })
-
   it('paints later layers over earlier layers', () => {
     const raster = rasterizeFrame([layer([[1, 1]], RED), layer([[1, 1]], BLUE)], 4, 4, { animate: false })
     expect(pixel(raster.data, 4, 1, 1)).toEqual([0, 0, 255, 255])

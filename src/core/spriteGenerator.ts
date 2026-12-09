@@ -1,8 +1,8 @@
 import { doAutomataSteps } from './cellularAutomata.ts'
 import { fillColors } from './colorFiller.ts'
-import { generateColorScheme } from './colorSchemeGenerator.ts'
+import { clampColorCount, generateColorScheme } from './colorSchemeGenerator.ts'
 import { generateMap } from './mapGenerator.ts'
-import { SeededRng } from './rng.ts'
+import { deriveSeed, SeededRng } from './rng.ts'
 import type { Cell, Group, RenderLayer, SpriteResult, SpriteSettings } from './types.ts'
 
 function groupIsTouchingGroup(g1: Cell[], g2: Cell[]): boolean {
@@ -78,17 +78,19 @@ export function generateSprite(settings: SpriteSettings): SpriteResult {
     x: Math.max(8, Math.floor(settings.size.x)),
     y: Math.max(8, Math.floor(settings.size.y)),
   }
-  const nColors = Math.max(2, Math.floor(settings.nColors))
+  const nColors = clampColorCount(settings.nColors)
 
   const mapRng = new SeededRng(settings.seed)
   const map = generateMap(clampedSize, settings.symmetry, mapRng)
 
   const smoothMap = doAutomataSteps(map)
 
+  // The eyes get their own palette from a separate random stream, as in the original algorithm.
+  // A custom palette does not use the seed, so with a custom palette the eyes use the same colors.
   const palette = generateColorScheme(nColors, settings.palette)
   const eyePalette = generateColorScheme(nColors, {
     ...settings.palette,
-    mode: settings.palette.mode ?? 'monochrome',
+    seed: deriveSeed(settings.palette.seed ?? 0, 1),
   })
 
   const fillRng = new SeededRng(settings.seed)

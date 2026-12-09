@@ -1,3 +1,4 @@
+import { lightness } from '../src/core/math.ts'
 import type { Color, RenderLayer, SpriteResult } from '../src/core/types.ts'
 import { frameOffsets, type Raster } from '../src/rasterize.ts'
 
@@ -11,10 +12,7 @@ export function rasterHash(raster: Raster): string {
   return hash.toString(16).padStart(8, '0')
 }
 
-/** Luminance from the sRGB values without linearization. This is sufficient to compare colors. */
-export function luminance(color: Color): number {
-  return 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b
-}
+export { lightness }
 
 export function isNonDecreasing(values: number[]): boolean {
   return values.every((value, index) => index === 0 || value >= values[index - 1])
@@ -29,10 +27,10 @@ export function toHex(color: Color): string {
 }
 
 /**
- * Mean luminance of the body cells with open space above them, minus the mean luminance of
+ * Mean lightness of the body cells with open space above them, minus the mean lightness of
  * the body cells with open space below them. A positive value means that light comes from above.
  */
-export function topMinusBottomLuminance(sprite: SpriteResult): number {
+export function topMinusBottomLightness(sprite: SpriteResult): number {
   const map = sprite.map
   const filled = (x: number, y: number) => x >= 0 && y >= 0 && x < map.length && y < map[x].length && map[x][y]
   let top = 0
@@ -47,11 +45,11 @@ export function topMinusBottomLuminance(sprite: SpriteResult): number {
         continue // outline cell
       }
       if (!filled(x, y - 1)) {
-        top += luminance(cell.color)
+        top += lightness(cell.color)
         topCount++
       }
       if (!filled(x, y + 1)) {
-        bottom += luminance(cell.color)
+        bottom += lightness(cell.color)
         bottomCount++
       }
     }

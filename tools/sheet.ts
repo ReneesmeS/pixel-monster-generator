@@ -12,7 +12,7 @@ import { dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { PaletteSettings } from '../src/core/types.ts'
 import { frameOffsets, rasterizeFrame } from '../src/rasterize.ts'
-import { cellsOutside, holeLayers, holesDrift, luminance, topMinusBottomLuminance } from './metrics.ts'
+import { cellsOutside, holeLayers, holesDrift, lightness, topMinusBottomLightness } from './metrics.ts'
 import { createRaster, drawScaled, encodePng } from './png.ts'
 import { appSprite, MODES, seedAt } from './presets.ts'
 
@@ -65,7 +65,7 @@ const totals = {
   sameEyePalette: 0,
   drawnArea: 0,
   layers: 0,
-  paletteLuminance: 0,
+  paletteLightness: 0,
   paletteNearBlack: 0,
   paletteEntries: 0,
 }
@@ -87,7 +87,7 @@ for (let i = 0; i < count; i++) {
   drawScaled(sheet, background, left, top, scale)
   drawScaled(sheet, image, left, top, scale)
 
-  totals.litFromAbove += topMinusBottomLuminance(sprite) > 0 ? 1 : 0
+  totals.litFromAbove += topMinusBottomLightness(sprite) > 0 ? 1 : 0
   totals.outsideFrame += cellsOutside(sprite.layers, size, size) > 0 ? 1 : 0
   const exportOffsets = frameOffsets(sprite.layers, size, { amplitudeMultiplier: MOVE_AMOUNT })
   totals.displaced += exportOffsets.some((offset) => offset !== 0) ? 1 : 0
@@ -103,9 +103,9 @@ for (let i = 0; i < count; i++) {
   totals.drawnArea += drawn / (frame * frame)
   totals.layers += sprite.layers.length
   for (const color of sprite.palette) {
-    const value = luminance(color)
-    totals.paletteLuminance += value
-    totals.paletteNearBlack += value < 0.04 ? 1 : 0
+    const value = lightness(color)
+    totals.paletteLightness += value
+    totals.paletteNearBlack += value < 0.15 ? 1 : 0
     totals.paletteEntries++
   }
 }
@@ -125,8 +125,8 @@ const report: Array<[string, string]> = [
   ['Eye palette identical to body palette', percent(totals.sameEyePalette, count)],
   ['Mean drawn area of the frame', percent(totals.drawnArea, count)],
   ['Mean layers per monster', (totals.layers / count).toFixed(1)],
-  ['Mean palette luminance', (totals.paletteLuminance / totals.paletteEntries).toFixed(2)],
-  ['Near-black palette entries', percent(totals.paletteNearBlack, totals.paletteEntries)],
+  ['Mean palette lightness', (totals.paletteLightness / totals.paletteEntries).toFixed(2)],
+  ['Near-black palette entries (lightness below 0.15)', percent(totals.paletteNearBlack, totals.paletteEntries)],
 ]
 
 console.log(`Contact sheet: ${values.out}`)

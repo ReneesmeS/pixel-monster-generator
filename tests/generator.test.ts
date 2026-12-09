@@ -75,7 +75,7 @@ describe('generateColorScheme', () => {
     }
   })
 
-  it('keeps a custom palette unchanged when it has the requested number of colors', () => {
+  it('keeps a dark-to-light custom palette unchanged when it has the requested number of colors', () => {
     const palette = generateColorScheme(6, appPalette({ custom_palette: APOLLO_BLUE }))
     expect(palette.map(toHex)).toEqual(APOLLO_BLUE)
   })

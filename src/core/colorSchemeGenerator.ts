@@ -1,8 +1,16 @@
-import { clamp, clampColor, hsvToColor, lerpHue, rgbToHsv, TWO_PI, wrap01 } from './math.ts'
+import { clamp, clampColor, hsvToColor, lerpHue, rgbToHsv, sortByLightness, TWO_PI, wrap01 } from './math.ts'
 import { SeededRng } from './rng.ts'
 import type { Color, PaletteMode, PaletteSettings } from './types.ts'
 
 const MODES: PaletteMode[] = ['random', 'warm', 'cool', 'pastel', 'monochrome']
+
+/** The generator accepts from 2 to MAX_COLORS colors. */
+export const MAX_COLORS = 32
+
+/** A valid number of palette colors (2 to MAX_COLORS) for any input. */
+export function clampColorCount(value: number): number {
+  return Number.isFinite(value) ? clamp(Math.floor(value), 2, MAX_COLORS) : 2
+}
 
 type Vec3 = { x: number; y: number; z: number }
 
@@ -11,6 +19,8 @@ type Params = {
   b: Vec3
   c: Vec3
   d: Vec3
+  /** Brightness that is added from the first color (0) to the last color (ramp). */
+  ramp: number
 }
 
 function resolveMode(mode: PaletteSettings['mode']): PaletteMode {
@@ -31,12 +41,13 @@ function randomizeVec3(rng: SeededRng, base: Vec3, magnitude: number): Vec3 {
   }
 }
 
-function buildParams(rng: SeededRng, a: Vec3, b: Vec3, c: Vec3, d: Vec3): Params {
+function buildParams(rng: SeededRng, a: Vec3, b: Vec3, c: Vec3, d: Vec3, ramp = 0): Params {
   return {
     a: randomizeVec3(rng, a, 0.08),
     b: randomizeVec3(rng, b, 0.05),
     c: randomizeVec3(rng, c, 0.1),
     d: randomizeVec3(rng, d, 0.1),
+    ramp,
   }
 }
 
@@ -83,30 +94,52 @@ function getPaletteParams(mode: PaletteMode, rng: SeededRng): Params {
     )
   }
 
+  // Random mode follows the original SpriteGenerator: any phase (d) and a ramp of 0.8,
+  // so that the palette goes from dark to light.
   return buildParams(
     rng,
     { x: rng.randfRange(0.0, 0.5), y: rng.randfRange(0.0, 0.5), z: rng.randfRange(0.0, 0.5) },
     { x: rng.randfRange(0.1, 0.6), y: rng.randfRange(0.1, 0.6), z: rng.randfRange(0.1, 0.6) },
     { x: rng.randfRange(0.15, 0.8), y: rng.randfRange(0.15, 0.8), z: rng.randfRange(0.15, 0.8) },
-    { x: rng.randfRange(0.4, 0.6), y: rng.randfRange(0.4, 0.6), z: rng.randfRange(0.4, 0.6) },
+    { x: rng.randfRange(0.0, 1.0), y: rng.randfRange(0.0, 1.0), z: rng.randfRange(0.0, 1.0) },
+    0.8,
   )
 }
 
-function parseHexColor(input: string): Color | null {
-  const normalized = input.trim().replace('#', '')
-  if (!/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(normalized)) {
+/** Parse #rgb, #rrggbb or #rrggbbaa (the # is optional). Returns null for other text. */
+export function parseHexColor(input: string): Color | null {
+  let hex = input.trim().replace(/^#/, '')
+  if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+    hex = hex
+      .split('')
+      .map((digit) => digit + digit)
+      .join('')
+  }
+  if (!/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(hex)) {
     return null
   }
 
-  const r = parseInt(normalized.slice(0, 2), 16) / 255
-  const g = parseInt(normalized.slice(2, 4), 16) / 255
-  const b = parseInt(normalized.slice(4, 6), 16) / 255
-  const a = normalized.length === 8 ? parseInt(normalized.slice(6, 8), 16) / 255 : 1
+  const r = Number.parseInt(hex.slice(0, 2), 16) / 255
+  const g = Number.parseInt(hex.slice(2, 4), 16) / 255
+  const b = Number.parseInt(hex.slice(4, 6), 16) / 255
+  const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) / 255 : 1
 
   return { r, g, b, a }
 }
 
-function buildCustomPalette(source: PaletteSettings['custom_palette'], count: number, rng: SeededRng): Color[] {
+/**
+ * Pick `count` entries from a palette that is sorted from dark to light, and keep that order.
+ * With fewer colors than entries, the picks are spread evenly (the darkest and the lightest stay).
+ * With more colors than entries, neighboring picks use the same entry.
+ */
+function resample(sorted: Color[], count: number): Color[] {
+  if (sorted.length === 1) {
+    return Array.from({ length: count }, () => sorted[0])
+  }
+  return Array.from({ length: count }, (_, i) => sorted[Math.round((i * (sorted.length - 1)) / (count - 1))])
+}
+
+function buildCustomPalette(source: PaletteSettings['custom_palette'], count: number): Color[] {
   const base: Color[] = []
   if (Array.isArray(source)) {
     for (const item of source) {
@@ -124,30 +157,11 @@ function buildCustomPalette(source: PaletteSettings['custom_palette'], count: nu
     }
   }
 
-  if (base.length === 0) {
+  if (base.length === 0 || count <= 0) {
     return []
   }
 
-  if (count <= 0) {
-    return []
-  }
-
-  if (base.length > count) {
-    const indices = Array.from({ length: base.length }, (_, index) => index)
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = Math.floor(rng.nextFloat() * (i + 1))
-      const tmp = indices[i]
-      indices[i] = indices[j]
-      indices[j] = tmp
-    }
-    return indices.slice(0, count).map((index) => base[index])
-  }
-
-  const result: Color[] = []
-  for (let i = 0; i < count; i++) {
-    result.push(base[i % base.length])
-  }
-  return result
+  return resample(sortByLightness(base), count)
 }
 
 function generateProceduralPalette(nColors: number, mode: PaletteMode, rng: SeededRng): Color[] {
@@ -157,9 +171,9 @@ function generateProceduralPalette(nColors: number, mode: PaletteMode, rng: Seed
 
   for (let i = 0; i < nColors; i++) {
     const t = i / denom
-    const x = params.a.x + params.b.x * Math.cos(TWO_PI * (params.c.x * t + params.d.x))
-    const y = params.a.y + params.b.y * Math.cos(TWO_PI * (params.c.y * t + params.d.y))
-    const z = params.a.z + params.b.z * Math.cos(TWO_PI * (params.c.z * t + params.d.z))
+    const x = params.a.x + params.b.x * Math.cos(TWO_PI * (params.c.x * t + params.d.x)) + params.ramp * t
+    const y = params.a.y + params.b.y * Math.cos(TWO_PI * (params.c.y * t + params.d.y)) + params.ramp * t
+    const z = params.a.z + params.b.z * Math.cos(TWO_PI * (params.c.z * t + params.d.z)) + params.ramp * t
     colors.push(clampColor({ r: x, g: y, b: z, a: 1 }))
   }
 
@@ -234,34 +248,28 @@ function applyPaletteAdjustments(
   return result
 }
 
+/**
+ * Make a palette with `nColors` colors, sorted from dark to light.
+ * A custom palette in `settings.custom_palette` is used as given (sorted and resampled).
+ * Otherwise the palette is procedural and depends on `settings.seed` (default 0).
+ */
 export function generateColorScheme(nColors: number, settings: PaletteSettings = {}): Color[] {
-  const safeNColors = Math.max(nColors, 2)
+  const count = clampColorCount(nColors)
   const mode = resolveMode(settings.mode)
+  const rng = new SeededRng(settings.seed ?? 0)
 
-  const rngSeed = typeof settings.seed === 'number' ? settings.seed : (Math.random() * 0xffffffff) >>> 0
-  const rng = new SeededRng(rngSeed)
+  const adjustments = {
+    hue_shift: settings.hue_shift ?? 0,
+    saturation: settings.saturation ?? 1,
+    brightness: settings.brightness ?? 0,
+    contrast: clamp(settings.contrast ?? 0, -0.5, 0.5),
+    jitter: settings.jitter ?? 0,
+  }
 
-  const hueShift = settings.hue_shift ?? 0
-  const saturationScale = settings.saturation ?? 1
-  const valueShift = settings.brightness ?? 0
-  const contrast = clamp(settings.contrast ?? 0.25, -0.5, 0.5)
-  const jitter = settings.jitter ?? 0.35
+  const customPalette = buildCustomPalette(settings.custom_palette, count)
+  const isProcedural = customPalette.length === 0
+  const basePalette = isProcedural ? sortByLightness(generateProceduralPalette(count, mode, rng)) : customPalette
 
-  const customPalette = buildCustomPalette(settings.custom_palette, safeNColors, rng)
-  const applyModeAdjustments = customPalette.length === 0
-  const basePalette = applyModeAdjustments ? generateProceduralPalette(safeNColors, mode, rng) : customPalette
-
-  return applyPaletteAdjustments(
-    basePalette,
-    mode,
-    {
-      hue_shift: hueShift,
-      saturation: saturationScale,
-      brightness: valueShift,
-      contrast,
-      jitter,
-    },
-    rng,
-    applyModeAdjustments,
-  )
+  // The adjustments can change the order of the lightness, so sort again.
+  return sortByLightness(applyPaletteAdjustments(basePalette, mode, adjustments, rng, isProcedural))
 }

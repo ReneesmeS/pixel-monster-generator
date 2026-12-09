@@ -1,3 +1,14 @@
+/**
+ * Make an independent seed for one part of the generator (for example, the eye palette),
+ * so that each part has its own random stream. Uses the MurmurHash3 finalizer.
+ */
+export function deriveSeed(seed: number, stream: number): number {
+  let h = (seed ^ Math.imul(stream + 1, 0x9e3779b1)) >>> 0
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b)
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
+  return (h ^ (h >>> 16)) >>> 0
+}
+
 export class SeededRng {
   private state: number
 

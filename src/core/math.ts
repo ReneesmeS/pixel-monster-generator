@@ -6,6 +6,29 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
 
+function srgbToLinear(channel: number): number {
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+}
+
+/** Perceptual lightness (OKLab L) from 0 (black) to 1 (white). */
+export function lightness(color: Color): number {
+  const r = srgbToLinear(color.r)
+  const g = srgbToLinear(color.g)
+  const b = srgbToLinear(color.b)
+  const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
+  const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
+  const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
+  return 0.2104542553 * Math.cbrt(l) + 0.793617785 * Math.cbrt(m) - 0.0040720468 * Math.cbrt(s)
+}
+
+/** A copy of the colors, sorted from dark to light. The shading needs this order. */
+export function sortByLightness(colors: Color[]): Color[] {
+  return colors
+    .map((color) => ({ color, key: lightness(color) }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ color }) => color)
+}
+
 export function wrap01(value: number): number {
   const wrapped = value % 1
   return wrapped < 0 ? wrapped + 1 : wrapped
