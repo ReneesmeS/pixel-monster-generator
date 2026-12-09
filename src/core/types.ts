@@ -28,8 +28,11 @@ export interface Grid {
   data: Uint8Array
 }
 
-/** How a cell gets its color: from the palette of its layer (`fill`), or as the outline color (`outline`). */
-export type CellRole = 'fill' | 'outline'
+/**
+ * How a cell gets its color: from the palette of its layer (`fill`), as the outline color (`outline`),
+ * or as a dark version of the eye palette (`pupil`, the center of an eye).
+ */
+export type CellRole = 'fill' | 'outline' | 'pupil'
 
 export interface SpriteCell {
   x: number

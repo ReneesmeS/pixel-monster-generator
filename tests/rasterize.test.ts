@@ -65,17 +65,23 @@ describe('rasterizeSprite', () => {
     expect(pixel(raster.data, 2, 1, 0)).toEqual([0, 0, 255, 255])
   })
 
-  it('darkens eye layers with the same factor as the original app', () => {
+  it('draws pupil cells dark and the rest of an eye in the eye palette', () => {
     const color = { r: 0.8, g: 0.4, b: 0.2, a: 1 }
-    const eye = layer([[0, 0]], 0, { kind: 'hole', isEye: true })
-    const raster = rasterizeSprite(sprite(2, 2, [eye], [color], [color]), { animate: false })
-    const shade = 1 - 0.85
+    const eye: SpriteLayer = {
+      ...layer([[1, 0]], 0, { kind: 'hole', isEye: true }),
+      cells: [
+        { x: 0, y: 0, role: 'pupil', shade: 0 },
+        { x: 1, y: 0, role: 'fill', shade: 0 },
+      ],
+    }
+    const raster = rasterizeSprite(sprite(2, 1, [eye], [RED], [color]), { animate: false })
     expect(pixel(raster.data, 2, 0, 0)).toEqual([
-      Math.round(0.8 * 255 * shade),
-      Math.round(0.4 * 255 * shade),
-      Math.round(0.2 * 255 * shade),
+      Math.round(0.8 * 0.15 * 255),
+      Math.round(0.4 * 0.15 * 255),
+      Math.round(0.2 * 0.15 * 255),
       255,
     ])
+    expect(pixel(raster.data, 2, 1, 0)).toEqual([204, 102, 51, 255])
   })
 
   it('adds a margin around the grid', () => {

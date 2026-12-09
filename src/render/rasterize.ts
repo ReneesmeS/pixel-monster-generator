@@ -22,15 +22,19 @@ export interface FrameOptions {
 
 export const OUTLINE_COLOR: Color = { r: 0, g: 0, b: 0, a: 1 }
 
-// In floating point, 1 - 0.85 is 0.15000000000000002, not 0.15. This value keeps the old pixels.
-const EYE_SHADE = Math.max(0, 1 - 0.85)
+/** A pupil has this part of the brightness of its eye color. */
+const PUPIL_SHADE = 0.15
 
-/** The color of one cell before eye shading. */
+/** The color of one cell. */
 export function cellColor(sprite: Sprite, layer: SpriteLayer, cell: SpriteCell): Color {
   if (cell.role === 'outline') {
     return OUTLINE_COLOR
   }
-  return (layer.kind === 'body' ? sprite.palette : sprite.eyePalette)[cell.shade]
+  const color = (layer.kind === 'body' ? sprite.palette : sprite.eyePalette)[cell.shade]
+  if (cell.role === 'pupil') {
+    return { r: color.r * PUPIL_SHADE, g: color.g * PUPIL_SHADE, b: color.b * PUPIL_SHADE, a: 1 }
+  }
+  return color
 }
 
 /**
@@ -91,15 +95,6 @@ export function rasterizeSprite(sprite: Sprite, options: FrameOptions = {}): Ras
 
       const i = (y * width + x) * 4
       const { r, g, b, a } = cellColor(sprite, layer, cell)
-
-      if (layer.isEye) {
-        // The original app paints an opaque, darkened color over the whole eye.
-        data[i] = Math.round(r * 255 * EYE_SHADE)
-        data[i + 1] = Math.round(g * 255 * EYE_SHADE)
-        data[i + 2] = Math.round(b * 255 * EYE_SHADE)
-        data[i + 3] = 255
-        continue
-      }
 
       const alpha = Number(a.toFixed(3))
       const sr = Math.round(r * 255)

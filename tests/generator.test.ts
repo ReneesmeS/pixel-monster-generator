@@ -114,3 +114,35 @@ describe('outline setting', () => {
     }
   })
 })
+
+describe('eyes', () => {
+  it('gives every eye a pupil at its center and keeps the rest of the eye in its color (G5)', () => {
+    const withEyes = seedList(150)
+      .map((seed) => appSprite(seed))
+      .filter((sprite) => sprite.layers.some((layer) => layer.isEye))
+    expect(withEyes.length).toBeGreaterThan(5)
+    let eyeCellsOutsidePupil = 0
+    for (const sprite of withEyes) {
+      for (const eye of sprite.layers.filter((layer) => layer.isEye)) {
+        const fill = eye.cells.filter((cell) => cell.role !== 'outline')
+        const cx = fill.reduce((sum, cell) => sum + cell.x, 0) / fill.length
+        const cy = fill.reduce((sum, cell) => sum + cell.y, 0) / fill.length
+        const radius = Math.sqrt(fill.length) * 0.3
+        expect(eye.cells.some((cell) => cell.role === 'pupil')).toBe(true)
+        for (const cell of fill) {
+          const palette = sprite.eyePalette[cell.shade]
+          if (Math.hypot(cell.x - cx, cell.y - cy) < radius) {
+            expect(cell.role).toBe('pupil')
+          }
+          if (cell.role === 'pupil') {
+            expect(cellColor(sprite, eye, cell).r).toBeLessThanOrEqual(palette.r)
+          } else {
+            expect(cellColor(sprite, eye, cell)).toEqual(palette)
+            eyeCellsOutsidePupil++
+          }
+        }
+      }
+    }
+    expect(eyeCellsOutsidePupil).toBeGreaterThan(0)
+  })
+})

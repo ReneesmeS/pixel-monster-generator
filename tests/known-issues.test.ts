@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { cellColor, rasterizeSprite } from '../src/render/rasterize.ts'
 import { cellsOutside, holeLayers, holesDrift } from '../tools/metrics.ts'
 import { appSprite, seedList } from '../tools/presets.ts'
 
@@ -10,29 +9,6 @@ import { appSprite, seedList } from '../tools/presets.ts'
 const issue = process.env.KNOWN_ISSUES ? it : it.fails
 
 describe('known issues (expected to fail until fixed)', () => {
-  issue('G5: only the pupil of an eye is dark', () => {
-    // Fill cells of eyes that are outside the pupil radius (as in the original algorithm).
-    const outsidePupil = (sprite: ReturnType<typeof appSprite>) =>
-      sprite.layers
-        .filter((layer) => layer.isEye)
-        .flatMap((eye) => {
-          const cx = eye.cells.reduce((sum, cell) => sum + cell.x, 0) / eye.cells.length
-          const cy = eye.cells.reduce((sum, cell) => sum + cell.y, 0) / eye.cells.length
-          const radius = Math.sqrt(eye.cells.length) * 0.3
-          return eye.cells
-            .filter((cell) => cell.role === 'fill' && Math.hypot(cell.x - cx, cell.y - cy) >= radius)
-            .map((cell) => ({ eye, cell }))
-        })
-    const seed = seedList(300).find((candidate) => outsidePupil(appSprite(candidate)).length > 0)
-    expect(seed).toBeDefined()
-    const sprite = appSprite(seed as number)
-    const raster = rasterizeSprite(sprite, { animate: false, clampLayers: false })
-    for (const { eye, cell } of outsidePupil(sprite)) {
-      const red = raster.data[(cell.y * raster.width + cell.x) * 4]
-      expect(red).toBe(Math.round(cellColor(sprite, eye, cell).r * 255))
-    }
-  })
-
   issue('G6: the sprite and its outline fit inside the frame', () => {
     for (const seed of seedList(40)) {
       expect(cellsOutside(appSprite(seed).layers, 32, 32)).toBe(0)
