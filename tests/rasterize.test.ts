@@ -24,7 +24,7 @@ function sprite(
   palette = [RED, BLUE],
   eyePalette = palette,
 ): Sprite {
-  return { width, height, shape: createGrid(width, height), layers, palette, eyePalette }
+  return { width, height, maxBob: 2, shape: createGrid(width, height), layers, palette, eyePalette }
 }
 
 function pixel(data: Uint8ClampedArray, width: number, x: number, y: number): number[] {
@@ -34,7 +34,7 @@ function pixel(data: Uint8ClampedArray, width: number, x: number, y: number): nu
 
 describe('rasterizeSprite', () => {
   it('paints later layers over earlier layers', () => {
-    const raster = rasterizeSprite(sprite(4, 4, [layer([[1, 1]], 0), layer([[1, 1]], 1)]), { animate: false })
+    const raster = rasterizeSprite(sprite(4, 4, [layer([[1, 1]], 0), layer([[1, 1]], 1)]))
     expect(pixel(raster.data, 4, 1, 1)).toEqual([0, 0, 255, 255])
   })
 
@@ -47,10 +47,6 @@ describe('rasterizeSprite', () => {
           [2, 2],
         ]),
       ]),
-      {
-        animate: false,
-        clampLayers: false,
-      },
     )
     expect(pixel(raster.data, 4, 0, 0)).toEqual([0, 0, 0, 0])
     expect(pixel(raster.data, 4, 2, 2)).toEqual([255, 0, 0, 255])
@@ -60,7 +56,7 @@ describe('rasterizeSprite', () => {
   it('draws outline cells in black and hole cells with the eye palette', () => {
     const outline: SpriteLayer = { ...layer([]), cells: [{ x: 0, y: 0, role: 'outline', shade: 1 }] }
     const hole = layer([[1, 0]], 0, { kind: 'hole', parent: 0 })
-    const raster = rasterizeSprite(sprite(2, 1, [outline, hole], [RED], [BLUE]), { animate: false })
+    const raster = rasterizeSprite(sprite(2, 1, [outline, hole], [RED], [BLUE]))
     expect(pixel(raster.data, 2, 0, 0)).toEqual([0, 0, 0, 255])
     expect(pixel(raster.data, 2, 1, 0)).toEqual([0, 0, 255, 255])
   })
@@ -74,7 +70,7 @@ describe('rasterizeSprite', () => {
         { x: 1, y: 0, role: 'fill', shade: 0 },
       ],
     }
-    const raster = rasterizeSprite(sprite(2, 1, [eye], [RED], [color]), { animate: false })
+    const raster = rasterizeSprite(sprite(2, 1, [eye], [RED], [color]))
     expect(pixel(raster.data, 2, 0, 0)).toEqual([
       Math.round(0.8 * 0.15 * 255),
       Math.round(0.4 * 0.15 * 255),
@@ -83,27 +79,27 @@ describe('rasterizeSprite', () => {
     ])
     expect(pixel(raster.data, 2, 1, 0)).toEqual([204, 102, 51, 255])
   })
-
-  it('adds a margin around the grid', () => {
-    const raster = rasterizeSprite(sprite(3, 2, [layer([[0, 0]])]), { animate: false, margin: 1 })
-    expect([raster.width, raster.height]).toEqual([5, 4])
-    expect(pixel(raster.data, 5, 1, 1)).toEqual([255, 0, 0, 255])
-  })
 })
 
 describe('frameOffsets', () => {
-  it('uses the phase and the start time of each layer', () => {
-    // amplitude = ((startTime % 5) + 2) * 5 = 10 for startTime 0
-    const offsets = frameOffsets([layer([[0, 8]])], 16, { phase: Math.PI / 2, amplitudeMultiplier: 0.2 })
-    expect(offsets).toEqual([2])
+  const twoLayers = () =>
+    sprite(4, 8, [layer([[1, 4]], 0, { startTime: 0 }), layer([[2, 4]], 0, { kind: 'hole', parent: 0, startTime: 3 })])
+
+  it('gives the rest pose (no offsets) without a phase', () => {
+    expect(frameOffsets(twoLayers())).toEqual([0, 0])
   })
 
-  it('by default, clamps each layer so that it stays inside the frame', () => {
-    const outlineAbove = layer([
-      [0, -1],
-      [0, 5],
-    ])
-    expect(frameOffsets([outlineAbove], 8, { animate: false })).toEqual([1])
-    expect(frameOffsets([outlineAbove], 8, { animate: false, clampLayers: false })).toEqual([0])
+  it('bobs a body layer by up to motion × maxBob pixels', () => {
+    // maxBob 2, motion 1, sin(pi / 2 + 0) = 1
+    expect(frameOffsets(twoLayers(), { phase: Math.PI / 2, motion: 1 })[0]).toBe(2)
+    expect(frameOffsets(twoLayers(), { phase: Math.PI / 2, motion: 0.5 })[0]).toBe(1)
+    expect(frameOffsets(twoLayers(), { phase: Math.PI / 2, motion: 0 })[0]).toBe(0)
+  })
+
+  it('moves a hole with its parent body layer', () => {
+    for (let frame = 0; frame < 16; frame++) {
+      const [body, hole] = frameOffsets(twoLayers(), { phase: (frame / 16) * Math.PI * 2, motion: 1 })
+      expect(hole).toBe(body)
+    }
   })
 })

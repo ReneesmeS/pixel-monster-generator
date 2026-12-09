@@ -3,7 +3,7 @@ import { cellAt } from '../src/core/grid.ts'
 import { generateColorScheme } from '../src/core/palette.ts'
 import { generateSprite } from '../src/core/sprite.ts'
 import { cellColor, OUTLINE_COLOR } from '../src/render/rasterize.ts'
-import { toHex } from '../tools/metrics.ts'
+import { cellsOutsideFrame, holeLayers, holesDrift, toHex } from '../tools/metrics.ts'
 import { APOLLO_BLUE, appPalette, appSprite, MODES, seedList } from '../tools/presets.ts'
 
 describe('generateSprite', () => {
@@ -144,5 +144,36 @@ describe('eyes', () => {
       }
     }
     expect(eyeCellsOutsidePupil).toBeGreaterThan(0)
+  })
+})
+
+describe('frame', () => {
+  it('keeps every cell inside the frame in every animation frame (G6)', () => {
+    for (const height of [16, 32, 48]) {
+      for (const seed of seedList(30)) {
+        expect(cellsOutsideFrame(appSprite(seed, { height }), 16, 1)).toBe(0)
+      }
+    }
+  })
+
+  it('moves eyes and holes together with their body (G7)', () => {
+    const withHoles = seedList(60)
+      .map((seed) => appSprite(seed))
+      .filter((sprite) => holeLayers(sprite).length > 0)
+    expect(withHoles.length).toBeGreaterThan(10)
+    for (const sprite of withHoles) {
+      expect(holesDrift(sprite, 16, 1)).toBe(false)
+    }
+  })
+
+  it('makes sprites with the requested frame size, from 16 to 128 (G10)', () => {
+    const size = (width: number, height: number) => {
+      const sprite = appSprite(1, { width, height })
+      return [sprite.width, sprite.height]
+    }
+    expect(size(4, 4)).toEqual([16, 16])
+    expect(size(40, 24)).toEqual([40, 24])
+    expect(size(500, 128)).toEqual([128, 128])
+    expect(size(Number.NaN, 32)).toEqual([32, 32])
   })
 })

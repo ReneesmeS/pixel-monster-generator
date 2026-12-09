@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaletteSettings, SpriteSettings } from '../src/core/types.ts'
-import { rasterizeSprite } from '../src/render/rasterize.ts'
+import { DEFAULT_MOTION, rasterizeSprite } from '../src/render/rasterize.ts'
 import { rasterHash, toHex } from '../tools/metrics.ts'
 import { APOLLO_BLUE, appSprite, MODES, seedAt } from '../tools/presets.ts'
 
@@ -47,12 +47,13 @@ describe('fingerprints', () => {
   it.each(CASES)('$name', ({ seed, sprite: spriteSettings, palette }) => {
     const sprite = appSprite(seed, spriteSettings, palette)
     const frames = [0, 4, 8, 12].map((frame) =>
-      rasterHash(rasterizeSprite(sprite, { phase: (frame / 16) * Math.PI * 2, amplitudeMultiplier: 0.2 })),
+      rasterHash(rasterizeSprite(sprite, { phase: (frame / 16) * Math.PI * 2, motion: DEFAULT_MOTION })),
     )
     expect({
       palette: sprite.palette.map(toHex),
       eyePalette: sprite.eyePalette.map(toHex),
       layers: sprite.layers.length,
+      rest: rasterHash(rasterizeSprite(sprite)),
       frames,
     }).toMatchSnapshot()
   })

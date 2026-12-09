@@ -1,8 +1,8 @@
 import './style.css'
-import { generateSprite } from './core/sprite.ts'
+import { generateSprite, MAX_FRAME_SIZE, MIN_FRAME_SIZE } from './core/sprite.ts'
 import type { PaletteMode, Sprite } from './core/types.ts'
 import { downloadPng } from './render/download.ts'
-import { rasterizeSprite } from './render/rasterize.ts'
+import { DEFAULT_MOTION, rasterizeSprite } from './render/rasterize.ts'
 
 type FormState = {
   seed: number
@@ -44,7 +44,6 @@ type SavedPalette = {
 
 const SAVED_PALETTES_STORAGE_KEY = 'pixel-monster-maker.saved-palettes.v1'
 const THEME_STORAGE_KEY = 'pixel-monster-maker.theme.v1'
-const MAX_GRID_SIZE = 1024
 const MODES: PaletteMode[] = ['random', 'warm', 'cool', 'pastel', 'monochrome']
 const BUILTIN_PALETTES: SavedPalette[] = [
   {
@@ -110,8 +109,8 @@ app.innerHTML = `
       <h2 class="subhead">Basic</h2>
       <div class="grid two">
         <label>Seed <input id="seed" type="number" /></label>
-        <label>Width <input id="width" type="number" min="1" /></label>
-        <label>Height <input id="height" type="number" min="1" /></label>
+        <label>Width <input id="width" type="number" min="${MIN_FRAME_SIZE}" max="${MAX_FRAME_SIZE}" /></label>
+        <label>Height <input id="height" type="number" min="${MIN_FRAME_SIZE}" max="${MAX_FRAME_SIZE}" /></label>
         <label><span class="label-head">Symmetry <output id="symmetryValue">100</output></span><input id="symmetry" type="range" min="0" max="100" step="1" /></label>
       </div>
 
@@ -170,7 +169,7 @@ app.innerHTML = `
       <h2 class="subhead">Animation</h2>
       <div class="grid two">
         <label>Frames <input id="frameCount" type="number" min="2" max="64" value="16" /></label>
-        <label>Move Amount <input id="movementAmount" type="number" min="0" max="2" step="0.05" value="0.2" /></label>
+        <label>Move Amount <input id="movementAmount" type="number" min="0" max="1" step="0.05" value="${DEFAULT_MOTION}" /></label>
         <label>Playback FPS <input id="playbackFps" type="number" min="1" max="60" step="1" value="16" /></label>
         <label>Direction
           <select id="playbackDirection">
@@ -264,7 +263,7 @@ const defaults: FormState = {
   contrast: 0,
   jitter: 0,
   frameCount: 16,
-  movementAmount: 0.2,
+  movementAmount: DEFAULT_MOTION,
   playbackFps: 16,
   playbackDirection: 'forward',
   startFrame: 0,
@@ -492,10 +491,10 @@ function parseCustomPalette(raw: string): string[] {
 
 function readState(): FormState {
   const paletteSeed = paletteSeedInput.value.trim() === '' ? null : Number(paletteSeedInput.value)
-  const width = Math.floor(clampToRange(Number(widthInput.value), 1, MAX_GRID_SIZE, 32))
-  const height = Math.floor(clampToRange(Number(heightInput.value), 1, MAX_GRID_SIZE, 32))
+  const width = Math.floor(clampToRange(Number(widthInput.value), MIN_FRAME_SIZE, MAX_FRAME_SIZE, 32))
+  const height = Math.floor(clampToRange(Number(heightInput.value), MIN_FRAME_SIZE, MAX_FRAME_SIZE, 32))
   const frameCount = clampToRange(Number(frameCountInput.value), 2, 64, 8)
-  const movementAmount = clampToRange(Number(movementAmountInput.value), 0, 2, 0.5)
+  const movementAmount = clampToRange(Number(movementAmountInput.value), 0, 1, DEFAULT_MOTION)
   const playbackFps = clampToRange(Number(playbackFpsInput.value), 1, 60, 16)
   const playbackDirection = playbackDirectionInput.value === 'reverse' ? 'reverse' : 'forward'
   const startFrame = Math.max(
@@ -581,7 +580,7 @@ function buildAnimationFrames(state: FormState): HTMLCanvasElement[] {
 
   for (let frame = 0; frame < frameCount; frame++) {
     const framePhase = (frame / frameCount) * Math.PI * 2
-    const raster = rasterizeSprite(currentSprite, { phase: framePhase, amplitudeMultiplier: state.movementAmount })
+    const raster = rasterizeSprite(currentSprite, { phase: framePhase, motion: state.movementAmount })
     const frameCanvas = document.createElement('canvas')
     frameCanvas.width = raster.width
     frameCanvas.height = raster.height
@@ -645,8 +644,8 @@ function drawPreviewFrame(state: { width: number; height: number; animate: boole
 }
 
 function readPlaybackState(): { width: number; height: number; animate: boolean; playbackFps: number } {
-  const width = Math.floor(clampToRange(Number(widthInput.value), 1, MAX_GRID_SIZE, 32))
-  const height = Math.floor(clampToRange(Number(heightInput.value), 1, MAX_GRID_SIZE, 32))
+  const width = Math.floor(clampToRange(Number(widthInput.value), MIN_FRAME_SIZE, MAX_FRAME_SIZE, 32))
+  const height = Math.floor(clampToRange(Number(heightInput.value), MIN_FRAME_SIZE, MAX_FRAME_SIZE, 32))
   const playbackFps = clampToRange(Number(playbackFpsInput.value), 1, 60, 16)
   return {
     width,

@@ -17,12 +17,12 @@ exports[`fingerprints > 12 colors 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "baeca6bd",
-    "eddca41d",
-    "4e955c35",
-    "1e3d3c35",
+    "1938cf6d",
+    "cf1c206d",
+    "9daeddcd",
+    "f0b103dd",
   ],
-  "layers": 2,
+  "layers": 5,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -37,6 +37,7 @@ exports[`fingerprints > 12 colors 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "10abbec5",
 }
 `;
 
@@ -53,12 +54,12 @@ exports[`fingerprints > 16 x 16 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "223bad99",
-    "223bad99",
-    "0eb581e1",
-    "0eb581e1",
+    "59f6dd3d",
+    "9916a53d",
+    "372e6d3d",
+    "9916a53d",
   ],
-  "layers": 3,
+  "layers": 1,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -69,6 +70,7 @@ exports[`fingerprints > 16 x 16 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "9916a53d",
 }
 `;
 
@@ -85,12 +87,12 @@ exports[`fingerprints > 64 x 48 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "4a1d689d",
-    "4a1d689d",
-    "6e486861",
-    "6e486861",
+    "644f7685",
+    "6a857685",
+    "8e197685",
+    "e7e37685",
   ],
-  "layers": 5,
+  "layers": 7,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -101,6 +103,7 @@ exports[`fingerprints > 64 x 48 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "53347685",
 }
 `;
 
@@ -117,12 +120,12 @@ exports[`fingerprints > Apollo blue palette with 8 colors 1`] = `
     "#a4dddb",
   ],
   "frames": [
-    "ba8dfc49",
-    "e33a4449",
-    "81a3e29d",
-    "dc3715b9",
+    "6a209159",
+    "52a3f959",
+    "7309c159",
+    "24765959",
   ],
-  "layers": 5,
+  "layers": 2,
   "palette": [
     "#172038",
     "#253a5e",
@@ -133,6 +136,7 @@ exports[`fingerprints > Apollo blue palette with 8 colors 1`] = `
     "#73bed3",
     "#a4dddb",
   ],
+  "rest": "54ed2959",
 }
 `;
 
@@ -149,12 +153,12 @@ exports[`fingerprints > default settings 1 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "58d9f9a9",
-    "742e9d69",
-    "2ced8d69",
-    "5d70bd69",
+    "9ba483c1",
+    "60a93bc1",
+    "395763c1",
+    "cf82abc1",
   ],
-  "layers": 5,
+  "layers": 3,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -165,6 +169,7 @@ exports[`fingerprints > default settings 1 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "7c9df3c1",
 }
 `;
 
@@ -181,12 +186,12 @@ exports[`fingerprints > default settings 2 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "78cc800d",
-    "da83e071",
-    "de711155",
-    "da83e071",
+    "8a5631a9",
+    "d61129a9",
+    "cc9041a9",
+    "9a8549a9",
   ],
-  "layers": 3,
+  "layers": 2,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -197,6 +202,7 @@ exports[`fingerprints > default settings 2 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "272b39a9",
 }
 `;
 
@@ -213,12 +219,12 @@ exports[`fingerprints > default settings 3 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "5f61bcf9",
-    "10243429",
-    "d58c8681",
-    "48f9c501",
+    "c1afb0b0",
+    "4d0b02b0",
+    "6856c8b0",
+    "91b776b0",
   ],
-  "layers": 3,
+  "layers": 2,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -229,6 +235,7 @@ exports[`fingerprints > default settings 3 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "382b3cb0",
 }
 `;
 
@@ -245,12 +252,12 @@ exports[`fingerprints > default settings 4 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "abfb7479",
-    "6dc961ad",
-    "fbf84295",
-    "0e2201ad",
+    "8bb7a2c9",
+    "b3065ac9",
+    "a75282c9",
+    "60d3cac9",
   ],
-  "layers": 5,
+  "layers": 1,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -261,6 +268,7 @@ exports[`fingerprints > default settings 4 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "af6512c9",
 }
 `;
 
@@ -277,12 +285,12 @@ exports[`fingerprints > default settings 5 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "b243247d",
-    "b0ae70d5",
-    "e8bcdfd9",
-    "c47a375d",
+    "c40cb685",
+    "4827b685",
+    "4827b685",
+    "c40cb685",
   ],
-  "layers": 8,
+  "layers": 3,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -293,6 +301,7 @@ exports[`fingerprints > default settings 5 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "3c9a3685",
 }
 `;
 
@@ -309,12 +318,12 @@ exports[`fingerprints > default settings 6 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "02378b7d",
-    "7cd92bbd",
-    "aea2d805",
-    "111e9b7d",
+    "f2f1ff2d",
+    "5e840f2d",
+    "85b35f2d",
+    "b9014f2d",
   ],
-  "layers": 3,
+  "layers": 2,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -325,6 +334,7 @@ exports[`fingerprints > default settings 6 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "4c82af2d",
 }
 `;
 
@@ -341,10 +351,10 @@ exports[`fingerprints > no outline 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "d2979bc1",
-    "d2979bc1",
-    "d97f33c1",
-    "d94c53c1",
+    "a5f1b909",
+    "72338109",
+    "4b58d909",
+    "24e71109",
   ],
   "layers": 1,
   "palette": [
@@ -357,6 +367,7 @@ exports[`fingerprints > no outline 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "3c854909",
 }
 `;
 
@@ -373,12 +384,12 @@ exports[`fingerprints > procedural palette with adjustments 1`] = `
     "#ffffff",
   ],
   "frames": [
-    "28d31865",
-    "51261f91",
-    "f56b6f91",
-    "51261f91",
+    "b969a425",
+    "80196425",
+    "e1b42425",
+    "2f846425",
   ],
-  "layers": 2,
+  "layers": 4,
   "palette": [
     "#1d2f38",
     "#346831",
@@ -389,6 +400,7 @@ exports[`fingerprints > procedural palette with adjustments 1`] = `
     "#bcffc8",
     "#f8fffd",
   ],
+  "rest": "f4cee425",
 }
 `;
 
@@ -405,12 +417,12 @@ exports[`fingerprints > procedural palette, cool 1`] = `
     "#58005a",
   ],
   "frames": [
-    "1913ffd8",
-    "72c169d8",
-    "a8a401d8",
-    "ac7d7c20",
+    "dfe25682",
+    "838e280a",
+    "b84e210a",
+    "18dc758a",
   ],
-  "layers": 4,
+  "layers": 7,
   "palette": [
     "#000323",
     "#150018",
@@ -421,6 +433,7 @@ exports[`fingerprints > procedural palette, cool 1`] = `
     "#63004b",
     "#006e4a",
   ],
+  "rest": "907ddeaa",
 }
 `;
 
@@ -437,12 +450,12 @@ exports[`fingerprints > procedural palette, monochrome 1`] = `
     "#9b94a1",
   ],
   "frames": [
-    "31795ba6",
-    "aad1c9a6",
-    "f42e696a",
-    "0f6fadc6",
+    "75aad5c3",
+    "fad99b43",
+    "d8809483",
+    "ad5420fb",
   ],
-  "layers": 4,
+  "layers": 7,
   "palette": [
     "#bdb0ae",
     "#beb2ae",
@@ -453,6 +466,7 @@ exports[`fingerprints > procedural palette, monochrome 1`] = `
     "#c0b8b0",
     "#c0b9b1",
   ],
+  "rest": "a98927fb",
 }
 `;
 
@@ -469,12 +483,12 @@ exports[`fingerprints > procedural palette, pastel 1`] = `
     "#7696b6",
   ],
   "frames": [
-    "33a896d0",
-    "f6a690d0",
-    "b3352d28",
-    "56840fd4",
+    "a8bbed91",
+    "1a9b63d1",
+    "96b36e51",
+    "771e4401",
   ],
-  "layers": 4,
+  "layers": 7,
   "palette": [
     "#937b8c",
     "#8d8187",
@@ -485,6 +499,7 @@ exports[`fingerprints > procedural palette, pastel 1`] = `
     "#939dba",
     "#b8b273",
   ],
+  "rest": "2ca50309",
 }
 `;
 
@@ -501,12 +516,12 @@ exports[`fingerprints > procedural palette, random 1`] = `
     "#cdd5ff",
   ],
   "frames": [
-    "a8ece119",
-    "6b8df919",
-    "f9c4c691",
-    "9dded6b1",
+    "8154774d",
+    "a4f39bad",
+    "bb54646d",
+    "4e78a4d5",
   ],
-  "layers": 4,
+  "layers": 7,
   "palette": [
     "#603c0b",
     "#807c55",
@@ -517,6 +532,7 @@ exports[`fingerprints > procedural palette, random 1`] = `
     "#ffedff",
     "#fff1f4",
   ],
+  "rest": "c3a1dd8d",
 }
 `;
 
@@ -533,12 +549,12 @@ exports[`fingerprints > procedural palette, warm 1`] = `
     "#944f00",
   ],
   "frames": [
-    "505aeb5a",
-    "534db15a",
-    "4eaf27b2",
-    "b04366da",
+    "9df41abf",
+    "d7873fe7",
+    "18abeea7",
+    "9c30f9c7",
   ],
-  "layers": 4,
+  "layers": 7,
   "palette": [
     "#1a0b00",
     "#1a1f00",
@@ -549,6 +565,7 @@ exports[`fingerprints > procedural palette, warm 1`] = `
     "#a13b00",
     "#b34300",
   ],
+  "rest": "bcad4bb7",
 }
 `;
 
@@ -565,12 +582,12 @@ exports[`fingerprints > symmetry 40 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "cd600b4d",
-    "c5243a29",
-    "c5243a29",
-    "cd600b4d",
+    "72abd891",
+    "6a933091",
+    "9d6d2891",
+    "0015d091",
   ],
-  "layers": 3,
+  "layers": 2,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -581,5 +598,6 @@ exports[`fingerprints > symmetry 40 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
+  "rest": "f8f48091",
 }
 `;

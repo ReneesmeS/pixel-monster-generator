@@ -55,10 +55,12 @@ export interface SpriteLayer {
 }
 
 export interface Sprite {
-  /** Size of the grid that holds the sprite, in cells. Outline cells can be one cell outside it. */
+  /** Size of the frame, in pixels. All cells are inside the frame in every animation frame. */
   width: number
   height: number
-  /** The filled cells of the body, after smoothing. */
+  /** The largest offset of the bob animation, in pixels. The frame has this much room above and below the body. */
+  maxBob: number
+  /** The filled cells of the body, after smoothing, in frame coordinates. */
   shape: Grid
   /** Layers in drawing order. Holes come after the body layers. */
   layers: SpriteLayer[]
@@ -70,6 +72,7 @@ export interface Sprite {
 
 export interface SpriteSettings {
   seed: number
+  /** Size of the frame in pixels, from 16 to 128. */
   width: number
   height: number
   colorCount: number

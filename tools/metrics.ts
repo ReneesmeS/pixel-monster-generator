@@ -64,17 +64,23 @@ export function topMinusBottomLightness(sprite: Sprite): number {
   return top / topCount - bottom / bottomCount
 }
 
-/** Number of drawn cells (outline included) outside a grid of width × height cells. */
-export function cellsOutside(layers: SpriteLayer[], width: number, height: number): number {
-  let count = 0
-  for (const layer of layers) {
-    for (const { x, y } of layer.cells) {
-      if (x < 0 || y < 0 || x >= width || y >= height) {
-        count++
+/** Number of drawn cells (outline included) outside the frame, in the worst animation frame. */
+export function cellsOutsideFrame(sprite: Sprite, frameCount: number, motion: number): number {
+  let worst = 0
+  for (let frame = 0; frame < frameCount; frame++) {
+    const offsets = frameOffsets(sprite, { phase: (frame / frameCount) * Math.PI * 2, motion })
+    let count = 0
+    sprite.layers.forEach((layer, index) => {
+      for (const { x, y } of layer.cells) {
+        const fy = y + offsets[index]
+        if (x < 0 || fy < 0 || x >= sprite.width || fy >= sprite.height) {
+          count++
+        }
       }
-    }
+    })
+    worst = Math.max(worst, count)
   }
-  return count
+  return worst
 }
 
 /** The layers made from holes in the body. Some of them are drawn as eyes. */
@@ -86,14 +92,10 @@ export function holeLayers(sprite: Sprite): SpriteLayer[] {
  * True when, in one or more frames, a hole or eye layer has a different offset than its parent
  * body layer. Then the eye moves out of its socket.
  */
-export function holesDrift(sprite: Sprite, frameCount: number, amplitudeMultiplier: number): boolean {
+export function holesDrift(sprite: Sprite, frameCount: number, motion: number): boolean {
   for (let frame = 0; frame < frameCount; frame++) {
-    const phase = (frame / frameCount) * Math.PI * 2
-    const offsets = frameOffsets(sprite.layers, sprite.height, { phase, amplitudeMultiplier })
-    const drift = sprite.layers.some(
-      (layer, index) => layer.kind === 'hole' && offsets[index] !== offsets[layer.parent],
-    )
-    if (drift) {
+    const offsets = frameOffsets(sprite, { phase: (frame / frameCount) * Math.PI * 2, motion })
+    if (sprite.layers.some((layer, index) => layer.kind === 'hole' && offsets[index] !== offsets[layer.parent])) {
       return true
     }
   }

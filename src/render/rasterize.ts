@@ -1,3 +1,4 @@
+import { clamp } from '../core/math.ts'
 import type { Color, Sprite, SpriteCell, SpriteLayer } from '../core/types.ts'
 
 /** RGBA pixels in the same layout as `ImageData`: row-major, 4 bytes per pixel. */
@@ -8,17 +9,13 @@ export interface Raster {
 }
 
 export interface FrameOptions {
-  /** Animation phase in radians. */
+  /** Animation phase in radians. Without a phase, the sprite is drawn in its rest pose. */
   phase?: number
-  /** When false, the layers do not bob. */
-  animate?: boolean
-  /** Scale for the bob amplitude (the "Move Amount" setting). */
-  amplitudeMultiplier?: number
-  /** Empty cells added on each side of the sprite grid. */
-  margin?: number
-  /** Clamp each layer separately so that it stays inside the frame (current app behavior). */
-  clampLayers?: boolean
+  /** Size of the bob animation, as a part of `sprite.maxBob`, from 0 to 1. */
+  motion?: number
 }
+
+export const DEFAULT_MOTION = 1
 
 export const OUTLINE_COLOR: Color = { r: 0, g: 0, b: 0, a: 1 }
 
@@ -38,64 +35,41 @@ export function cellColor(sprite: Sprite, layer: SpriteLayer, cell: SpriteCell):
 }
 
 /**
- * Vertical offset of each layer for one frame, in whole cells.
- * With the default options, this is the bob animation of the original app.
+ * Vertical offset of each layer in one frame, in whole pixels. Each body layer bobs with its own
+ * phase. A hole (or an eye) moves with its parent body layer.
  */
-export function frameOffsets(layers: SpriteLayer[], gridHeight: number, options: FrameOptions = {}): number[] {
-  const phase = options.phase ?? 0
-  const animate = options.animate ?? true
-  const amplitudeMultiplier = options.amplitudeMultiplier ?? 0.5
-  const margin = options.margin ?? 0
-  const clampLayers = options.clampLayers ?? true
-  const frameHeight = Math.max(1, Math.floor(gridHeight)) + margin * 2
-
-  return layers.map((layer) => {
-    const amplitude = ((layer.startTime % 5) + 2) * 5
-    let offset = animate ? Math.sin(phase + layer.startTime) * amplitude * amplitudeMultiplier : 0
-
-    if (clampLayers && layer.cells.length > 0) {
-      let minY = Number.POSITIVE_INFINITY
-      let maxY = Number.NEGATIVE_INFINITY
-      for (const cell of layer.cells) {
-        minY = Math.min(minY, cell.y + margin)
-        maxY = Math.max(maxY, cell.y + margin)
-      }
-      const minOffset = -minY
-      const maxOffset = frameHeight - 1 - maxY
-      if (offset < minOffset) {
-        offset = minOffset
-      } else if (offset > maxOffset) {
-        offset = maxOffset
-      }
-    }
-
-    const rounded = Math.round(offset)
-    return rounded === 0 ? 0 : rounded
+export function frameOffsets(sprite: Sprite, options: FrameOptions = {}): number[] {
+  const { phase } = options
+  if (phase === undefined) {
+    return sprite.layers.map(() => 0)
+  }
+  const amplitude = clamp(options.motion ?? DEFAULT_MOTION, 0, 1) * sprite.maxBob
+  const own = sprite.layers.map((layer) => {
+    const offset = Math.round(amplitude * Math.sin(phase + layer.startTime))
+    return offset === 0 ? 0 : offset
   })
+  return sprite.layers.map((layer, index) => (layer.kind === 'hole' ? own[layer.parent] : own[index]))
 }
 
 /**
- * Draw one frame of a sprite at one pixel per cell, without a browser.
- * Colors with an alpha below 1 use straight-alpha blending and can differ by 1 from a browser canvas.
+ * Draw one frame of a sprite at one pixel per cell. The raster has the size of the sprite frame.
+ * Colors with an alpha below 1 use straight-alpha blending.
  */
 export function rasterizeSprite(sprite: Sprite, options: FrameOptions = {}): Raster {
-  const margin = options.margin ?? 0
-  const width = sprite.width + margin * 2
-  const height = sprite.height + margin * 2
+  const { width, height } = sprite
   const data = new Uint8ClampedArray(width * height * 4)
-  const offsets = frameOffsets(sprite.layers, sprite.height, options)
+  const offsets = frameOffsets(sprite, options)
 
   sprite.layers.forEach((layer, index) => {
     for (const cell of layer.cells) {
-      const x = cell.x + margin
-      const y = cell.y + offsets[index] + margin
+      const x = cell.x
+      const y = cell.y + offsets[index]
       if (x < 0 || y < 0 || x >= width || y >= height) {
         continue
       }
 
       const i = (y * width + x) * 4
       const { r, g, b, a } = cellColor(sprite, layer, cell)
-
       const alpha = Number(a.toFixed(3))
       const sr = Math.round(r * 255)
       const sg = Math.round(g * 255)
