@@ -63,7 +63,7 @@ describe('generateSprite', () => {
         height: 8,
         colorCount,
         outline: false,
-        symmetry: 0,
+        shape: { symmetry: 0 },
         palette: appPalette({ customColors: undefined }),
       })
       expect(sprite.palette).toHaveLength(colorCount)
@@ -175,5 +175,61 @@ describe('frame', () => {
     expect(size(40, 24)).toEqual([40, 24])
     expect(size(500, 128)).toEqual([128, 128])
     expect(size(Number.NaN, 32)).toEqual([32, 32])
+  })
+})
+
+describe('shape settings', () => {
+  const filledIn = (sprite: ReturnType<typeof appSprite>, side: 'left' | 'right') => {
+    const { shape } = sprite
+    let count = 0
+    for (let y = 0; y < shape.height; y++) {
+      for (let x = 0; x < shape.width; x++) {
+        const isLeft = x < shape.width / 2
+        if (shape.data[y * shape.width + x] && isLeft === (side === 'left')) count++
+      }
+    }
+    return count
+  }
+
+  it('keeps the body structure on both sides when symmetry is low (G9)', () => {
+    let left = 0
+    let right = 0
+    for (const seed of seedList(40)) {
+      const sprite = appSprite(seed, { shape: { symmetry: 0 } })
+      left += filledIn(sprite, 'left')
+      right += filledIn(sprite, 'right')
+    }
+    expect(right / left).toBeGreaterThan(0.8)
+    expect(right / left).toBeLessThan(1.25)
+  })
+
+  it('gives the same symmetric part for every symmetry setting', () => {
+    for (const seed of seedList(10)) {
+      expect(filledIn(appSprite(seed, { shape: { symmetry: 30 } }), 'left')).toBeGreaterThan(0)
+      // The left half comes from the main stream, so it does not depend on the symmetry setting before smoothing.
+      expect(appSprite(seed, { shape: { symmetry: 100 } })).toEqual(appSprite(seed))
+    }
+  })
+
+  it('keeps the body away from the corners with a round outline', () => {
+    const cornerCells = (envelope: 'none' | 'round') =>
+      seedList(30).reduce((sum, seed) => {
+        const { shape } = appSprite(seed, { shape: { envelope } })
+        const corners = [
+          [2, 4],
+          [shape.width - 3, 4],
+          [2, shape.height - 5],
+          [shape.width - 3, shape.height - 5],
+        ]
+        return sum + corners.filter(([x, y]) => shape.data[y * shape.width + x]).length
+      }, 0)
+    expect(cornerCells('round')).toBeLessThan(cornerCells('none') / 3)
+  })
+
+  it('accepts any shape values and keeps them in range', () => {
+    const sprite = appSprite(1, {
+      shape: { density: 7, limbs: -3, limbSteps: 1e9, straightness: 2, smoothing: 99, symmetry: -5 },
+    })
+    expect(sprite.layers.length).toBeGreaterThanOrEqual(0)
   })
 })

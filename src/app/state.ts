@@ -1,9 +1,7 @@
 import { deriveSeed } from '../core/rng.ts'
+import { STREAM } from '../core/streams.ts'
 import type { PaletteMode, SpriteSettings } from '../core/types.ts'
 import { type NumberKey, PARAMS, sanitizeChoice, sanitizeNumber, sanitizeToggle, type ToggleKey } from './params.ts'
-
-/** Random stream of the palette seed, when the palette seed comes from the monster seed. */
-const PALETTE_STREAM = 100
 
 export const EXPORT_SCALES = [1, 2, 4, 8]
 
@@ -74,7 +72,7 @@ export function sanitizeState(raw: Record<string, unknown>, base: AppState): App
 
 /** The palette seed that the generator uses: the fixed one, or one from the monster seed. */
 export function effectivePaletteSeed(state: AppState): number {
-  return state.paletteSeed ?? deriveSeed(state.seed, PALETTE_STREAM)
+  return state.paletteSeed ?? deriveSeed(state.seed, STREAM.palette)
 }
 
 /** The start frame as a valid frame index. */
@@ -90,7 +88,7 @@ export function spriteSettings(state: AppState, paletteColors: string[] | undefi
     height: state.height,
     colorCount: state.colors,
     outline: state.outline,
-    symmetry: state.symmetry,
+    shape: { symmetry: state.symmetry },
     palette: {
       mode: state.mode,
       seed: effectivePaletteSeed(state),

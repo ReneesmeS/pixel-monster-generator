@@ -1,8 +1,8 @@
 import type { CellGroup } from './fill.ts'
 import type { SpriteCell, SpriteLayer } from './types.ts'
 
-/** Body groups smaller than this part of the largest group are dropped. */
-const MIN_GROUP_RATIO = 0.25
+/** Body groups smaller than this part of the largest group are dropped (original algorithm). */
+export const DEFAULT_MIN_PART_SIZE = 0.25
 
 /** The pupil is the part of an eye within sqrt(size) * PUPIL_RATIO of its center (original algorithm). */
 const PUPIL_RATIO = 0.3
@@ -45,11 +45,15 @@ function touches(a: SpriteCell[], b: SpriteCell[]): boolean {
 
 /**
  * Turn the groups into drawing layers, with the rules of the original algorithm:
- * - Body groups smaller than 25 % of the largest group are dropped.
+ * - Body groups smaller than `minPartSize` (25 % in the original) of the largest group are dropped.
  * - A hole becomes a layer only when it touches a kept body layer. That layer is its parent.
  * - Some holes become eyes. The center of an eye is its pupil.
  */
-export function buildLayers(bodies: CellGroup[], holes: CellGroup[]): SpriteLayer[] {
+export function buildLayers(
+  bodies: CellGroup[],
+  holes: CellGroup[],
+  minPartSize = DEFAULT_MIN_PART_SIZE,
+): SpriteLayer[] {
   const bodySizes = bodies.map(fillCount)
   const largest = Math.max(0, ...bodySizes)
   const layers: SpriteLayer[] = []
@@ -58,7 +62,7 @@ export function buildLayers(bodies: CellGroup[], holes: CellGroup[]): SpriteLaye
 
   for (let i = bodies.length - 1; i >= 0; i--) {
     const startTime = bodySizes[i] + bodies.length
-    if (bodySizes[i] >= largest * MIN_GROUP_RATIO) {
+    if (bodySizes[i] >= largest * minPartSize) {
       layers.push({ kind: 'body', isEye: false, parent: -1, startTime, cells: bodies[i].cells })
       bodyStartTimes.push(startTime)
     }

@@ -1,3 +1,5 @@
+import type { ShapeSettings } from './shape.ts'
+
 export type PaletteMode = 'random' | 'warm' | 'cool' | 'pastel' | 'monochrome'
 
 /** A color with channels from 0 to 1. */
@@ -77,7 +79,9 @@ export interface SpriteSettings {
   height: number
   colorCount: number
   outline: boolean
-  /** 100 makes a mirrored shape. Lower values change more cells on the right side. */
-  symmetry: number
+  /** Settings of the body shape. A missing value uses the value of the original algorithm. */
+  shape?: Partial<ShapeSettings>
+  /** Body parts smaller than this part of the largest part are dropped (0 to 1). The original value is 0.25. */
+  minPartSize?: number
   palette: PaletteSettings
 }

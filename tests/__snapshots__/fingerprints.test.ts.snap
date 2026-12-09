@@ -582,12 +582,12 @@ exports[`fingerprints > symmetry 40 1`] = `
     "#6ceded",
   ],
   "frames": [
-    "72abd891",
-    "6a933091",
-    "9d6d2891",
-    "0015d091",
+    "0483a6f7",
+    "c3c19ef7",
+    "0483a6f7",
+    "4a65aef7",
   ],
-  "layers": 2,
+  "layers": 3,
   "palette": [
     "#0d001a",
     "#2e0a30",
@@ -598,6 +598,6 @@ exports[`fingerprints > symmetry 40 1`] = `
     "#6cb9c9",
     "#6ceded",
   ],
-  "rest": "f8f48091",
+  "rest": "0483a6f7",
 }
 `;

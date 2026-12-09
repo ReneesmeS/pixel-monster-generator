@@ -17,7 +17,7 @@ interface Case {
 
 const CASES: Case[] = [
   ...[1, 2, 3, 4, 5, 6].map((index) => ({ name: `default settings ${index}`, seed: seedAt(index) })),
-  { name: 'symmetry 40', seed: seedAt(7), sprite: { symmetry: 40 } },
+  { name: 'symmetry 40', seed: seedAt(7), sprite: { shape: { symmetry: 40 } } },
   { name: 'no outline', seed: seedAt(8), sprite: { outline: false } },
   { name: '16 x 16', seed: seedAt(9), sprite: { width: 16, height: 16 } },
   { name: '64 x 48', seed: seedAt(10), sprite: { width: 64, height: 48 } },

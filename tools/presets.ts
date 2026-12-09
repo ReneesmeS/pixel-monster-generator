@@ -24,7 +24,7 @@ export function appPalette(overrides: PaletteSettings = {}): PaletteSettings {
   }
 }
 
-/** A sprite with the default settings of the app: 32 × 32, 8 colors, outline, symmetry 100. */
+/** A sprite with the default settings of the app: 32 × 32, 8 colors, outline, the original shape settings. */
 export function appSprite(
   seed: number,
   overrides: Partial<SpriteSettings> = {},
@@ -36,7 +36,6 @@ export function appSprite(
     height: 32,
     colorCount: 8,
     outline: true,
-    symmetry: 100,
     ...overrides,
     palette: appPalette(palette),
   })

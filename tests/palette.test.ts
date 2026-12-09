@@ -83,7 +83,6 @@ describe('limits and parsing', () => {
       height: 16,
       colorCount: 1000,
       outline: true,
-      symmetry: 100,
       palette: appPalette({ customColors: undefined }),
     })
     expect(sprite.palette).toHaveLength(MAX_COLORS)

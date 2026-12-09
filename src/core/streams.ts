@@ -1,0 +1,16 @@
+/**
+ * The random streams that come from one seed (with `deriveSeed`). Each part of the generator has
+ * its own stream, so that a change in one part does not change the others.
+ */
+export const STREAM = {
+  /** The eye palette, from the palette seed. */
+  eyePalette: 1,
+  /** The independent body that low symmetry mixes in, from the sprite seed. */
+  asymmetry: 2,
+  /** The palette seed, from the monster seed, when the palette seed is not fixed. */
+  palette: 100,
+  /** The first stream for the Auto settings. Each setting adds its own index. */
+  settings: 200,
+  /** The first stream for the quality filter. Each new attempt adds its number. */
+  retry: 1000,
+} as const
