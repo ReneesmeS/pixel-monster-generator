@@ -1,19 +1,26 @@
-// Contact sheet: one PNG with many monsters, plus quality metrics for the same monsters.
+// Contact sheet: one PNG with many monsters, and quality and variety metrics for them.
 // Use it to compare the output before and after a change.
 //
-//   npm run sheet -- [--count 100] [--size 32] [--first 0] [--palette default|procedural|<mode>]
-//                    [--scale 4] [--out out/sheet.png]
+//   npm run sheet -- [--count 100] [--size 32] [--first 0] [--preset auto|classic]
+//                    [--palette auto|berry|<mode>] [--scale 4] [--out out/sheet.png]
 //
+// --preset auto     every Auto setting gets its own value from each seed (the app default)
+// --preset classic  the values of the original algorithm
 // The sheet shows each monster in its rest pose, as "Export PNG" saves it.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { parseArgs } from 'node:util'
-import type { PaletteSettings } from '../src/core/types.ts'
+import { CLASSIC_GENES, type Genes, genesToSettings, resolveGenes } from '../src/core/genome.ts'
+import { generateMonster, measureQuality } from '../src/core/quality.ts'
+import { deriveSeed } from '../src/core/rng.ts'
+import { bodySize } from '../src/core/sprite.ts'
+import { STREAM } from '../src/core/streams.ts'
+import type { PaletteMode, Sprite } from '../src/core/types.ts'
 import { DEFAULT_MOTION, rasterizeSprite } from '../src/render/rasterize.ts'
 import { cellsOutsideFrame, holeLayers, holesDrift, lightness, topMinusBottomLightness } from './metrics.ts'
 import { createRaster, drawScaled, encodePng } from './png.ts'
-import { appSprite, MODES, seedAt } from './presets.ts'
+import { BERRY_NEBULA, MODES, seedAt } from './presets.ts'
 
 const FRAME_COUNT = 16 // app default
 
@@ -22,103 +29,130 @@ const { values } = parseArgs({
     count: { type: 'string', default: '100' },
     size: { type: 'string', default: '32' },
     first: { type: 'string', default: '0' },
-    palette: { type: 'string', default: 'default' },
+    preset: { type: 'string', default: 'auto' },
+    palette: { type: 'string', default: 'auto' },
     scale: { type: 'string', default: '4' },
     out: { type: 'string', default: 'out/sheet.png' },
   },
 })
 
 const count = Math.max(1, Number.parseInt(values.count, 10))
-const size = Math.max(8, Number.parseInt(values.size, 10))
+const size = Math.max(16, Number.parseInt(values.size, 10))
 const first = Math.max(0, Number.parseInt(values.first, 10))
 const scale = Math.max(1, Number.parseInt(values.scale, 10))
+const classic = values.preset === 'classic'
+if (values.palette !== 'auto' && values.palette !== 'berry' && !(MODES as readonly string[]).includes(values.palette)) {
+  throw new Error(`Unknown palette "${values.palette}". Use auto, berry or one of: ${MODES.join(', ')}.`)
+}
 
-function paletteFor(name: string): PaletteSettings {
-  if (name === 'default') {
-    return {}
-  }
-  const mode = name === 'procedural' ? 'random' : name
-  if (!(MODES as readonly string[]).includes(mode)) {
-    throw new Error(`Unknown palette "${name}". Use default, procedural or one of: ${MODES.join(', ')}.`)
-  }
-  return { mode, customColors: undefined }
+function monsterFor(seed: number): { sprite: Sprite; attempt: number; genes: Genes } {
+  const pinned: Partial<Genes> = (MODES as readonly string[]).includes(values.palette)
+    ? { mode: values.palette as PaletteMode }
+    : {}
+  const genes = classic ? { ...CLASSIC_GENES, ...pinned } : resolveGenes(seed, pinned)
+  const settings = genesToSettings(genes, {
+    seed,
+    width: size,
+    height: size,
+    outline: true,
+    palette: {
+      seed: deriveSeed(seed, STREAM.palette),
+      customColors: values.palette === 'berry' ? BERRY_NEBULA : undefined,
+    },
+  })
+  return { ...generateMonster(settings), genes }
 }
 
 const columns = Math.min(10, count)
 const rows = Math.ceil(count / columns)
-const frame = size
 const gap = 4
-const tile = frame * scale
+const tile = size * scale
 const sheet = createRaster(columns * (tile + gap) + gap, rows * (tile + gap) + gap, [255, 255, 255, 255])
 
-const totals = {
-  litFromAbove: 0,
-  outsideFrame: 0,
-  withHoles: 0,
-  holesDrift: 0,
-  sameEyePalette: 0,
-  drawnArea: 0,
-  layers: 0,
-  paletteLightness: 0,
-  paletteNearBlack: 0,
-  paletteEntries: 0,
-}
+const totals = { lit: 0, outside: 0, withHoles: 0, drift: 0, sameEyes: 0, retried: 0, failed: 0, layers: 0, holes: 0 }
+const fills: number[] = []
+const aspects: number[] = []
+const lightnesses: number[] = []
+const masks: Uint8Array[] = []
+const envelopes = new Map<string, number>()
 
 for (let i = 0; i < count; i++) {
-  const seed = seedAt(first + i)
-  const palette = paletteFor(values.palette)
-  palette.seed = seed // a different palette for each monster when the palette is procedural
-  const sprite = appSprite(seed, { width: size, height: size }, palette)
-
+  const { sprite, attempt, genes } = monsterFor(seedAt(first + i))
   const image = rasterizeSprite(sprite)
 
   const left = gap + (i % columns) * (tile + gap)
   const top = gap + Math.floor(i / columns) * (tile + gap)
-  const background = createRaster(frame, frame, [216, 216, 220, 255])
-  drawScaled(sheet, background, left, top, scale)
+  drawScaled(sheet, createRaster(size, size, [216, 216, 220, 255]), left, top, scale)
   drawScaled(sheet, image, left, top, scale)
 
-  totals.litFromAbove += topMinusBottomLightness(sprite) > 0 ? 1 : 0
-  totals.outsideFrame += cellsOutsideFrame(sprite, FRAME_COUNT, DEFAULT_MOTION) > 0 ? 1 : 0
+  const quality = measureQuality(sprite)
+  totals.lit += topMinusBottomLightness(sprite) > 0 ? 1 : 0
+  totals.outside += cellsOutsideFrame(sprite, FRAME_COUNT, DEFAULT_MOTION) > 0 ? 1 : 0
   if (holeLayers(sprite).length > 0) {
     totals.withHoles++
-    totals.holesDrift += holesDrift(sprite, FRAME_COUNT, DEFAULT_MOTION) ? 1 : 0
+    totals.drift += holesDrift(sprite, FRAME_COUNT, DEFAULT_MOTION) ? 1 : 0
   }
-  totals.sameEyePalette += JSON.stringify(sprite.eyePalette) === JSON.stringify(sprite.palette) ? 1 : 0
-  let drawn = 0
-  for (let p = 3; p < image.data.length; p += 4) {
-    drawn += image.data[p] > 0 ? 1 : 0
-  }
-  totals.drawnArea += drawn / (frame * frame)
-  totals.layers += sprite.layers.length
-  for (const color of sprite.palette) {
-    const value = lightness(color)
-    totals.paletteLightness += value
-    totals.paletteNearBlack += value < 0.15 ? 1 : 0
-    totals.paletteEntries++
-  }
+  totals.sameEyes += JSON.stringify(sprite.eyePalette) === JSON.stringify(sprite.palette) ? 1 : 0
+  totals.retried += attempt > 0 ? 1 : 0
+  totals.failed += quality.penalty > 0 ? 1 : 0
+  totals.layers += sprite.layers.filter((layer) => layer.kind === 'body').length
+  totals.holes += holeLayers(sprite).length
+  fills.push(quality.fill)
+  aspects.push(quality.spanX / Math.max(quality.spanY, 0.01))
+  lightnesses.push(...sprite.palette.map(lightness))
+  masks.push(sprite.shape.data)
+  envelopes.set(genes.envelope, (envelopes.get(genes.envelope) ?? 0) + 1)
 }
 
 mkdirSync(dirname(values.out), { recursive: true })
 writeFileSync(values.out, encodePng(sheet))
 
+// Silhouette overlap: intersection over union of the body masks, for all pairs. Lower is more varied.
+let overlap = 0
+let pairs = 0
+for (let a = 0; a < masks.length; a++) {
+  for (let b = a + 1; b < masks.length; b++) {
+    let both = 0
+    let either = 0
+    for (let i = 0; i < masks[a].length; i++) {
+      both += masks[a][i] & masks[b][i]
+      either += masks[a][i] | masks[b][i]
+    }
+    overlap += either > 0 ? both / either : 0
+    pairs++
+  }
+}
+
+const mean = (list: number[]) => list.reduce((sum, value) => sum + value, 0) / Math.max(1, list.length)
+const spread = (list: number[]) => Math.sqrt(mean(list.map((value) => (value - mean(list)) ** 2)))
 const percent = (part: number, whole: number) => `${((100 * part) / Math.max(1, whole)).toFixed(1)}%`
+const body = bodySize(size, size)
 const report: Array<[string, string]> = [
-  ['Lit from above (top edges lighter than bottom edges)', percent(totals.litFromAbove, count)],
-  ['Cells outside the frame in an animation frame', percent(totals.outsideFrame, count)],
+  ['Lit from above (top edges lighter than bottom edges)', percent(totals.lit, count)],
+  ['Cells outside the frame in an animation frame', percent(totals.outside, count)],
+  [`Eyes or holes that leave their body (of ${totals.withHoles} with holes)`, percent(totals.drift, totals.withHoles)],
+  ['Eye palette identical to body palette', percent(totals.sameEyes, count)],
+  ['Quality filter: needed another attempt', percent(totals.retried, count)],
+  ['Quality filter: still outside the limits', percent(totals.failed, count)],
+  ['Body fill (part of the body grid): mean / spread', `${mean(fills).toFixed(2)} / ${spread(fills).toFixed(2)}`],
+  ['Body width / height: mean / spread', `${mean(aspects).toFixed(2)} / ${spread(aspects).toFixed(2)}`],
+  ['Body parts per monster (mean)', (totals.layers / count).toFixed(1)],
+  ['Holes and eyes per monster (mean)', (totals.holes / count).toFixed(1)],
+  ['Silhouette overlap between monsters (lower is more varied)', (overlap / Math.max(1, pairs)).toFixed(3)],
+  ['Palette lightness: mean / spread', `${mean(lightnesses).toFixed(2)} / ${spread(lightnesses).toFixed(2)}`],
   [
-    `Eyes or holes that leave their body (of ${totals.withHoles} with holes)`,
-    percent(totals.holesDrift, totals.withHoles),
+    'Outlines (envelopes)',
+    [...envelopes.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, n]) => `${name} ${n}`)
+      .join(', '),
   ],
-  ['Eye palette identical to body palette', percent(totals.sameEyePalette, count)],
-  ['Mean drawn area of the frame', percent(totals.drawnArea, count)],
-  ['Mean layers per monster', (totals.layers / count).toFixed(1)],
-  ['Mean palette lightness', (totals.paletteLightness / totals.paletteEntries).toFixed(2)],
-  ['Near-black palette entries (lightness below 0.15)', percent(totals.paletteNearBlack, totals.paletteEntries)],
 ]
 
 console.log(`Contact sheet: ${values.out}`)
-console.log(`${count} monsters, ${size} x ${size}, palette ${values.palette}, rest pose, seeds from index ${first}`)
+console.log(
+  `${count} monsters, ${size} x ${size} (body ${body.width} x ${body.height}), preset ${classic ? 'classic' : 'auto'}, palette ${values.palette}, seeds from index ${first}`,
+)
 for (const [label, value] of report) {
-  console.log(`  ${label.padEnd(64)} ${value.padStart(7)}`)
+  console.log(`  ${label.padEnd(62)} ${value}`)
 }

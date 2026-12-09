@@ -44,6 +44,13 @@ export function maxBobFor(height: number): number {
   return Math.max(1, Math.round(height / 16))
 }
 
+/** The size of the body grid in a frame: room for the outline on each side and for the bob above and below. */
+export function bodySize(frameWidth: number, frameHeight: number): { width: number; height: number } {
+  const width = clampFrameSize(frameWidth)
+  const height = clampFrameSize(frameHeight)
+  return { width: width - 2, height: height - 2 - maxBobFor(height) * 2 }
+}
+
 /**
  * Generate one sprite for a frame of `width` × `height` pixels. The same settings always give
  * the same sprite. The body leaves room for the outline (1 pixel on each side) and for the
@@ -55,8 +62,7 @@ export function generateSprite(settings: SpriteSettings): Sprite {
   const maxBob = maxBobFor(height)
   const colorCount = clampColorCount(settings.colorCount)
 
-  const bodyWidth = width - 2
-  const bodyHeight = height - 2 - maxBob * 2
+  const { width: bodyWidth, height: bodyHeight } = bodySize(width, height)
   const body = generateShape(
     bodyWidth,
     bodyHeight,

@@ -41,7 +41,7 @@ const DEATH_LIMIT = 4
 
 /** How strongly the envelope keeps cells at a position (0 to 1). `u` and `v` go from -1 to 1. */
 function envelopeAt(envelope: Envelope, u: number, v: number): number {
-  const edge = (distance: number) => clamp((1.05 - distance) / 0.45, 0, 1)
+  const edge = (distance: number) => clamp((1.12 - distance) / 0.4, 0, 1)
   switch (envelope) {
     case 'none':
       return 1
