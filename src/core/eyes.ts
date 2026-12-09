@@ -47,9 +47,15 @@ export function eyeDiameter(size: number, frameWidth: number, frameHeight: numbe
 
 // Placement ----------------------------------------------------------------------------------
 
-/** A placed eye. The right eye of a mirrored pair is `right`; an eye on the center axis is `center`. */
+/** A placed eye, and its side of the face: left of the center axis, right of it, or on it. */
 export interface PlacedEye extends Box {
-  side: 'left' | 'right' | 'center' | 'free'
+  side: 'left' | 'right' | 'center'
+}
+
+/** The side of the face of a box, from its position. */
+function sideOf(x: number, size: number, width: number): PlacedEye['side'] {
+  const center = 2 * x + size
+  return center < width ? 'left' : center > width ? 'right' : 'center'
 }
 
 /** Candidates with a score within this value of the best score are equally good. */
@@ -65,10 +71,14 @@ function pick<T extends { score: number }>(candidates: T[], rng: SeededRng): T |
   return near[rng.randi(near.length)]
 }
 
+/** The height of a box center in the body: 0 at the top of the area, 1 at the bottom. */
+function heightIn(area: Area, y: number, size: number): number {
+  return (y + size / 2 - area.minY) / Math.max(1, area.maxY - area.minY + 1)
+}
+
 /** 0 at the preferred eye line, negative above and below it. */
 function heightScore(area: Area, y: number, size: number): number {
-  const t = (y + size / 2 - area.minY) / Math.max(1, area.maxY - area.minY + 1)
-  return -Math.abs(t - EYE_LINE)
+  return -Math.abs(heightIn(area, y, size) - EYE_LINE)
 }
 
 /**
@@ -164,16 +174,80 @@ function layoutFree(area: Area, count: number, size: number, margin: number, rng
     }
     const choice = pick(candidates, rng)
     if (!choice) break
-    eyes.push({ x: choice.x, y: choice.y, size, side: 'free' })
+    eyes.push({ x: choice.x, y: choice.y, size, side: sideOf(choice.x, size, area.width) })
   }
   return eyes
 }
 
 /**
- * Place the eyes. `areas` are in order of preference (for example: the largest body part, then
- * all body parts). The fallbacks are, in this order: the next area, no margin around the eyes,
- * smaller eyes, fewer eyes, and at last eyes that are not mirrored. A result has no eyes only
- * when the count is 0 or when no area has room for 1 pixel.
+ * All eyes on one row, centered on the axis, with gaps of at least 1 pixel. With an odd count,
+ * the middle eye is on the axis, so the eye width needs the parity of the frame width. With an
+ * even count, the middle gap is 1 pixel wider when the row would not be centered.
+ */
+function layoutRow(area: Area, count: number, size: number, margin: number, rng: SeededRng): PlacedEye[] | undefined {
+  const { width, height } = area
+  const eyeSize = count % 2 === 1 && (width - size) % 2 !== 0 ? (size > 1 ? size - 1 : size + 1) : size
+  const gap = Math.max(1, Math.round(eyeSize / 2))
+  const middle = count % 2 === 0 ? count / 2 - 1 : -1
+  let total = count * eyeSize + (count - 1) * gap
+  const middleGap = (width - total) % 2 !== 0 ? gap + 1 : gap
+  total += middleGap - gap
+  if (total > width) return undefined
+  const xs: number[] = []
+  for (let i = 0, x = (width - total) / 2; i < count; i++) {
+    xs.push(x)
+    x += eyeSize + (i === middle ? middleGap : gap)
+  }
+  const candidates: Array<{ y: number; score: number }> = []
+  for (let y = 0; y + eyeSize <= height; y++) {
+    if (xs.every((x) => area.fits({ x, y, size: eyeSize }, margin))) {
+      candidates.push({ y, score: heightScore(area, y, eyeSize) })
+    }
+  }
+  const choice = pick(candidates, rng)
+  if (!choice) return undefined
+  return xs.map((x) => ({ x, y: choice.y, size: eyeSize, side: sideOf(x, eyeSize, width) }))
+}
+
+/**
+ * Eyes at random positions that fit, with gaps of at least 1 pixel, not mirrored. A position in
+ * the upper 70 % of the body is more likely. Returns undefined when not all eyes fit.
+ */
+function layoutScattered(
+  area: Area,
+  count: number,
+  size: number,
+  margin: number,
+  rng: SeededRng,
+): PlacedEye[] | undefined {
+  const eyes: PlacedEye[] = []
+  for (let i = 0; i < count; i++) {
+    const all: Box[] = []
+    const upper: Box[] = []
+    for (let y = 0; y + size <= area.height; y++) {
+      for (let x = 0; x + size <= area.width; x++) {
+        const box = { x, y, size }
+        if (!area.fits(box, margin) || eyes.some((eye) => boxesTouch(eye, box))) continue
+        all.push(box)
+        if (heightIn(area, y, size) <= 0.7) upper.push(box)
+      }
+    }
+    const pool = upper.length > 0 ? upper : all
+    if (pool.length === 0) return undefined
+    const box = pool[rng.randi(pool.length)]
+    eyes.push({ ...box, side: sideOf(box.x, size, area.width) })
+  }
+  return eyes
+}
+
+const LAYOUTS = { symmetric: layoutSymmetric, row: layoutRow, scattered: layoutScattered }
+
+/**
+ * Place the eyes with the arrangement of the settings. `areas` are in order of preference (for
+ * example: the largest body part, then all body parts). The fallbacks are, in this order: the
+ * next area, no margin around the eyes, smaller eyes, fewer eyes, and at last eyes one by one,
+ * without an arrangement. A result has no eyes only when the count is 0 or when no area has
+ * room for 1 pixel.
  */
 export function placeEyes(
   areas: Area[],
@@ -191,14 +265,14 @@ export function placeEyes(
     for (const area of usable) {
       for (let size = startSize.get(area) ?? 1; size >= 1; size--) {
         for (const margin of [1, 0]) {
-          const placed = layoutSymmetric(area, count, size, margin, rng)
+          const placed = LAYOUTS[eyes.layout](area, count, size, margin, rng)
           if (placed) return placed
         }
       }
     }
   }
 
-  // No mirrored arrangement fits: place the eyes one by one, in the last (largest) area.
+  // The arrangement does not fit: place the eyes one by one, in the last (largest) area.
   const area = usable[usable.length - 1]
   let best: PlacedEye[] = []
   for (let size = startSize.get(area) ?? 1; size >= 1; size--) {
@@ -216,16 +290,23 @@ export function placeEyes(
 interface EyePixel {
   dx: number
   dy: number
+  /** `lid` uses the body color under the eye (its shade comes from the body). */
   role: CellRole
   shade: number
 }
 
 /** True when the cell (i, j) of a size × size box is in the circle of that box. */
 function inCircle(i: number, j: number, size: number): boolean {
+  if (i < 0 || j < 0 || i >= size || j >= size) return false
   if (size <= 2) return true
   const dx = i + 0.5 - size / 2
   const dy = j + 0.5 - size / 2
   return dx * dx + dy * dy <= (size / 2) ** 2 - 0.3
+}
+
+/** True when the cell is part of an eye of `size` pixels: a square up to 3 pixels, a circle from 4 pixels. */
+function inEye(i: number, j: number, size: number): boolean {
+  return size <= 3 ? i >= 0 && j >= 0 && i < size && j < size : inCircle(i, j, size)
 }
 
 /** The integer nearest to `target` (1 or more) that has the parity of `size`, so that it is centered in `size`. */
@@ -237,26 +318,30 @@ function centeredSize(target: number, size: number): number {
   return best
 }
 
+/** The shades of the eye palette that the styles use. */
+function eyeShades(colors: number) {
+  return {
+    light: colors - 1,
+    shadow: Math.max(0, colors - 2),
+    bright: Math.round((colors - 1) * 0.75),
+    iris: Math.round((colors - 1) / 2),
+  }
+}
+
 /**
- * A round eye of `size` pixels: sclera, iris, pupil and a highlight, with the shades of an eye
- * palette of `colors` colors. Small eyes have fewer parts: 1 pixel is a pupil; 2 pixels are a
- * row of sclera above a row of pupil; 3 pixels are a square of sclera around a pupil (with an
- * outline, a cross shape looks like a checkerboard).
+ * A round eye: sclera, iris, pupil and a highlight. Small eyes have fewer parts: 1 pixel is a
+ * pupil; 2 pixels are a row of sclera above a row of pupil; 3 pixels are a square of sclera
+ * around a pupil (with an outline, a cross shape looks like a checkerboard).
  */
 function roundEye(size: number, colors: number): EyePixel[] {
-  const light = colors - 1
-  const shadow = Math.max(0, colors - 2)
-  const iris = Math.round((colors - 1) / 2)
+  const { light, shadow, iris } = eyeShades(colors)
   if (size === 1) return [{ dx: 0, dy: 0, role: 'pupil', shade: iris }]
   if (size === 2) {
-    return [
-      { dx: 0, dy: 0, role: 'fill', shade: light },
-      { dx: 1, dy: 0, role: 'fill', shade: light },
-      { dx: 0, dy: 1, role: 'pupil', shade: iris },
-      { dx: 1, dy: 1, role: 'pupil', shade: iris },
-    ]
+    return [0, 1].flatMap((dx) => [
+      { dx, dy: 0, role: 'fill' as const, shade: light },
+      { dx, dy: 1, role: 'pupil' as const, shade: iris },
+    ])
   }
-
   const irisSize = size === 3 ? 1 : centeredSize(size * 0.65, size)
   const pupilSize = size === 3 ? 1 : centeredSize(size * 0.3, size)
   const irisStart = (size - irisSize) / 2
@@ -265,29 +350,127 @@ function roundEye(size: number, colors: number): EyePixel[] {
   const pixels: EyePixel[] = []
   for (let dy = 0; dy < size; dy++) {
     for (let dx = 0; dx < size; dx++) {
-      if (size > 3 && !inCircle(dx, dy, size)) continue
-      const inPupil =
-        inCircle(dx - pupilStart, dy - pupilStart, pupilSize) && inBox(dx - pupilStart, dy - pupilStart, pupilSize)
-      const inIris =
-        inCircle(dx - irisStart, dy - irisStart, irisSize) && inBox(dx - irisStart, dy - irisStart, irisSize)
-      if (inPupil && dx - pupilStart < highlight && dy - pupilStart < highlight) {
+      if (!inEye(dx, dy, size)) continue
+      const px = dx - pupilStart
+      const py = dy - pupilStart
+      if (inCircle(px, py, pupilSize) && px < highlight && py < highlight) {
         pixels.push({ dx, dy, role: 'fill', shade: light })
-      } else if (inPupil) {
+      } else if (inCircle(px, py, pupilSize)) {
         pixels.push({ dx, dy, role: 'pupil', shade: iris })
-      } else if (inIris) {
+      } else if (inCircle(dx - irisStart, dy - irisStart, irisSize)) {
         pixels.push({ dx, dy, role: 'fill', shade: iris })
       } else {
         // The lower part of the sclera is a little darker, as the light comes from above.
-        pixels.push({ dx, dy, role: 'fill', shade: size >= 5 && dy + 0.5 > size / 2 + 0.5 ? shadow : light })
+        pixels.push({ dx, dy, role: 'fill', shade: size >= 5 && dy > size / 2 ? shadow : light })
       }
     }
   }
   return pixels
 }
 
-function inBox(i: number, j: number, size: number): boolean {
-  return i >= 0 && j >= 0 && i < size && j < size
+/** A bead eye: a dark pupil with a highlight in its upper left part, and no sclera. */
+function dotEye(size: number, colors: number): EyePixel[] {
+  const { light, iris } = eyeShades(colors)
+  const spot = size <= 3 ? 0 : 1
+  const highlight = size === 1 ? 0 : Math.max(1, Math.round(size / 5))
+  const pixels: EyePixel[] = []
+  for (let dy = 0; dy < size; dy++) {
+    for (let dx = 0; dx < size; dx++) {
+      if (!inEye(dx, dy, size)) continue
+      const isHighlight = dx >= spot && dy >= spot && dx < spot + highlight && dy < spot + highlight
+      pixels.push(isHighlight ? { dx, dy, role: 'fill', shade: light } : { dx, dy, role: 'pupil', shade: iris })
+    }
+  }
+  return pixels
 }
+
+/**
+ * A slit eye: a bright iris with a vertical pupil of 1 pixel. With an even size, the slit is one
+ * pixel left of the center, and the right eye of a pair is mirrored.
+ */
+function slitEye(size: number, colors: number, side: PlacedEye['side']): EyePixel[] {
+  if (size <= 2) return roundEye(size, colors)
+  const { bright, iris } = eyeShades(colors)
+  const left = Math.floor((size - 1) / 2)
+  const column = side === 'right' ? size - 1 - left : left
+  const top = size === 3 ? 0 : 1
+  const pixels: EyePixel[] = []
+  for (let dy = 0; dy < size; dy++) {
+    for (let dx = 0; dx < size; dx++) {
+      if (!inEye(dx, dy, size)) continue
+      const isSlit = dx === column && dy >= top && dy < size - top
+      pixels.push(isSlit ? { dx, dy, role: 'pupil', shade: iris } : { dx, dy, role: 'fill', shade: bright })
+    }
+  }
+  return pixels
+}
+
+/** A glowing eye: a saturated rim, a bright inside and a light center, with no pupil. */
+function glowEye(size: number, colors: number): EyePixel[] {
+  const { light, bright, iris } = eyeShades(colors)
+  if (size <= 2) {
+    return Array.from({ length: size * size }, (_, i) => ({
+      dx: i % size,
+      dy: Math.floor(i / size),
+      role: 'fill',
+      shade: light,
+    }))
+  }
+  const innerSize = size === 3 ? 1 : centeredSize(size * 0.65, size)
+  const coreSize = size === 3 ? 1 : centeredSize(size * 0.3, size)
+  const innerStart = (size - innerSize) / 2
+  const coreStart = (size - coreSize) / 2
+  const pixels: EyePixel[] = []
+  for (let dy = 0; dy < size; dy++) {
+    for (let dx = 0; dx < size; dx++) {
+      if (!inEye(dx, dy, size)) continue
+      let shade = iris
+      if (inCircle(dx - coreStart, dy - coreStart, coreSize)) shade = light
+      else if (size > 3 && inCircle(dx - innerStart, dy - innerStart, innerSize)) shade = bright
+      pixels.push({ dx, dy, role: 'fill', shade })
+    }
+  }
+  return pixels
+}
+
+/** Cover the cells of an eye where `covered(dx, dy)` is true with a lid (the body color). */
+function withLid(pixels: EyePixel[], covered: (dx: number, dy: number) => boolean): EyePixel[] {
+  return pixels.map((pixel) => (covered(pixel.dx, pixel.dy) ? { ...pixel, role: 'lid', shade: -1 } : pixel))
+}
+
+/** The height of an angry lid at column dx: low on the outer side, high on the side of the face center. */
+function angryLidHeight(dx: number, size: number, side: PlacedEye['side']): number {
+  const half = size / 2
+  if (side === 'center') {
+    const middle = (size - 1) / 2
+    return Math.round((1 - Math.abs(dx - middle) / Math.max(0.5, middle)) * half)
+  }
+  const inner = side === 'right' ? size - 1 - dx : dx
+  return Math.round((inner / Math.max(1, size - 1)) * half)
+}
+
+/** The pixels of one eye, in the eye box. The right eye of a pair is mirrored where the style is not symmetric. */
+export function eyePixels(style: EyeStyle, size: number, colors: number, side: PlacedEye['side']): EyePixel[] {
+  switch (style) {
+    case 'dot':
+      return dotEye(size, colors)
+    case 'slit':
+      return slitEye(size, colors, side)
+    case 'glow':
+      return glowEye(size, colors)
+    case 'sleepy': {
+      const lid = Math.max(1, Math.round(size / 3))
+      return size === 1 ? roundEye(size, colors) : withLid(roundEye(size, colors), (_, dy) => dy < lid)
+    }
+    case 'angry':
+      return withLid(roundEye(size, colors), (dx, dy) => dy < angryLidHeight(dx, size, side))
+    default:
+      return roundEye(size, colors)
+  }
+}
+
+/** Bead eyes are dark at the edge, so an outline would only make them larger. */
+const hasOutline = (style: EyeStyle) => style !== 'dot'
 
 /** Outline cells around a set of eye cells: the 4 neighbors that are not part of the eye. */
 function outlineAround(cells: SpriteCell[]): SpriteCell[] {
@@ -330,10 +513,14 @@ export function eyeLayers(
 
   // The body part of each cell (-1 for none), without the cells that holes and their outlines cover.
   const owner = new Int16Array(frameWidth * frameHeight).fill(-1)
+  const bodyShade = new Int16Array(frameWidth * frameHeight)
   const inFrame = (cell: SpriteCell) => cell.x >= 0 && cell.y >= 0 && cell.x < frameWidth && cell.y < frameHeight
   for (const index of bodyIndices) {
     for (const cell of layers[index].cells) {
-      if (cell.role === 'fill' && inFrame(cell)) owner[cell.y * frameWidth + cell.x] = index
+      if (cell.role === 'fill' && inFrame(cell)) {
+        owner[cell.y * frameWidth + cell.x] = index
+        bodyShade[cell.y * frameWidth + cell.x] = cell.shade
+      }
     }
   }
   for (const layer of layers) {
@@ -355,19 +542,22 @@ export function eyeLayers(
   const placed = placeEyes(areas, eyes, frameWidth, frameHeight, rng)
 
   return placed.map((eye) => {
-    const cells: SpriteCell[] = roundEye(eye.size, eyeColors).map(({ dx, dy, role, shade }) => ({
-      x: eye.x + dx,
-      y: eye.y + dy,
-      role,
-      shade,
-    }))
+    const cells: SpriteCell[] = eyePixels(eyes.style, eye.size, eyeColors, eye.side).map(({ dx, dy, role, shade }) => {
+      const x = eye.x + dx
+      const y = eye.y + dy
+      return { x, y, role, shade: role === 'lid' ? bodyShade[y * frameWidth + x] : shade }
+    })
+    // Lids first, then the outline (it makes the edge of a lid dark), then the open part of the eye.
+    const lid = cells.filter((cell) => cell.role === 'lid')
+    const open = cells.filter((cell) => cell.role !== 'lid')
+    const ring = outline && hasOutline(eyes.style) ? outlineAround(open) : []
     return {
       kind: 'eye',
       isEye: true,
       // An eye box is inside one body part (its cells are connected), so any of its cells gives the part.
       parent: owner[eye.y * frameWidth + eye.x],
       startTime: 0,
-      cells: outline ? [...outlineAround(cells), ...cells] : cells,
+      cells: [...lid, ...ring, ...open],
     }
   })
 }

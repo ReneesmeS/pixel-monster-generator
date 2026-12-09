@@ -35,9 +35,10 @@ export interface Grid {
 
 /**
  * How a cell gets its color: from the palette of its layer (`fill`), as the outline color (`outline`),
- * or as a dark version of the eye palette (`pupil`, the center of an eye).
+ * as a dark version of the eye palette (`pupil`, the center of an eye), or from the body palette
+ * (`lid`, a part of an eye that a lid covers).
  */
-export type CellRole = 'fill' | 'outline' | 'pupil'
+export type CellRole = 'fill' | 'outline' | 'pupil' | 'lid'
 
 export interface SpriteCell {
   x: number

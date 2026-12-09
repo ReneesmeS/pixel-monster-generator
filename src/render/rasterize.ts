@@ -27,6 +27,10 @@ export function cellColor(sprite: Sprite, layer: SpriteLayer, cell: SpriteCell):
   if (cell.role === 'outline') {
     return OUTLINE_COLOR
   }
+  if (cell.role === 'lid') {
+    // A lid covers part of an eye with the body color under it.
+    return sprite.palette[cell.shade]
+  }
   const palette = layer.kind === 'body' ? sprite.palette : layer.isEye ? sprite.eyePalette : sprite.accentPalette
   const color = palette[cell.shade]
   if (cell.role === 'pupil') {

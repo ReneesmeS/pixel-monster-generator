@@ -89,13 +89,13 @@ Eyes are a new layer kind, `eye`, drawn after the holes. Each eye is a d × d te
 The styles:
 
 - **Round:** sclera, iris and a round pupil.
-- **Dot:** a dark pupil with a highlight, no sclera (a bead eye).
+- **Dot:** a dark pupil with a highlight, no sclera and no outline (a bead eye).
 - **Slit:** sclera and a vertical pupil of 1 pixel (d of 3 or more).
 - **Glow:** iris colors and a light center, no pupil.
 - **Sleepy:** round, with a lid on the upper third.
 - **Angry:** round, with a slanted lid. The right eye has the mirrored lid.
 
-At 1 or 2 pixels, every style is a dark dot, or a dot with a highlight. A test makes sure that each style keeps its look at its smallest size.
+At 1 pixel, every style is one pixel: a pupil, or a light pixel for the glow style. At 2 and 3 pixels, the styles have fewer parts. A test makes sure that each style keeps its look at 4 pixels, and that every style fits its box at every size.
 
 ### Blink
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { type EyeSettings, eyeDiameter, placeEyes, sanitizeEyes } from '../src/core/eyes.ts'
+import { EYE_STYLES, type EyeSettings, eyeDiameter, eyePixels, placeEyes, sanitizeEyes } from '../src/core/eyes.ts'
 import { DEFAULT_LOCKS, genesToSettings, resolveGenes } from '../src/core/genome.ts'
 import { Area, boxesTouch } from '../src/core/placement.ts'
 import { SeededRng } from '../src/core/rng.ts'
 import { generateSprite } from '../src/core/sprite.ts'
 import type { Sprite, SpriteLayer, SpriteSettings } from '../src/core/types.ts'
-import { frameOffsets } from '../src/render/rasterize.ts'
+import { cellColor, frameOffsets } from '../src/render/rasterize.ts'
 import { seedList } from '../tools/presets.ts'
 
 const ROUND: EyeSettings = { count: 2, size: 3, style: 'round', layout: 'symmetric', blink: false }
@@ -99,9 +99,11 @@ describe('eye placement', () => {
   })
 
   it('places an eye that is not mirrored when no mirrored arrangement fits', () => {
+    // The area is left of the axis (x 1..4 of 12), so neither an eye on the axis nor a pair fits.
     const eyes = placeEyes([rectangle(12, 8, 1, 1, 4, 5)], { ...ROUND, count: 1 }, 32, 32, rng())
     expect(eyes).toHaveLength(1)
-    expect(eyes[0].side).toBe('free')
+    expect(eyes[0].side).toBe('left')
+    expect(eyes[0].x + eyes[0].size).toBeLessThanOrEqual(5)
   })
 
   it('scales the eye size with the square root of the frame size', () => {
@@ -222,5 +224,106 @@ describe('placed eyes', () => {
   it('gives the same eyes for the same settings', () => {
     const settings = settingsFor(seedList(3)[2], { ...ROUND, count: 5 })
     expect(generateSprite(settings)).toEqual(generateSprite(settings))
+  })
+})
+
+describe('eye styles', () => {
+  const roles = (pixels: ReturnType<typeof eyePixels>, role: string) => pixels.filter((pixel) => pixel.role === role)
+
+  it('draws every style inside its box, at every size', () => {
+    for (const style of EYE_STYLES) {
+      for (let size = 1; size <= 6; size++) {
+        for (const side of ['left', 'right', 'center'] as const) {
+          const pixels = eyePixels(style, size, 8, side)
+          expect(pixels.length).toBeGreaterThan(0)
+          for (const { dx, dy } of pixels) {
+            expect(dx >= 0 && dy >= 0 && dx < size && dy < size).toBe(true)
+          }
+          // Each cell once.
+          expect(new Set(pixels.map(({ dx, dy }) => `${dx},${dy}`)).size).toBe(pixels.length)
+        }
+      }
+    }
+  })
+
+  it('keeps the look of each style at 4 pixels', () => {
+    const at = (style: (typeof EYE_STYLES)[number], side: 'left' | 'right' | 'center' = 'left') =>
+      eyePixels(style, 4, 8, side)
+    // Round: a pupil and a light highlight. Dot: no sclera, only the pupil and its highlight.
+    expect(roles(at('round'), 'pupil').length).toBeGreaterThan(0)
+    expect(roles(at('dot'), 'fill')).toHaveLength(1)
+    // Slit: the pupil is one column. Glow: no pupil.
+    expect(new Set(roles(at('slit'), 'pupil').map((pixel) => pixel.dx)).size).toBe(1)
+    expect(roles(at('glow'), 'pupil')).toHaveLength(0)
+    // Sleepy: a lid on the top row. Angry: a lid on the inner side, mirrored for the right eye.
+    expect(roles(at('sleepy'), 'lid').every((pixel) => pixel.dy === 0)).toBe(true)
+    expect(roles(at('sleepy'), 'lid').length).toBeGreaterThan(0)
+    const left = roles(at('angry', 'left'), 'lid').map(({ dx, dy }) => `${dx},${dy}`)
+    const right = roles(at('angry', 'right'), 'lid').map(({ dx, dy }) => `${3 - dx},${dy}`)
+    expect(left.length).toBeGreaterThan(0)
+    expect(new Set(right)).toEqual(new Set(left))
+    const lid = roles(at('angry', 'left'), 'lid')
+    expect(lid.filter((pixel) => pixel.dx >= 2).length).toBeGreaterThan(lid.filter((pixel) => pixel.dx < 2).length)
+  })
+
+  it('gives a lid the body color under it', () => {
+    for (const seed of seedList(10)) {
+      const sprite = generateSprite(settingsFor(seed, { ...ROUND, style: 'sleepy', size: 4 }))
+      const body = sprite.layers[eyesOf(sprite)[0].parent]
+      const shadeAt = new Map(
+        body.cells.filter((cell) => cell.role === 'fill').map((cell) => [`${cell.x},${cell.y}`, cell.shade]),
+      )
+      for (const eye of eyesOf(sprite)) {
+        for (const cell of eye.cells.filter((c) => c.role === 'lid')) {
+          expect(cell.shade).toBe(shadeAt.get(`${cell.x},${cell.y}`))
+          expect(cellColor(sprite, eye, cell)).toEqual(sprite.palette[cell.shade])
+        }
+      }
+    }
+  })
+
+  it('draws bead eyes without an outline', () => {
+    const sprite = generateSprite(settingsFor(seedList(1)[0], { ...ROUND, style: 'dot' }))
+    expect(eyesOf(sprite).every((eye) => eye.cells.every((cell) => cell.role !== 'outline'))).toBe(true)
+  })
+})
+
+describe('eye arrangements', () => {
+  it('puts a row of eyes on one line, centered, with gaps', () => {
+    let rows = 0
+    for (const seed of seedList(40)) {
+      const sprite = generateSprite(settingsFor(seed, { ...ROUND, count: 3, size: 2, layout: 'row' }))
+      const boxes = eyesOf(sprite)
+        .map(boxOf)
+        .sort((a, b) => a.x - b.x)
+      if (boxes.length !== 3 || new Set(boxes.map((box) => box.y)).size !== 1) continue
+      rows++
+      expect(boxes[0].x + boxes[2].x + boxes[2].size).toBe(sprite.width)
+      for (let i = 1; i < boxes.length; i++)
+        expect(boxes[i].x - (boxes[i - 1].x + boxes[i - 1].size)).toBeGreaterThanOrEqual(1)
+    }
+    // A row needs a wide part of the body. The other monsters get fewer eyes in the row.
+    expect(rows).toBeGreaterThanOrEqual(30)
+  })
+
+  it('scatters eyes that do not touch, and not always mirrored', () => {
+    let notMirrored = 0
+    for (const seed of seedList(30)) {
+      const sprite = generateSprite(settingsFor(seed, { ...ROUND, count: 4, size: 2, layout: 'scattered' }))
+      const boxes = eyesOf(sprite).map(boxOf)
+      expect(boxes.length).toBeGreaterThanOrEqual(3)
+      for (let a = 0; a < boxes.length; a++) {
+        for (let b = a + 1; b < boxes.length; b++) {
+          const apart = boxes[a].x + boxes[a].size < boxes[b].x || boxes[b].x + boxes[b].size < boxes[a].x
+          const vertical = boxes[a].y + boxes[a].size < boxes[b].y || boxes[b].y + boxes[b].size < boxes[a].y
+          expect(apart || vertical).toBe(true)
+        }
+      }
+      const mirrored = boxes.every((box) =>
+        boxes.some((other) => other.y === box.y && other.x === sprite.width - box.x - box.size),
+      )
+      if (!mirrored) notMirrored++
+    }
+    expect(notMirrored).toBeGreaterThan(20)
   })
 })
