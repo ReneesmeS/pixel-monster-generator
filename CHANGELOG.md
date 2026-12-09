@@ -6,6 +6,14 @@ This file records the notable changes to the project. The format follows [Keep a
 
 ### Added
 
+- Share links. The URL keeps all settings, so a reload or a shared link shows the same monster.
+- A history of monsters. Previous and Next go back and forward, and Next makes a new monster at the end. The arrow keys do the same. The C key gives new colors.
+- An export scale (1×, 2×, 4×, 8×) for the PNG and the sprite sheet.
+- A preview of the body palette and the eye palette (swatches).
+- Messages for invalid colors in a custom palette.
+- A credits line and a Licenses dialog with the license texts.
+- A checkerboard behind the sprite, so that transparent pixels are visible.
+
 - Unit tests with Vitest (`npm test`). The tests check the generator, the rasterizer and the pixel output.
 - Tests for the open problems of the project review. These tests are expected to fail until the problems are fixed. Run `KNOWN_ISSUES=1 npm test` to see the details.
 - Pixel fingerprints (snapshots) of the output for a fixed set of settings. A change in the output makes these tests fail.
@@ -25,6 +33,15 @@ This file records the notable changes to the project. The format follows [Keep a
 - A project review (`docs/review/`). It records the known problems and possible solutions.
 
 ### Changed
+
+- The app code is in small modules in `src/app`: settings schema, state, URL, history, storage, palettes and controls. One schema defines each setting: its label, range and default value.
+- The default palette is procedural. The palette menu lists Procedural, the built-in palettes, the saved palettes and Custom.
+- New colors replaces Random Color. It sets a new palette seed. When the palette has fixed colors, the button is disabled and tells why.
+- The palette seed comes from the monster seed until you set it. Thus the seed alone gives the same colors again.
+- A change of a setting updates only what it must: a playback setting does not generate the monster again.
+- The preview scales by whole device pixels and draws only when the frame changes.
+- The theme follows the system setting until you select a theme. The page applies the saved theme before the first paint.
+- Colors goes from 2 to 16. When you select a built-in or saved palette, Colors changes to the number of palette colors.
 
 - The generator code is split into small modules: `grid`, `shape`, `palette`, `fill`, `layers` and `sprite` in `src/core`, and `rasterize`, `sheet` and `canvas` in `src/render`. The cells keep a palette index and a role, not a color.
 - The app draws each frame with the rasterizer and `putImageData`.
@@ -55,9 +72,22 @@ This file records the notable changes to the project. The format follows [Keep a
 - Export PNG saves the rest pose. "Animate" off shows the rest pose. (E1)
 - Sprite sheets go from left to right in playback order. A very wide sheet wraps to more rows. (E2, E3)
 - Downloads use a blob instead of a data URL. (E3)
+- Random Color, Mode, Jitter and Palette Seed have a visible effect, or they are disabled with a reason. (U1)
+- Previous and Next do not lose monsters, and the history keeps the full settings. (U2)
+- All number settings are clamped, also when you type a value. (U3)
+- The Start Frame field does not change while you type. (U4)
+- Each label belongs to its control, and the canvas has an accessible name. (U5)
+- The colors come back with the seed and in a shared link. (U6)
+- The app works when the browser blocks site data. (U7)
+- The theme is not saved before you select one, and it does not flash on load. (U8)
+- Saved palettes keep the order of the built-in palettes. (U9)
+- The animation loop does not read or write the controls in each frame. (U10)
+- The page height fits mobile browsers, and the title is at the top on small screens. (U11)
 
 ### Removed
 
+- The lock checkboxes and Random All. The Auto settings of step 4 will replace them.
+- Random Shape, because it did the same as Next. Apply Palette and Clear Palette Input, because the palette menu applies a palette directly.
 - The attribution text at the end of `LICENSE`. The file now contains only the MIT license text, so GitHub can identify the license. The credits are now in the README and in `THIRD_PARTY_NOTICES.md`.
 - The `actions/configure-pages` step. The build does not use its output.
 - The unused Vite logo (`public/vite.svg`) and `public/.nojekyll`. The Pages artifact does not include dotfiles, and an Actions deployment does not use Jekyll.

@@ -52,11 +52,11 @@ Each fix has a test with the ID of the review item in its name.
 - [x] Core data model: typed-array grids. Each cell has a palette index and a role (fill, outline, pupil). Holes link to their body layer. (G11, G12)
 - [x] Palettes: dark-to-light order and an independent eye palette (G1–G4)
 - [x] Renderer and export: margin, rest pose, pupils, eyes that move with their body, correct sheet order (G5–G8, E1–E3)
-- [ ] Upscaled PNG export (×2, ×4, ×8)
-- [ ] App state: one state object from the settings schema, share links, correct history and labels (U1–U11)
+- [x] Upscaled PNG and sprite-sheet export (×2, ×4, ×8)
+- [x] App state: one state object from the settings schema, share links, correct history and labels (U1–U11)
 - [x] Size range from 16 to 128 pixels (G10)
-- [ ] A credits link in the app
-- [ ] Remove the temporary lint exceptions for `src/main.ts` and `src/style.css` in `biome.json`
+- [x] A credits link and the license texts in the app
+- [x] Remove the temporary lint exceptions for `src/main.ts` and `src/style.css` in `biome.json`
 
 ## Step 4: Variety
 

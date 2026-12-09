@@ -56,11 +56,12 @@ Use `npm run sheet` before and after a change to compare the output. The sheet s
 
 ### Manual smoke checklist
 
-- Generate with multiple seeds and confirm that the output changes.
-- Verify `Previous`/`Next` navigation.
-- Validate custom palette save/apply/delete.
-- Validate PNG export and sprite-sheet export naming.
-- Validate dark/light mode persistence.
+- Next makes a new monster. Previous and Next (also the arrow keys) go back and forward without a loss.
+- New colors (also the C key) changes the colors of a procedural palette. With a fixed palette, it is disabled.
+- A reload of the page, or the URL in a new tab, shows the same monster.
+- A custom palette shows the invalid colors. Save and delete work.
+- Export PNG saves the rest pose at the export scale. Export sprite sheet saves the frames from left to right.
+- The theme follows the system until you select a theme.
 
 ## GitHub Pages
 
@@ -89,10 +90,11 @@ This project builds on it with:
 
 - a browser-native implementation (TypeScript + Canvas 2D) that runs as a static site
 - a symmetry control
-- palette modes (warm, cool, pastel, monochrome), plus hue, saturation, brightness, contrast and jitter adjustments, each with its own lock
+- palette modes (warm, cool, pastel, monochrome), and hue, saturation, brightness, contrast and jitter adjustments
 - custom, built-in and saved palettes, and recoloring through a separate palette seed
-- animation settings (frames, movement, FPS, direction, start frame) and sprite-sheet export
-- a light/dark theme
+- animation settings (frames, movement, FPS, direction, start frame), sprite-sheet export and export scale
+- share links: the URL keeps all settings, so a link shows the same monster
+- a history of monsters, keyboard shortcuts and a light/dark theme
 
 ## License
 
