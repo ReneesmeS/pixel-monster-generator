@@ -120,26 +120,61 @@ interface MouthPixel {
 
 /**
  * The pixels of a mouth, in its width × height box. Dark pixels are a dark version of the accent
- * color (role `pupil`, as the pupil of an eye). `colors` is the number of accent colors.
+ * color (role `pupil`, as the pupil of an eye). Teeth are the lightest accent color, and a tongue
+ * is a middle accent color. `colors` is the number of accent colors.
  */
 export function mouthPixels(style: MouthStyle, width: number, height: number, colors: number): MouthPixel[] {
   const middle = Math.round((colors - 1) / 2)
-  const dark = (dx: number, dy: number): MouthPixel => ({ dx, dy, role: 'pupil', shade: middle })
-  const pixels: MouthPixel[] = []
+  const light = colors - 1
+  const tongue = Math.round((colors - 1) * 0.6)
   const ends = (dx: number) => dx === 0 || dx === width - 1
+  const corner = (dx: number, dy: number) => ends(dx) && (dy === 0 || dy === height - 1)
+  // Fangs hang from the top row: at the corners of a small mouth, 1 pixel inside a larger one.
+  const fang = (dx: number) => (width <= 4 ? ends(dx) : dx === 1 || dx === width - 2)
+  const pixels: MouthPixel[] = []
   for (let dy = 0; dy < height; dy++) {
     for (let dx = 0; dx < width; dx++) {
-      if (style === 'smile' && height === 2) {
+      let role: CellRole | undefined = 'pupil'
+      let shade = middle
+      if (height === 1) {
+        role = 'pupil'
+      } else if (style === 'smile') {
         // The ends are one row higher than the middle.
-        if (dy === 0 ? ends(dx) : !ends(dx)) pixels.push(dark(dx, dy))
-      } else if (style === 'frown' && height === 2) {
-        if (dy === 0 ? !ends(dx) : ends(dx)) pixels.push(dark(dx, dy))
-      } else {
-        pixels.push(dark(dx, dy))
+        role = (dy === 0 ? ends(dx) : !ends(dx)) ? 'pupil' : undefined
+      } else if (style === 'frown') {
+        role = (dy === 0 ? !ends(dx) : ends(dx)) ? 'pupil' : undefined
+      } else if (style === 'open') {
+        if (height >= 3 && width >= 5 && corner(dx, dy)) role = undefined
+        else if (dy === height - 1 && !ends(dx)) [role, shade] = ['fill', tongue]
+      } else if (style === 'fangs') {
+        if (fang(dx) && dy < height - 1) [role, shade] = ['fill', light]
+      } else if (style === 'grin') {
+        // Rows of teeth with a dark row between the upper and the lower teeth, and a gap every 3 pixels.
+        const teethRow = dy === 0 || (height >= 3 && dy === height - 1)
+        if (teethRow && !(width >= 6 && dx % 3 === 2)) [role, shade] = ['fill', light]
       }
+      if (role) pixels.push({ dx, dy, role, shade })
     }
   }
   return pixels
+}
+
+/** The 4-neighbor cells around a box: an outline for teeth. */
+function ringAround(x: number, y: number, width: number, height: number): SpriteCell[] {
+  const ring: SpriteCell[] = []
+  for (let dx = 0; dx < width; dx++) {
+    ring.push(
+      { x: x + dx, y: y - 1, role: 'outline', shade: 0 },
+      { x: x + dx, y: y + height, role: 'outline', shade: 0 },
+    )
+  }
+  for (let dy = 0; dy < height; dy++) {
+    ring.push(
+      { x: x - 1, y: y + dy, role: 'outline', shade: 0 },
+      { x: x + width, y: y + dy, role: 'outline', shade: 0 },
+    )
+  }
+  return ring
 }
 
 /** The cells of the layers other than `part`, so that a mouth does not cover them. */
@@ -168,6 +203,7 @@ export function mouthLayers(
   frameHeight: number,
   mouth: MouthSettings,
   accentColors: number,
+  outline: boolean,
   rng: SeededRng,
 ): SpriteLayer[] {
   if (mouth.style === 'none') return []
@@ -197,11 +233,13 @@ export function mouthLayers(
   const width = mouthWidth(mouth.size, frameWidth, frameHeight)
   const placed = placeMouth(area, mouth.style, width, top, target, rng)
   if (!placed) return []
-  const cells = mouthPixels(mouth.style, placed.width, placed.height, accentColors).map(({ dx, dy, role, shade }) => ({
-    x: placed.x + dx,
-    y: placed.y + dy,
-    role,
-    shade,
-  }))
-  return [{ kind: 'mouth', isEye: false, parent: part, startTime: 0, cells }]
+  const cells: SpriteCell[] = mouthPixels(mouth.style, placed.width, placed.height, accentColors).map(
+    ({ dx, dy, role, shade }) => ({ x: placed.x + dx, y: placed.y + dy, role, shade }),
+  )
+  // Teeth of a grin need a dark outline, as the eyes have one.
+  const ring =
+    outline && mouth.style === 'grin' && placed.height > 1
+      ? ringAround(placed.x, placed.y, placed.width, placed.height)
+      : []
+  return [{ kind: 'mouth', isEye: false, parent: part, startTime: 0, cells: [...ring, ...cells] }]
 }

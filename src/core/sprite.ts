@@ -101,7 +101,17 @@ export function spriteFromShape(shape: Grid, settings: SpriteSettings): Sprite {
   }
   if (settings.mouth) {
     const rng = new SeededRng(deriveSeed(settings.seed, STREAM.mouth))
-    layers.push(...mouthLayers(layers, shape.width, shape.height, sanitizeMouth(settings.mouth), colorCount, rng))
+    layers.push(
+      ...mouthLayers(
+        layers,
+        shape.width,
+        shape.height,
+        sanitizeMouth(settings.mouth),
+        colorCount,
+        settings.outline,
+        rng,
+      ),
+    )
   }
   return {
     width: shape.width,

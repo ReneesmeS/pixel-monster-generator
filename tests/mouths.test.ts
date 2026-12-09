@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EyeSettings } from '../src/core/eyes.ts'
 import { DEFAULT_LOCKS, genesToSettings, resolveGenes } from '../src/core/genome.ts'
 import {
-  type MOUTH_STYLES,
+  MOUTH_STYLES,
   type MouthSettings,
   mouthPixels,
   mouthWidth,
@@ -87,6 +87,41 @@ describe('mouth shapes', () => {
     expect(rows('line', 4, 1)).toEqual(['XXXX'])
     expect(rows('smile', 4, 2)).toEqual(['X..X', '.XX.'])
     expect(rows('frown', 4, 2)).toEqual(['.XX.', 'X..X'])
+  })
+
+  it('draws an open mouth with a tongue, fangs, and a grin with teeth', () => {
+    expect(rows('open', 4, 2)).toEqual(['XXXX', 'XooX'])
+    expect(rows('open', 6, 3)).toEqual(['.XXXX.', 'XXXXXX', '.oooo.'])
+    expect(rows('fangs', 4, 2)).toEqual(['oXXo', 'XXXX'])
+    expect(rows('fangs', 6, 3)).toEqual(['XoXXoX', 'XoXXoX', 'XXXXXX'])
+    expect(rows('grin', 6, 3)).toEqual(['ooXooX', 'XXXXXX', 'ooXooX'])
+  })
+
+  it('draws every style inside its box, at every width, and a short line at 2 pixels', () => {
+    for (const style of MOUTH_STYLES.filter((name) => name !== 'none')) {
+      for (let width = 2; width <= 8; width++) {
+        const height =
+          width <= 2 ? 1 : style === 'line' ? 1 : style === 'smile' || style === 'frown' ? 2 : width >= 6 ? 3 : 2
+        const pixels = mouthPixels(style, width, height, 8)
+        expect(pixels.length).toBeGreaterThan(0)
+        expect(pixels.every(({ dx, dy }) => dx >= 0 && dy >= 0 && dx < width && dy < height)).toBe(true)
+        expect(new Set(pixels.map(({ dx, dy }) => `${dx},${dy}`)).size).toBe(pixels.length)
+      }
+      expect(rows(style, 2, 1)).toEqual(['XX'])
+    }
+  })
+
+  it('outlines the teeth of a grin when the outline is on', () => {
+    for (const seed of seedList(10)) {
+      const grin = { style: 'grin' as const, size: 6 }
+      const outlined = mouthOf(generateSprite(settingsFor(seed, grin)))
+      const plain = mouthOf(generateSprite({ ...settingsFor(seed, grin), outline: false }))
+      // A grin of 2 pixels is a short line, without teeth or an outline.
+      if (!outlined || !plain || boxOf(outlined.cells.filter((cell) => cell.role !== 'outline')).height < 2) continue
+      const outlines = (layer: typeof outlined) => layer.cells.filter((cell) => cell.role === 'outline').length
+      expect(outlines(outlined)).toBeGreaterThan(0)
+      expect(outlines(plain)).toBe(0)
+    }
   })
 })
 
